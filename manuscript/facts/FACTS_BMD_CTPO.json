@@ -537,7 +537,7 @@
   "pore.A.identical_ctpo_12sf": {
    "value": 137,
    "source": "validation/results/{oslh_auto_v4,porosity_AB_patella,oslh_noedit_v3}/records/*.json (porosity block)",
-   "note": "pairs identical to 12 significant digits (Figure 5 / build_facts convention); identical_ctpo counts exactly equal floats"
+   "note": "pairs identical to 12 significant digits (Figure 4 (fig5_agreement) / build_facts convention); identical_ctpo counts exactly equal floats"
   },
   "pore.A.by_cohort.diaphyseal": {
    "value": {
@@ -723,7 +723,7 @@
   "pore.B.identical_ctpo_12sf": {
    "value": 92,
    "source": "validation/results/{oslh_auto_v4,porosity_AB_patella,oslh_noedit_v3}/records/*.json (porosity block)",
-   "note": "pairs identical to 12 significant digits (Figure 5 / build_facts convention); identical_ctpo counts exactly equal floats"
+   "note": "pairs identical to 12 significant digits (Figure 4 (fig5_agreement) / build_facts convention); identical_ctpo counts exactly equal floats"
   },
   "pore.B.by_cohort.diaphyseal": {
    "value": {

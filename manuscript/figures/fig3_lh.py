@@ -1,4 +1,4 @@
-"""fig3_lh.py -- Figure 3 of the ipldt / ORMIR-BQRL manuscript: the Laplace-Hamming segmentation (STEP 2).
+"""fig3_lh.py -- Supplementary Figure S1 of the ipldt / ipldt-UCSF manuscript: the Laplace-Hamming segmentation (STEP 2).
 
 Panels
   (a) the transfer function H(|k|) of IPL's /fft_laplace_hamming as ipldt implements it: the Laplacian factor
@@ -9,7 +9,7 @@ Panels
       engine (ipldt.ormir.lh_filter_core -> threshold -> ipl_seg_assembly); the differing voxels found are asserted
       to be exactly the ones the validation record lists.
   (c) per-scan agreement of the SEG over all 137 scans (configuration B: IPL's periosteal contour in): differing
-      voxels per scan (symlog) and Dice (log 1 - Dice), one colour per cohort (the assignment of Figure 5), sites
+      voxels per scan (symlog) and Dice (log 1 - Dice), one colour per cohort (the assignment of Figure 4), sites
       bracketed.  Every number is read from the validation records and cross-checked against manuscript/facts/facts.json.
 Panel letters are printed as capitals (A, B, C) in the upper-left corner, journal style.
 
@@ -243,7 +243,7 @@ def load_slice_data():
 
 # ================================================================================================= (c) the cohort
 SITE_ORDER = [("patella", "patella"), ("UD Radius", "UD radius"), ("UD Tibia", "UD tibia"), ("D Radius", "D radius"), ("D Tibia", "D tibia")]
-# one colour per cohort, the same assignment as Figure 5 (the two diaphyseal sites share the diaphyseal colour)
+# one colour per cohort, the same assignment as Figure 4 (the two diaphyseal sites share the diaphyseal colour)
 SITE_COLOUR = {"patella": C_BLUE, "UD Radius": C_GREEN, "UD Tibia": C_ORANGE, "D Radius": "#CC79A7", "D Tibia": "#CC79A7"}
 
 
@@ -678,9 +678,10 @@ def clusters_26(xyz):
 
 
 def census(scans):
-    """Where the differing SEG voxels lie (the numbers of the Figure 3 legend): 'at the threshold' = ipldt's response is
-    exactly 15564 at an ipldt-only voxel or 15563 at an IPL-only voxel; every other checked voxel is described by its
-    response in int16 levels above the threshold (short - 15564) and grouped into 26-connected clusters per scan."""
+    """Where the differing SEG voxels lie (the numbers of the Supplementary Figure S1 legend): 'at the threshold' =
+    ipldt's response is exactly 15564 at an ipldt-only voxel or 15563 at an IPL-only voxel; every other checked voxel is
+    described by its response in int16 levels above the threshold (short - 15564) and grouped into 26-connected
+    clusters per scan."""
     listed = [sc for sc in scans if sc.get("voxels")]
     at = [v for sc in listed for v in sc["voxels"] if v["offset"] == 0]
     other = [v for sc in listed for v in sc["voxels"] if v["offset"] != 0]

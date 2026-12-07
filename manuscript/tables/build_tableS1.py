@@ -1,6 +1,6 @@
-"""build_tableS1.py -- Supplementary Table S1 of the ipldt / ORMIR-BQRL manuscript: every parameter the package
+"""build_tableS1.py -- Supplementary Table S1 of the ipldt / ipldt-UCSF manuscript: every parameter the package
 uses, module by module, with the IPL option or command it corresponds to, its name in the package, its value
-(TIBIA / RADIUS where the two site presets differ), what it controls and the supplementary-figure panel that
+(TIBIA / RADIUS where the two site presets differ), what it controls and the documentation-figure panel that
 shows it.
 
 The table is the one printed in the Supplement, cell for cell (TABLE_S1 and its caption and note below; the
@@ -9,13 +9,13 @@ script carries the printed version).  Its values are CHECKED against the package
 cannot drift from the code unnoticed: code_rows() derives the value of every parameter from the package's parameter
 defaults (ipldt.params.Parameters.defaults('tibia' / 'radius'), whose values are in turn checked to equal the module
 constants they are read from: ipldt.step1.Step1Params, ipldt.ormir.DTParams and the Laplace-Hamming / SEG constants,
-ipldt.contour, ipldt.core, ormir_bqrl), and every number of each derived value must appear in the value cell of the
+ipldt.contour, ipldt.core, ipldt_ucsf), and every number of each derived value must appear in the value cell of the
 printed row with the same module and package name; the cortical-porosity rows are checked against the 'porosity'
 defaults and ipldt.porosity (its constants, the defaults of pore_cascade and the calls it makes).  Every parameter can
 be overridden (ipldt.params: the Python API and --params / --set on the command line); the table prints the defaults.  A value that no longer matches the code stops the script, and so does a derived row without a
-printed counterpart.  The panel column follows the supplementary atlas (S1 dense-bone estimate, S2 chamfer-metric
-morphology, S3 compartment chain and site presets, S4 contour rendering, S5 Laplace-Hamming, S6 distance-transform
-engine, S7 dt_spacing / dt_number and the objects of the maps, S8 the derivation method, S9 the cortical pore
+printed counterpart.  The panel column follows the documentation figures (D1 dense-bone estimate, D2 chamfer-metric
+morphology, D3 compartment chain and site presets, D4 contour rendering, D5 Laplace-Hamming, D6 distance-transform
+engine, D7 dt_spacing / dt_number and the objects of the maps, D8 the derivation method, D9 the cortical pore
 cascade).
 
 Run from the repository root in the `ormir` environment:
@@ -49,8 +49,8 @@ from ipldt.contour import render as crender, smooth as csmooth  # noqa: E402
 from ipldt.step1 import RADIUS, TIBIA  # noqa: E402
 from ipldt import ormir as engine  # noqa: E402
 from ipldt.params import Parameters  # noqa: E402
-import ormir_bqrl  # noqa: E402
-from ormir_bqrl import stages  # noqa: E402
+import ipldt_ucsf  # noqa: E402
+from ipldt_ucsf import stages  # noqa: E402
 
 FACTS = os.path.join(REPO, "manuscript", "facts", "facts.json")
 OUT = os.path.join(HERE, "tableS1_parameters")
@@ -148,10 +148,10 @@ def code_rows():
     row(M, "\u2014 (the ORMIR-XCT autocontour, not an IPL command)", "step2_autocontour",
         f"ORMIR-XCT {ormir_ver} defaults, called with the scan's mu_water and rescale slope / intercept",
         "the outer (periosteal) contour of the bone by the dual-threshold method; the only stage not derived from "
-        "IPL; a contour file (binary mask, labelmap, .seg.nrrd or AIM) can be supplied instead", "Fig. 1, stage 2")
+        "IPL; a contour file (binary mask, labelmap, .seg.nrrd, or AIM) can be supplied instead", "Fig. 1, stage 2")
 
     # ------------------------------------------------------------------------------------------ STEP 1
-    M = "Compartment separation (STEP 1)"
+    M = "Compartment separation"
     row(M, "evaluation script: Script 32 (tibia) or Script 33 (radius)", "site / Step1Params", "TIBIA / RADIUS",
         f"the preset of the {n_step1_cmds}-command chain; the two differ in corner_min and close2 only", "D3E\u2013G")
     row(M, "/seg_gauss -sigma", "sigma", preset("sigma"), "standard deviation (voxels) of the Gaussian low-pass that "
@@ -204,7 +204,7 @@ def code_rows():
         "slice-wise command uses its restriction to one slice (4-connectivity)", "D3B, D3H")
     row(M, "-metric 11", "chamfer_dt_345 / metric11_threshold",
         "chamfer weights 3 (face), 4 (edge), 5 (corner); keep where raw \u2265 3N + 2",
-        "the discrete distance of every erosion, dilation, closing and opening: a voxel lies within distance N when "
+        "the discrete distance of every erosion, dilation, closing, and opening: a voxel lies within distance N when "
         "its chamfer value satisfies raw \u2265 3N + 2 (erosion) or raw < 3N + 2 (dilation)", "D2A\u2013C")
     row(M, "/erosion border (no option)", "erosion",
         "margin of N + 2 voxels on all six faces filled with the mirror image of the input",
@@ -258,7 +258,7 @@ def code_rows():
         "the voxel mask every gobj-masked command actually sees, rendered on the mask's own bounding box", "D4A, D4B, D4G, D4H")
 
     # ------------------------------------------------------------------------------------------ Laplace-Hamming
-    M = "Laplace\u2013Hamming segmentation (STEP 2)"
+    M = "Laplace\u2013Hamming segmentation"
     row(M, "/bounding_box_cut -border 1 1 1, /offset_add, /fill_offset_duplicate", "laplace_hamming_threshold",
         "1 voxel, values copied from the face", "the border added around the volume before the transform",
         "D5D")
@@ -278,7 +278,7 @@ def code_rows():
         "the header's (x, y, z) element sizes", "the frequency grid per axis, k_i = fftfreq(n_i, el_i): the filter "
         "is anisotropic when the element sizes differ", "D5B")
     row(M, "\u2014", "LH_DTYPE", f"{D.lh.dtype} (float64 selectable)",
-        "the precision of the padded volume, the transfer function and the forward and inverse transforms",
+        "the precision of the padded volume, the transfer function, and the forward and inverse transforms",
         "D5D, D5E")
     row(M, "/norm_max -max 200000 -type_out short", "NORM_MAX_VALUE, INT16_MAX",
         f"{num(D.lh.norm_max)} \u2192 {num(engine.INT16_MAX)}; short = trunc(float32(lh) \u00d7 "
@@ -302,7 +302,7 @@ def code_rows():
         "the assembled segmentation", "D5F")
 
     # ------------------------------------------------------------------------------------------ dt engine
-    M = "Distance transforms (STEP 3)"
+    M = "Distance transforms"
     row(M, "/dt_thickness, /dt_spacing, /dt_number -ridge_epsilon", "ridge_epsilon", num(dt.ridge_epsilon),
         "the containment test that selects sphere centres: a voxel x is a centre unless one of its 26 neighbours y "
         "inside the image satisfies |x \u2212 y| + s_x \u2212 s_y \u2264 \u03b5 (s = surface distance)", "D6D")
@@ -335,7 +335,7 @@ def code_rows():
         "the trabecular part of the segmentation inside the trabecular contour (the evaluation-script "
         "definition, reported in this paper; TRAB_TH_old in the code); the whole segmentation is the alternative "
         "object (TRAB_TH), computed by the same call and carried by the workflow report",
-        "the binary object in which the Tb.Th spheres are fitted", "D7K, D7L; Fig. 4A")
+        "the binary object in which the Tb.Th spheres are fitted", "D7K, D7L; Fig. 3A")
     row(M, "/dt_thickness -input (Ct.Th)", "cort_mask, cort_gobj",
         "the cortical compartment mask with the cortical contour",
         "the object of Ct.Th is the compartment, not the cortical bone", "D7M")
@@ -359,33 +359,33 @@ def code_rows():
     M = "Morphometry and BMD"
     row(M, "BV/TV (the evaluation script writes none; the sheet prints the ratio)", "BV_TV",
         "|segmentation AND rendered trabecular contour| / |rendered trabecular contour|",
-        "bone volume fraction, in voxels of the segmentation grid", "Fig. 5A")
+        "bone volume fraction, in voxels of the segmentation grid", "Fig. 4A")
     row(M, "'Get Statistics' of each map", "Tb_Th_mm, Tb_Sp_mm, Ct_Th_mm (+ _sd_mm, _max_mm, _skew, _kurtosis, "
            "_valid_fraction)", "mean of the non-zero map voxels \u00d7 voxel size; population SD; maximum; skewness; "
         "kurtosis; fraction of object voxels that received a value",
         "the scalar indices reported per scan", "D7I, D7J")
     row(M, "MAT N (1/Th)", "Tb_N_per_mm", "1 / mean of the 1/Tb.N map (mm)", "trabecular number", "D7J")
     row(M, "\u2014 (ORMIR-XCT bmd_masked)", "Tb_BMD_mgHA_cm3, Ct_BMD_mgHA_cm3",
-        "HU \u2192 mg HA/cm\u00b3 with the scan's mu_scaling, mu_water and rescale slope / intercept, averaged "
+        "HU \u2192 mg HA/cm\u00b3 with the scan's mu_scaling, mu_water, and rescale slope / intercept, averaged "
         "inside the rendered trabecular and cortical contours", "volumetric BMD of the two compartments (an "
         "ORMIR-XCT component; it never fails the morphometry)", "\u2014")
 
     # ------------------------------------------------------------------------------------------ workflow
-    M = "Workflow and outputs (ORMIR-BQRL)"
-    row(M, "\u2014", "--site", "tibia | radius (default tibia)", "the STEP 1 preset", "D3E\u2013G")
-    row(M, "\u2014", "--periosteal FILE", "none (autocontour) | a mask, labelmap, .seg.nrrd or AIM",
+    M = "Workflow and outputs (ipldt-UCSF)"
+    row(M, "\u2014", "--site", "tibia | radius (default tibia)", "the compartment-separation preset", "D3E\u2013G")
+    row(M, "\u2014", "--periosteal FILE", "none (autocontour) | a mask, labelmap, .seg.nrrd, or AIM",
         "an external or manually modified periosteal contour in place of the autocontour", "Fig. 1, stage 2")
     row(M, "\u2014", "--backend", "auto | gpu | cpu", "the distance-transform back end", "\u2014")
     row(M, "\u2014", "--map-units", "voxels (int16 sphere diameters, the AIM values) | mm (float32)",
         "the unit of the written maps", "\u2014")
     row(M, "\u2014", "--no-bmd", "BMD computed by default", "skips the ORMIR-XCT BMD step", "\u2014")
     row(M, "\u2014", "--no-porosity", "pore cascade and Ct.Po computed by default", "skips the cortical pore cascade and Ct.Po", "\u2014")
-    row(M, "\u2014", "--map-format", "nifti | aim (default nifti; AIM maps in voxels, on the input header)", "the file format of the written masks, pore map and maps", "\u2014")
+    row(M, "\u2014", "--map-format", "nifti | aim (default nifti; AIM maps in voxels, on the input header)", "the file format of the written masks, pore map, and maps", "\u2014")
     row(M, "\u2014", "write_volumes / MASK_VALUE", f"NIfTI (or AIM, --map-format aim) on the AIM grid, masks written as 0 / {num(D.output.mask_value)}; "
-        "the pore map; 3D Slicer segmentation (.seg.nrrd) and labelmap; report as JSON, CSV and Markdown; preview PNG; run log",
+        "the pore map; 3D Slicer segmentation (.seg.nrrd) and labelmap; report as JSON, CSV, and Markdown; preview PNG; run log",
         "the output set of a run", "Fig. 1, stage 8")
     row(M, "Script 34 re-entry", "run_from_masks (redo)",
-        "a manually modified periosteal, cortical or trabecular contour; a modified compartment's rendering is passed to the "
+        "a manually modified periosteal, cortical, or trabecular contour; a modified compartment's rendering is passed to the "
         "segmentation as its own contour", "re-entry of the workflow after a manual correction in 3D Slicer: the "
         "stages downstream of the modified contour are recomputed", "Fig. 1, stage 8")
     return rows, ormir_ver
@@ -393,35 +393,16 @@ def code_rows():
 
 # ------------------------------------------------------------------------------------------ the printed table
 # Supplementary Table S1 as printed (caption, rows, note).  Edit it together with the Supplement.
-CAPTION = ('**Supplementary Table S1.** Every parameter of ipldt and ORMIR-BQRL: the IPL option or command it '
+CAPTION = ('**Supplementary Table S1.** Every parameter of ipldt and ipldt-UCSF: the IPL option or command it '
            'corresponds to, its name in the package, its value (TIBIA / RADIUS where the two site presets '
            'differ), what it controls, and the panel of the documentation figures (D1–D9, docs/figures.md in the package repository) that shows it.')
-NOTE = ('Values are those of the package (ipldt 1.0.0, ORMIR-BQRL 0.1.0) and are its defaults. A value that is a '
-        'parameter of the package can be changed by the user, through the Python API and on the command line '
-        '(--params / --set; ormir-bqrl params --describe lists every parameter with the IPL option it corresponds '
-        'to); a row that describes a fixed rule of a command, or an IPL option of which the package implements '
-        'only the setting shown (-topology 6, -metric 11, -curvature_smooth 1, -unit 5), cannot be changed. The '
-        "defaults of the IPL-derived stages are the values validated against IPL, except two deliberate choices that "
-        "every report names: the workflows take Tb.Th on the whole segmentation (the comparison with IPL used "
-        "TRAB_SEG, which morphometry.tbth_object restores), and ipldt-pipeline masks the segmentation with the "
-        "periosteal raster rather than its rendered contour (seg.periosteal_mask); the periosteal contour "
-        "(ORMIR-XCT) and BMD rows give ORMIR-XCT's defaults, which were not compared with IPL. TIBIA is the "
-        'preset of the standard '
-        'tibia evaluation script (Script 32), RADIUS that of the radius script (Script 33); a single value '
-        'applies to both. Rows whose IPL entry carries no option name describe a fixed rule of the command '
-        'with no user setting; "—" marks a package setting with no IPL counterpart or a rule with no '
-        'dedicated panel. Distances are in voxels; N denotes the distance of a morphological command; s the '
-        'surface distance; Δz the element size along the slice axis. Documentation figures (docs/figures.md of the '
-        'package repository, https://github.com/gkazakia/ipldt): D1 dense-bone estimate (/seg_gauss); D2 chamfer-metric '
-        'morphology; D3 the compartment chain and its site presets; D4 contour rendering; D5 Laplace–Hamming '
-        'segmentation; D6 the distance-transform engine; D7 dt_spacing, dt_number, the map statistics and the objects '
-        'of the two thickness maps; D8 the derivation method (no parameters); D9 the cortical pore cascade and Ct.Po.')
+NOTE = 'Values are the defaults of ipldt 1.0.0 and ipldt-UCSF 0.1.0. Parameters can be changed through the Python API or on the command line (--params / --set; ipldt-ucsf params --describe lists them); rows that describe a fixed rule of a command, or the only setting of an IPL option that the package implements (-topology 6, -metric 11, -curvature_smooth 1, -unit 5), cannot be changed. The defaults of the IPL-derived stages are the values validated against IPL, except two choices named in every report: Tb.Th is taken on the whole segmentation (the comparison used TRAB_SEG, which morphometry.tbth_object restores), and the ipldt-pipeline command of ipldt masks the segmentation with the periosteal raster rather than its rendered contour (seg.periosteal_mask). The periosteal contour and BMD rows give the ORMIR-XCT defaults, which were not compared with IPL. TIBIA and RADIUS are the presets of the standard tibia (Script 32) and radius (Script 33) evaluation scripts; a single value applies to both. Script 34 is the re-evaluation script run after manual contour correction. —, no IPL counterpart or no dedicated panel. Distances are in voxels (N, the distance of a morphological command; s, the surface distance); Δz is the element size along the slice axis (mm). D1–D9: documentation figures (docs/figures.md, https://github.com/gkazakia/ipldt).'
 TABLE_S1 = [
     ('AIM input / output',
      '/read (AIM v020 and v030; char and short data; both run-length compressions)',
      'read_aim',
      '—',
-     'reads the voxel data, the grid (dim, global voxel position pos), the per-axis element sizes and the processing log of every AIM; volumes on different grids are always combined by global position',
+     'reads the voxel data, the grid (dim, global voxel position pos), the per-axis element sizes, and the processing log of every AIM; volumes on different grids are always combined by global position',
      '—'),
     ('AIM input / output',
      'AIM header element sizes (x, y, z)',
@@ -445,183 +426,183 @@ TABLE_S1 = [
      '— (the ORMIR-XCT autocontour, not an IPL command)',
      'step2_autocontour',
      "ORMIR-XCT 1.1.0 defaults, called with the scan's mu_water and rescale slope / intercept",
-     'the outer (periosteal) contour of the bone by the dual-threshold method; the only stage of the evaluation chain not derived from IPL (the BMD calculation, also from ORMIR-XCT, runs beside it); a contour file (binary mask, labelmap, .seg.nrrd or AIM) can be supplied instead',
+     'the outer (periosteal) contour of the bone by the dual-threshold method; the only stage of the evaluation chain not derived from IPL (the BMD calculation, also from ORMIR-XCT, runs beside it); a contour file (binary mask, labelmap, .seg.nrrd, or AIM) can be supplied instead',
      'Figure 1, stage 2'),
-    ('Compartment separation (STEP 1)',
+    ('Compartment separation',
      'evaluation script: Script 32 (tibia) or Script 33 (radius)',
      'site / Step1Params',
      'TIBIA / RADIUS',
      'the preset of the 36-command chain; the two differ in corner_min and close2 only',
      'D3E–G'),
-    ('Compartment separation (STEP 1)',
+    ('Compartment separation',
      '/seg_gauss -sigma',
      'sigma',
      '2',
      'standard deviation (voxels) of the Gaussian low-pass that defines dense bone',
      'D1A, D1C–F'),
-    ('Compartment separation (STEP 1)',
+    ('Compartment separation',
      '/seg_gauss -support',
      'support',
      '3',
      'half-width of the kernel (taps −support .. +support); the smoothed volume is valid only where the kernel fits, so its grid shrinks by support voxels on every side',
      'D1A'),
-    ('Compartment separation (STEP 1)',
+    ('Compartment separation',
      '/seg_gauss -lower_in_perm_aut_al (-unit 2, mg HA/cm³)',
      'lower_mgha',
      '500',
      "lower density bound of dense bone, converted to a native number by the scan's calibration (4,524 on 99 of the 137 scans) and applied inclusively",
      'D1B, D1C, D1G, D1H'),
-    ('Compartment separation (STEP 1)',
+    ('Compartment separation',
      '/seg_gauss -upper_in_perm_aut_al',
      'upper_mgha',
      '3,000',
      'upper density bound, inclusive (17,173 native on 99 of the 137 scans)',
      'D1B, D1I'),
-    ('Compartment separation (STEP 1)',
+    ('Compartment separation',
      '/seg_gauss arithmetic (no option)',
      'gauss_lp_ipl / ipl_gauss_weights',
      'float32 taps normalized by the float32-rounded exact sum; one pass per axis in the order x, y, z, each pass truncated to a short before the next',
      'the numerical form of the smoothing, which decides the voxels whose smoothed value lands on a threshold',
      'D1A, D1C'),
-    ('Compartment separation (STEP 1)',
+    ('Compartment separation',
      '-value_in_range',
      'SET',
      '127',
      'the value written into the set voxels of every char mask',
      '—'),
-    ('Compartment separation (STEP 1)',
+    ('Compartment separation',
      '/gobj_maskaimpeel_ow -peel_iter (IPL_PEEL0)',
      'peel0',
      '6',
      'number of slice-wise 4-connected erosions applied to the rendered periosteal contour before it masks a stage (three stages use it; the other masking steps use peel 0)',
      'D2H, D3A'),
-    ('Compartment separation (STEP 1)',
+    ('Compartment separation',
      '/erosion -erode_distance -metric 11',
      'erode',
      '3',
      'erosion distance N (voxels) of the trabecular candidate',
      'D2D, D3B'),
-    ('Compartment separation (STEP 1)',
+    ('Compartment separation',
      '/dilation -dilate_distance -metric 11',
      'dilate',
      '3',
      'dilation distance that follows it',
      'D2E, D3B'),
-    ('Compartment separation (STEP 1)',
+    ('Compartment separation',
      '/close -close_distance -metric 11 (first closing)',
      'close1',
      '15',
      'closing distance that bridges the trabecular region',
      'D2F, D3C'),
-    ('Compartment separation (STEP 1)',
+    ('Compartment separation',
      '/open -open_distance -metric 11',
      'open_',
      '15',
      'opening distance; the voxels the opening removes are the input of the corner branch',
      'D2G, D3D'),
-    ('Compartment separation (STEP 1)',
+    ('Compartment separation',
      '/erosion -erode_distance (corner branch)',
      'corner_erode',
      '3',
      'erosion of the opening residue before its components are measured',
      'D3E, D3F'),
-    ('Compartment separation (STEP 1)',
+    ('Compartment separation',
      '/cl_nr_extract -min_number (IPL_MISC1_0; applied before and after the corner dilation)',
      'corner_min',
      '200,000 / 800',
      'smallest component (voxels, inclusive) of the eroded residue that counts as a cortical corner to be restored',
      'D3E–G'),
-    ('Compartment separation (STEP 1)',
+    ('Compartment separation',
      '/dilation -dilate_distance (corner branch)',
      'corner_dilate',
      '3',
      'dilation of the kept corner components',
      'D3E, D3F'),
-    ('Compartment separation (STEP 1)',
+    ('Compartment separation',
      '/cl_nr_extract -max_number',
      'corner_max',
      '500,000',
      'largest corner component (voxels, inclusive) added back to the trabecular region',
      'D3E, D3F'),
-    ('Compartment separation (STEP 1)',
+    ('Compartment separation',
      '/close -close_distance (IPL_MISC1_1; second closing)',
      'close2',
      '50 / 30',
      'second closing distance, which sets the minimum thickness of the cortical compartment',
      'D3E–G'),
-    ('Compartment separation (STEP 1)',
+    ('Compartment separation',
      '/cl_slicewise_extractow -lo_vol_fract_in_perc',
      'slicewise_lo',
      '50',
      "per slice, the 4-connected components holding at least this share (%) of the slice's set voxels are kept (inclusive); a slice in which no component qualifies is cleared",
      'D3H'),
-    ('Compartment separation (STEP 1)',
+    ('Compartment separation',
      '/cl_slicewise_extractow -up_vol_fract_in_perc',
      'slicewise_up',
      '100',
      'upper bound of that share (inclusive)',
      'D3H'),
-    ('Compartment separation (STEP 1)',
+    ('Compartment separation',
      '/cl_ow_rank_extract -first_rank 1 -last_rank 1 -connect_boundary false',
      'cl_ow_rank_extract(v, 1, 1)',
      'rank 1',
      'keeps the largest 6-connected component (hole filling and background removal); components touching the faces of the grid are not joined',
      'D3B'),
-    ('Compartment separation (STEP 1)',
+    ('Compartment separation',
      '-topology 6',
      'label6',
      '6 (face neighbors)',
      'the 3D connectivity of every component command; the slice-wise command uses its restriction to one slice (4-connectivity)',
      'D3B, D3H'),
-    ('Compartment separation (STEP 1)',
+    ('Compartment separation',
      '-metric 11',
      'chamfer_dt_345 / metric11_threshold',
      'chamfer weights 3 (face), 4 (edge), 5 (corner); keep where raw ≥ 3N + 2',
-     'the discrete distance of every erosion, dilation, closing and opening: an erosion keeps a voxel whose chamfer distance to the background satisfies raw ≥ 3N + 2, and a dilation adds a voxel whose chamfer distance to the object satisfies raw < 3N + 2',
+     'the discrete distance of every erosion, dilation, closing, and opening: an erosion keeps a voxel whose chamfer distance to the background satisfies raw ≥ 3N + 2, and a dilation adds a voxel whose chamfer distance to the object satisfies raw < 3N + 2',
      'D2A–C'),
-    ('Compartment separation (STEP 1)',
+    ('Compartment separation',
      '/erosion border (no option)',
      'erosion',
      'margin of N + 2 voxels on all six faces filled with the edge-inclusive mirror image of the input (face voxel repeated)',
      'how the erosion treats the faces of the volume: nothing outside the volume counts as background',
      'D2I–L'),
-    ('Compartment separation (STEP 1)',
+    ('Compartment separation',
      '/dilation and /close -continuous_at_boundary cx cy cz',
      'dilation(continuous_at_boundary=(0, 0, 0))',
      '0 0 0: an empty (background) margin of N + 2 per axis; the written grid grows by N + 1 on every side',
      'how the object grows at the faces of the volume (1 would mirror the object into the border); the evaluation scripts use 0 0 0 throughout',
      'D2E, D2J'),
-    ('Compartment separation (STEP 1)',
+    ('Compartment separation',
      '/close (composition)',
      'close',
      'the dilation, then the erosion on the same buffer, cropped to the input grid',
      'what a closing is made of',
      'D2F'),
-    ('Compartment separation (STEP 1)',
+    ('Compartment separation',
      '/open (composition)',
      'open_',
      'the erosion on the mirror-padded buffer, then the dilation seeded by every surviving voxel of that buffer (margin included), cropped to the input grid',
      'what an opening is made of; it differs from an erosion followed by a separate dilation only through the margin',
      'D2G, D2J–L'),
-    ('Compartment separation (STEP 1)',
+    ('Compartment separation',
      '/subtract_aims, /add_aims',
      'subtract_aims, add_aims',
      'char arithmetic on the union of the two grids, saturated to [−127, 127]',
      'the difference and the union of two masks (a negative difference is stored as −127, a saturated sum as 127)',
      'D3E, D3F'),
-    ('Compartment separation (STEP 1)',
+    ('Compartment separation',
      '/set_value',
      'set_value',
      '127 0 (mask) or 0 127 (inverted mask)',
      'writes fixed values into the set and the unset voxels; 0 127 inverts a mask',
      '—'),
-    ('Compartment separation (STEP 1)',
+    ('Compartment separation',
      '/bounding_box_cut -border 0 0 0',
      'bounding_box_cut',
      'border 0',
-     'crops a volume to the tight box of its set voxels (the /seg_gauss input, the opened region and the cortical mask)',
+     'crops a volume to the tight box of its set voxels (the /seg_gauss input, the opened region, and the cortical mask)',
      '—'),
-    ('Compartment separation (STEP 1)',
+    ('Compartment separation',
      '/gobj_maskaimpeel_ow -gobj_filename',
      'mask_by_gobj / peel_gobj_render',
      '—',
@@ -631,7 +612,7 @@ TABLE_S1 = [
      '/togobj_from_aim -curvature_smooth',
      'smooth_chain',
      '1',
-     'smoothing of every traced chain: one pass of the corner, spur, 135°-turn and vertical-excursion rules (stage A), then all five rules including the horizontal excursion swept to convergence (stage B) whenever stage A or the pre-trace rule changed the chain; a chain changed by neither is stored as traced',
+     'smoothing of every traced chain: one pass of the corner, spur, 135°-turn, and vertical-excursion rules (stage A), then all five rules including the horizontal excursion swept to convergence (stage B) whenever stage A or the pre-trace rule changed the chain; a chain changed by neither is stored as traced',
      'D4E, D4F, D4I'),
     ('Contour rendering',
      '/togobj_from_aim pre-trace rule (no option)',
@@ -663,181 +644,181 @@ TABLE_S1 = [
      'even-odd fill of each polygon on the integer scanlines; an inner contour keeps its chain pixels and removes only its strict interior',
      "the voxel mask every gobj-masked command actually sees, rendered on the mask's own bounding box",
      'D4A, D4B, D4G, D4H'),
-    ('Laplace–Hamming segmentation (STEP 2)',
+    ('Laplace–Hamming segmentation',
      '/bounding_box_cut -border 1 1 1, /offset_add, /fill_offset_duplicate',
      'laplace_hamming_threshold',
      '1 voxel, values copied from the face',
      'the border added around the volume before the transform',
      'D5D'),
-    ('Laplace–Hamming segmentation (STEP 2)',
+    ('Laplace–Hamming segmentation',
      '/fft_laplace_hamming -redim_pow2 (0 0 0 in the evaluation script: each axis to the next power of two)',
      'lh_pad_plan, LH_PAD_OFFSET',
      '"ceil": each axis padded to the next power of two with the mirror image of the data (face voxel not repeated); when the padding is odd, the extra voxel goes before the data',
      'where the volume sits inside the transform box and what fills the rest of it',
      'D5D'),
-    ('Laplace–Hamming segmentation (STEP 2)',
+    ('Laplace–Hamming segmentation',
      '/fft_laplace_hamming -laplace_eps',
      'LAPLACE_EPS',
      '0.45',
      'weight of the Laplacian term of the transfer function H(k) = (2π)² [(1 − ε) + ε ∣k∣²] × window',
      'D5A'),
-    ('Laplace–Hamming segmentation (STEP 2)',
+    ('Laplace–Hamming segmentation',
      '/fft_laplace_hamming -lp_cut_off_freq',
      'LP_CUT_OFF_FREQ',
      '0.3 (in units of 1 / Δz, i.e., a radial cutoff of 0.3 / Δz cycles per mm)',
      'the radial low-pass cutoff of the window',
      'D5B'),
-    ('Laplace–Hamming segmentation (STEP 2)',
+    ('Laplace–Hamming segmentation',
      '/fft_laplace_hamming -hamming_amp',
      'HAMMING_AMP',
      '1 (a Hann window)',
      'the window: (1 − A/2) + (A/2) cos(π ∣k∣ / k_c) inside the cutoff, 0 outside',
      'D5C'),
-    ('Laplace–Hamming segmentation (STEP 2)',
+    ('Laplace–Hamming segmentation',
      '/fft_laplace_hamming element sizes (from the AIM header)',
      'lh_voxel_size_mm = None',
      "the header's (x, y, z) element sizes",
      'the frequency grid per axis, k_i = fftfreq(n_i, el_i): the filter is anisotropic when the element sizes differ',
      'D5B'),
-    ('Laplace–Hamming segmentation (STEP 2)',
+    ('Laplace–Hamming segmentation',
      '—',
      'LH_DTYPE',
      'float32 (float64 selectable)',
-     'the precision of the padded volume, the transfer function and the forward and inverse transforms',
+     'the precision of the padded volume, the transfer function, and the forward and inverse transforms',
      '—'),
-    ('Laplace–Hamming segmentation (STEP 2)',
+    ('Laplace–Hamming segmentation',
      '/norm_max -max 200000 -type_out short',
      'NORM_MAX_VALUE, INT16_MAX',
      '200,000 → 32,767; short = trunc(float32(lh) × 32,767 / 200,000) after clipping',
      'scales the float filter output to the int16 range with truncation',
      'D5E'),
-    ('Laplace–Hamming segmentation (STEP 2)',
+    ('Laplace–Hamming segmentation',
      '/threshold -lower_in_perm 475 -upper_in_perm 1000',
      'LH_THRESHOLD',
      '15,564–32,767 (475‰ of 32,767)',
      'the binarization of the scaled image',
      'D5E'),
-    ('Laplace–Hamming segmentation (STEP 2)',
+    ('Laplace–Hamming segmentation',
      '/gobj_maskaimpeel_ow with the periosteal contour, -peel_iter 0',
      'ipl_seg_assembly (periosteal argument)',
      'the rendered periosteal contour',
      'restricts the thresholded volume to the bone before the component filters',
      'D5F'),
-    ('Laplace–Hamming segmentation (STEP 2)',
+    ('Laplace–Hamming segmentation',
      '/cl_nr_extract -min_number (cortical segmentation)',
      'CC_MIN_VOXELS_CORT',
      '35',
      '6-connected components smaller than this are dropped before the cortical contour is applied',
      'D5F'),
-    ('Laplace–Hamming segmentation (STEP 2)',
+    ('Laplace–Hamming segmentation',
      '/cl_nr_extract -min_number (trabecular segmentation)',
      'CC_MIN_VOXELS_TRAB',
      '70',
      'the same filter before the trabecular contour is applied',
      'D5F'),
-    ('Laplace–Hamming segmentation (STEP 2)',
+    ('Laplace–Hamming segmentation',
      '/gobj_maskaimpeel_ow with the cortical / trabecular contour, -peel_iter 0',
      'ipl_seg_assembly (G_cort, G_trab)',
      'the rendered compartment contours',
      'splits the filtered segmentation into its cortical and trabecular parts',
      'D5F'),
-    ('Laplace–Hamming segmentation (STEP 2)',
+    ('Laplace–Hamming segmentation',
      '/set_value and /add_aims (SEG assembly)',
      'SEG_VALUE_CORT, SEG_VALUE_TRAB',
      '127 / 126',
      'the label values of cortical and trabecular bone in the assembled segmentation',
      'D5F'),
-    ('Distance transforms (STEP 3)',
+    ('Distance transforms',
      '/dt_thickness, /dt_spacing, /dt_number -ridge_epsilon',
      'ridge_epsilon',
      '0.9',
      'the containment test that selects sphere centers: a voxel x is a center unless one of its 26 neighbors y inside the image satisfies ∣x − y∣ + s_x − s_y ≤ ε (s = surface distance)',
      'D6D'),
-    ('Distance transforms (STEP 3)',
+    ('Distance transforms',
      '-assign_epsilon',
      'assign_epsilon',
      '0.5',
      'the reach of the drawn spheres: voxel c takes the largest diameter D of any center x with ∣c − x∣ ≤ D/2 + ε',
      'D6I'),
-    ('Distance transforms (STEP 3)',
+    ('Distance transforms',
      '-peel_iter',
      'peel_iter',
      '−1',
      'slice-wise 4-connected erosions of the rendered contour before the center selection (−1 and 0: none); the map is clipped to the unpeeled contour',
      'D6E'),
-    ('Distance transforms (STEP 3)',
+    ('Distance transforms',
      '-version',
      'version',
      '3',
      "the diameter rule: 3 = a sphere pinned between the contact point of x and that of its neighbor one step against the surface direction, D = ∣P1 − P2∣ rounded half up when the midpoint lies within one voxel, else 2 s_x rounded half up (rule 1); rule 2 uses the neighbor's contact angle instead",
      'D6G, D6H'),
-    ('Distance transforms (STEP 3)',
+    ('Distance transforms',
      '-suppress_boundary',
      'suppress_boundary',
      '2',
      'accepted for completeness; the maps and statistics do not depend on it (values 0 to 3 give identical maps and equal statistics)',
      'D6F'),
-    ('Distance transforms (STEP 3)',
+    ('Distance transforms',
      '-gobj_filename',
      'gobj',
      'the rendered trabecular (Tb.Th, Tb.Sp, 1/Tb.N) or cortical (Ct.Th) contour',
      'restricts the sphere centers and clips the map',
      'D6E'),
-    ('Distance transforms (STEP 3)',
+    ('Distance transforms',
      'vector distance transform (no option)',
      'sir_quad',
      'Danielsson-type vector transform; boustrophedon sweep over the four in-plane quadrant directions, one ascending and one descending pass in z; outside the image counts as object',
      'the offset from every object voxel to its nearest background voxel',
      'D6A, D6C'),
-    ('Distance transforms (STEP 3)',
+    ('Distance transforms',
      'surface distance (no option)',
      'surface_distance / surface_vector',
      's = ∣p(v)∣ with p(u) = sign(u) · max(∣u∣ − ½, 0) per component, in double precision',
      'the distance to the object surface, taken half a voxel inside the nearest background voxel',
      'D6B, D6C'),
-    ('Distance transforms (STEP 3)',
+    ('Distance transforms',
      '—',
      '_RIDGE_TOL, _FEPS',
      '1e-09, 1e-09',
      'floating-point guards of the ridge test and of the exact half-integer roundings; they never decide a non-tie',
      '—'),
-    ('Distance transforms (STEP 3)',
+    ('Distance transforms',
      '/dt_thickness -input (Tb.Th)',
      'seg (TRAB_TH); trab_seg (TRAB_TH_old)',
-     "reported by the workflow: the whole segmentation inside the trabecular contour (TRAB_TH), the segmentation Tb.Sp and Tb.N are also computed from; for the comparison with IPL: the trabecular part of the segmentation inside the trabecular contour (TRAB_SEG; TRAB_TH_old), the object of IPL's evaluation script; ipldt computes both, and dt_thickness takes either object",
+     "reported by the workflow: the whole segmentation inside the trabecular contour (TRAB_TH), the segmentation Tb.Sp and Tb.N are also computed from; for the comparison with IPL: the trabecular part of the segmentation inside the trabecular contour (TRAB_SEG; TRAB_TH_old), the object of the IPL evaluation script; ipldt computes both, and dt_thickness takes either object",
      'the binary object in which the Tb.Th spheres are fitted; the two maps differ only where a trabecula meets the endocortical boundary, which TRAB_SEG truncates and the whole segmentation keeps at its full width',
-     'Figure 4A; D7K, D7L'),
-    ('Distance transforms (STEP 3)',
+     'Figure 3A; D7K, D7L'),
+    ('Distance transforms',
      '/dt_thickness -input (Ct.Th)',
      'cort_mask, cort_gobj',
      'the cortical compartment mask with the cortical contour',
      'the object of Ct.Th is the compartment, not the cortical bone',
      'D7M'),
-    ('Distance transforms (STEP 3)',
+    ('Distance transforms',
      '/dt_spacing -input seg',
      'dt_spacing',
      'object = NOT segmentation (marrow), spheres restricted to the trabecular contour; the contour boundary is not a surface',
      'the object of the Tb.Sp map',
      'D7A–D'),
-    ('Distance transforms (STEP 3)',
+    ('Distance transforms',
      '/dt_number -input seg',
      'dt_number',
      'mid-axis = the containment ridge of the segmentation at ridge_epsilon 0.9; object = NOT mid-axis; its centers use ridge_epsilon 0.9 again',
      'the object of the 1/Tb.N map (ridge_epsilon enters twice)',
      'D7E–H'),
-    ('Distance transforms (STEP 3)',
+    ('Distance transforms',
      "/bounding_box_cut -border 0 of the segmentation; the cortical mask's own box",
      'bbox_cut',
      '—',
      'the grid on which each transform runs; its faces are treated as object, so the box matters',
      '—'),
-    ('Distance transforms (STEP 3)',
+    ('Distance transforms',
      '—',
      'backend',
      'auto (CuPy GPU when available, else CPU); gpu / cpu selectable',
      'where the ridge test and the sphere drawing run; the two back ends return identical maps and centers and equal statistics',
      '—'),
-    ('Distance transforms (STEP 3)',
+    ('Distance transforms',
      '—',
      'voxel_size_mm',
      "the header's x element size (0.0607 mm by default)",
@@ -847,19 +828,19 @@ TABLE_S1 = [
      'evaluation script: the cortical pore block of Burghardt et al. (main-text reference 6) in Scripts 32 and 33, which writes <base>_PORE.AIM',
      'pore_cascade',
      '—',
-     "the command-for-command cascade that turns the cortical compartment and the cortical segmentation into IPL's pore map; the same values are used at both sites",
+     "the command-for-command cascade that turns the cortical compartment and the cortical segmentation into the IPL pore map; the same values are used at both sites",
      'D9A–H'),
     ('Cortical porosity (Ct.Po)',
      '/gobj_to_aim of CORT_MASK.GOBJ (the cortical contour), -peel_iter 0',
      'cort_render / contour_render',
-     "IPL's own <base>_CORT_MASK_CT.AIM where one is delivered, otherwise render_volume of the raw cortical mask pasted onto the periosteal contour's bounding box",
+     "the IPL <base>_CORT_MASK_CT.AIM where one is delivered, otherwise render_volume of the raw cortical mask pasted onto the periosteal contour's bounding box",
      "the rendered cortical compartment every stage of the cascade is confined to; the cascade depends on the grid it is rendered on and not only on its content, because the slice-wise rule takes its denominator from the set voxels of each slice (the mask's own tight box leaves corner fragments that pass the 5% bound and add pore voxels)",
      'D9A'),
     ('Cortical porosity (Ct.Po)',
      '/gobj_to_aim grid of CORT_MASK.GOBJ (the grid the pore block runs on)',
      'RENDER_GRID_MARGIN',
      "2 (voxels; low end = the contour's lowest in-plane coordinate − 2, clipped at 0; high end = the highest coordinate, taken + 1 on a slice of even extent, + 2; z = the contour's slices)",
-     "the grid the workflows run the cascade on, predicted from the rendered cortical contour alone (render_grid; equal to IPL's own render grid on 137/137 scans): the slice-wise rule's per-slice denominator depends on it",
+     "the grid ipldt and ipldt-UCSF run the cascade on, predicted from the rendered cortical contour alone (render_grid; equal to the IPL render grid on 137/137 scans): the slice-wise rule's per-slice denominator depends on it",
      'D9A'),
     ('Cortical porosity (Ct.Po)',
      '/cl_slicewise_extractow -lo_vol_fract_in_perc (both pore passes)',
@@ -949,7 +930,7 @@ TABLE_S1 = [
      '/cl_nr_extract -min_number',
      'MIN_PORE_VOXELS',
      '20',
-     'smallest 6-connected component (voxels, inclusive) kept as a pore; on the scan of Supplementary Figure S9 it drops 18,791 of the 28,070 components of pores_G, 116,153 of 1,192,833 voxels',
+     'smallest 6-connected component (voxels, inclusive) kept as a pore; on the scan of documentation figure D9 it drops 18,791 of the 28,070 components of pores_G, 116,153 of 1,192,833 voxels',
      'D9G'),
     ('Cortical porosity (Ct.Po)',
      '/cl_nr_extract -max_number',
@@ -962,7 +943,7 @@ TABLE_S1 = [
      'BV_TV',
      '∣segmentation ∩ rendered trabecular contour∣ / ∣rendered trabecular contour∣',
      'bone volume fraction, in voxels of the segmentation grid',
-     'Figure 5A'),
+     'Figure 4A'),
     ('Morphometry and BMD',
      '"Get Statistics" of each map',
      'Tb_Th_mm, Tb_Sp_mm, Ct_Th_mm (+ _sd_mm, _max_mm, _skew, _kurtosis, _valid_fraction)',
@@ -978,72 +959,72 @@ TABLE_S1 = [
     ('Morphometry and BMD',
      'Ct.Po (the evaluation script writes none; the evaluation sheet prints the ratio)',
      'ct_po',
-     "∣PORE ∩ rendered CORT_MASK∣ / ∣rendered CORT_MASK∣ at full precision (IPL's evaluation sheet prints it to three decimals)",
+     "∣PORE ∩ rendered CORT_MASK∣ / ∣rendered CORT_MASK∣ at full precision (the IPL evaluation sheet prints it to three decimals)",
      'cortical porosity: the pore voxels over the cortical compartment, not Ct.Po.V / (Ct.Po.V + Ct.BV); the compartment reading reproduces the printed value on all 30 scans whose evaluation sheet prints Ct.Po, the Ct.BV reading on none',
      'D9J'),
     ('Morphometry and BMD',
      '— (ORMIR-XCT bmd_masked)',
      'Tb_BMD_mgHA_cm3, Ct_BMD_mgHA_cm3',
-     "HU (Hounsfield units) → mg HA/cm³ with the scan's mu_scaling, mu_water and rescale slope / intercept, averaged inside the rendered trabecular and cortical contours",
+     "HU (Hounsfield units) → mg HA/cm³ with the scan's mu_scaling, mu_water, and rescale slope / intercept, averaged inside the rendered trabecular and cortical contours",
      'volumetric BMD of the two compartments (an ORMIR-XCT component; its failure does not stop the morphometry)',
      '—'),
-    ('Workflow and outputs (ORMIR-BQRL)',
+    ('Workflow and outputs (ipldt-UCSF)',
      '—',
      '--site',
      'tibia ∣ radius (default tibia)',
-     'the STEP 1 preset',
+     'the compartment-separation preset',
      'D3E–G'),
-    ('Workflow and outputs (ORMIR-BQRL)',
+    ('Workflow and outputs (ipldt-UCSF)',
      '—',
      '--periosteal FILE',
-     'none (autocontour) ∣ a mask, labelmap, .seg.nrrd or AIM',
+     'none (autocontour) ∣ a mask, labelmap, .seg.nrrd, or AIM',
      'an external or manually modified periosteal contour in place of the autocontour',
      'Figure 1, stage 2'),
-    ('Workflow and outputs (ORMIR-BQRL)',
+    ('Workflow and outputs (ipldt-UCSF)',
      '—',
      '--backend',
      'auto ∣ gpu ∣ cpu',
      'the distance-transform back end',
      '—'),
-    ('Workflow and outputs (ORMIR-BQRL)',
+    ('Workflow and outputs (ipldt-UCSF)',
      '—',
      '--map-units',
      'voxels (int16 sphere diameters, the AIM values) ∣ mm (float32)',
      'the unit of the written maps',
      '—'),
-    ('Workflow and outputs (ORMIR-BQRL)',
+    ('Workflow and outputs (ipldt-UCSF)',
      '—',
      '--no-bmd',
      'BMD computed by default',
      'skips the ORMIR-XCT BMD step',
      '—'),
-    ('Workflow and outputs (ORMIR-BQRL)',
+    ('Workflow and outputs (ipldt-UCSF)',
      '—',
      '--no-porosity',
      'pore cascade and Ct.Po computed by default',
      'skips the cortical pore cascade and Ct.Po',
      '—'),
-    ('Workflow and outputs (ORMIR-BQRL)',
+    ('Workflow and outputs (ipldt-UCSF)',
      '—',
      '--map-format',
      'nifti ∣ aim (default nifti; AIM maps in voxels, on the input header)',
-     'the file format of the written masks, pore map and maps',
+     'the file format of the written masks, pore map, and maps',
      '—'),
-    ('Workflow and outputs (ORMIR-BQRL)',
+    ('Workflow and outputs (ipldt-UCSF)',
      '—',
      'write_volumes / MASK_VALUE',
-     'NIfTI (or AIM, --map-format aim) on the AIM grid, masks written as 0 / 127; the pore map; 3D Slicer segmentation (.seg.nrrd) and labelmap; report as JSON, CSV and Markdown; preview PNG; run log',
+     'NIfTI (or AIM, --map-format aim) on the AIM grid, masks written as 0 / 127; the pore map; 3D Slicer segmentation (.seg.nrrd) and labelmap; report as JSON, CSV, and Markdown; preview PNG; run log',
      'the output set of a run',
      'Figure 1, stage 8'),
-    ('Workflow and outputs (ORMIR-BQRL)',
+    ('Workflow and outputs (ipldt-UCSF)',
      'Script 34 re-entry',
      'run_from_masks (redo)',
-     "a manually modified periosteal, cortical or trabecular contour; a modified compartment's rendering is passed to the segmentation as its own contour",
+     "a manually modified periosteal, cortical, or trabecular contour; a modified compartment's rendering is passed to the segmentation as its own contour",
      're-entry of the workflow after a manual correction in 3D Slicer: the stages downstream of the modified contour are recomputed',
      'Figure 1, stage 8'),
 ]
 # a derived row whose package name is printed differently
-NAME_ALIAS = {("Distance transforms (STEP 3)", "obj (trab_seg)"): "seg (TRAB_TH); trab_seg (TRAB_TH_old)"}
+NAME_ALIAS = {("Distance transforms", "obj (trab_seg)"): "seg (TRAB_TH); trab_seg (TRAB_TH_old)"}
 
 
 def numbers(s):
@@ -1133,7 +1114,7 @@ def main():
           f"({n_checked} values checked against the code)")
     for m, n in modules.items():
         print(f"  {n:3d}  {m}")
-    print(f"ipldt {ipldt.__version__}, ORMIR-BQRL {ormir_bqrl.__version__}, ORMIR-XCT {ormir_ver}")
+    print(f"ipldt {ipldt.__version__}, ipldt-UCSF {ipldt_ucsf.__version__}, ORMIR-XCT {ormir_ver}")
 
 
 if __name__ == "__main__":

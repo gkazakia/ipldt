@@ -1,4 +1,4 @@
-"""S6_dt_params.py -- Supplementary Figure S6 of the ipldt / ORMIR-BQRL manuscript: the parameters of the
+"""S6_dt_params.py -- Documentation figure D6 (docs/figures.md): the parameters of the
 distance-transform engine (IPL /dt_thickness, /dt_spacing, /dt_number), one panel per parameter or rule.
 
 Row 1  A  the sweep order of the vector distance transform (schematic): two passes over the slices, four
@@ -18,9 +18,10 @@ Row 5  I  assign_epsilon: the drawing tolerance (schematic), the map at 0 / 0.5 
           support against assign_epsilon (ipldt and IPL's export)
 
 Real-data panels use one XtremeCT II patella scan (PFJ-0be66a_R, X2420448): the object is IPL's trabecular
-segmentation inside IPL's trabecular contour (rendered by ipldt), in the window of Figure 4 (slice 84, 48 x 48 voxels from (y, x) = (38, 430)).  Every computation is the package's own stage
-function (ipldt.field.sir_quad, ipldt.core surface_distance / ridge / peel_gobj / diameters / draw_spheres, GPU
-kernels when CuPy is available); the standard chain is asserted equal to the public API (ipldt.dt_thickness)
+segmentation inside IPL's trabecular contour (rendered by ipldt), in the window of Figure 3 (fig4_dt; slice 84, 48 x 48 voxels from (y, x) = (38, 430)).  Every computation is the package's own stage
+function (ipldt.field.sir_quad, ipldt.core surface_distance / ridge / peel_gobj / diameters / draw_spheres; ridge and
+draw_spheres run as GPU kernels when CuPy is available, and every other stage, the diameters included, runs on the
+CPU); the standard chain is asserted equal to the public API (ipldt.dt_thickness)
 and to IPL's delivered map.  IPL's own exports at each parameter value (dt_ridge / dt_thickness /
 distance_map outputs of IPL V5.42 on the same inputs) are read from --ipl-exports when present and compared
 voxel for voxel; the counts drawn are whole-scan counts.

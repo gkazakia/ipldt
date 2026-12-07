@@ -34,7 +34,7 @@ WHAT THE RADIUS / TIBIA LAYOUT ENCODES (from the six IPL logs and the AIM proces
   * Tb.Th: Scripts 32, 33 (byte-identical command files) and 34 all write TRAB_SEG as IPL_FNAME5 and then run
     /dt_thickness on it cropped to the trabecular gobj (32/33 lines 452 / 708 / 710; 34 lines 190 / 446 / 448), so the
     scripts' Tb.Th is dt_thickness(TRAB_SEG) = TRAB_TH_tseg.  Both definitions are computed for every measurement and
-    both are reported side by side: TRAB_TH_seg = dt_thickness(whole SEG) (what the shipped ORMIR-BQRL pipeline
+    both are reported side by side: TRAB_TH_seg = dt_thickness(whole SEG) (what the shipped ipldt-UCSF pipeline
     computes) and TRAB_TH_tseg.  ONE DEFINITION, NOT TWO (settled 2026-09-16).  Eleven exported TRAB_TH files used to
     be reproduced by the whole-SEG object and not at all by our TRAB_SEG (251016: 0 mismatches with the whole SEG,
     85,187 with TRAB_SEG), which was recorded as a second definition.  It was not one: those eleven are exactly the
@@ -182,7 +182,7 @@ MAP_NAMES = ("TRAB_TH_seg", "TRAB_TH_tseg", "TRAB_SP", "TRAB_1N", "CORT_TH")
 MAP_OBJECT = {"TRAB_TH_seg": "seg", "TRAB_TH_tseg": "trab_seg", "TRAB_SP": "seg", "TRAB_1N": "seg", "CORT_TH": "cort"}
 MAP_GOBJ = {"TRAB_TH_seg": "trab", "TRAB_TH_tseg": "trab", "TRAB_SP": "trab", "TRAB_1N": "trab", "CORT_TH": "cort"}
 METRICS = (("BVTV", "BV/TV", "-", None), ("TbTh", "Tb.Th (reported)", "mm", "TRAB_TH"),
-           ("TbTh_seg", "Tb.Th (whole SEG, as ORMIR-BQRL ships)", "mm", "TRAB_TH_seg"),
+           ("TbTh_seg", "Tb.Th (whole SEG, as ipldt-UCSF ships)", "mm", "TRAB_TH_seg"),
            ("TbTh_tseg", "Tb.Th (TRAB_SEG, Scripts 32/33/34)", "mm", "TRAB_TH_tseg"), ("TbSp", "Tb.Sp", "mm", "TRAB_SP"),
            ("TbN", "Tb.N", "1/mm", "TRAB_1N"), ("CtTh", "Ct.Th", "mm", "CORT_TH"))
 TRAB_MAPS = ("TRAB_TH_seg", "TRAB_TH_tseg", "TRAB_SP", "TRAB_1N")
@@ -584,7 +584,8 @@ def discover(layout_name, root=None, groups=None, subjects=None):
 
 
 def read_inventory(results_root):
-    """The inventory agent's validation/results/oslh/inventory.json, when present (never required)."""
+    """The inventory written by validation/oslh_inventory.py (validation/results/oslh/inventory.json), when present
+    (never required)."""
     for cand in (os.path.join(results_root, "inventory.json"), os.path.join(HERE, "results", "oslh", "inventory.json")):
         if os.path.exists(cand):
             try:
@@ -1982,7 +1983,7 @@ def write_table_md(rows, path, have_dt):
                    ("C_SEG_dice", "Dice")]
             + [(k, k.replace("_alt[", " alt[")) for k in sorted({k for r in rows for k in r if "_alt[" in k})]), ""]
     if have_dt:
-        P += ["Tb.Th definitions: TRAB_TH_seg = dt_thickness(whole SEG) -- what the shipped ORMIR-BQRL pipeline computes -- and TRAB_TH_tseg = dt_thickness(TRAB_SEG) -- what "
+        P += ["Tb.Th definitions: TRAB_TH_seg = dt_thickness(whole SEG) -- what the shipped ipldt-UCSF pipeline computes -- and TRAB_TH_tseg = dt_thickness(TRAB_SEG) -- what "
               "Scripts 32, 33 and 34 compute (/dt_thickness on IPL_FNAME5 = TRAB_SEG, cropped to the trabecular gobj).  Both are computed for every measurement and both are "
               "reported below; each is compared with the IPL file the layout names (radius / tibia: IPL's single TRAB_TH; patella: TRAB_TH_old is the TRAB_SEG map and TRAB_TH the whole-SEG one).  "
               "The reported Tb.Th follows --trab-th (column 'reported Tb.Th definition'), which defaults to 'auto': each measurement is compared against the definition its own "
@@ -2247,7 +2248,7 @@ def main(argv=None):
                          "had selected the whole SEG, so this is no longer a live per-measurement choice; it is kept for provenance. "
                          "'trab_seg' forces the definition Scripts 32, 33 and 34 use: /dt_thickness reads IPL_FNAME5 = "
                          "TRAB_SEG, cropped to the trabecular gobj. 'seg' forces the whole SEG cropped to the trabecular gobj, "
-                         "which is what the shipped ORMIR-BQRL pipeline computes. Both definitions are always computed and "
+                         "which is what the shipped ipldt-UCSF pipeline computes. Both definitions are always computed and "
                          "stored in the record either way; this flag selects which one the reported Tb.Th and the tables use.")
     ap.add_argument("--lh-border", default="auto", choices=["auto", "duplicate", "none", "zero"], help="Laplace-Hamming greyscale border (auto = from IPL's SEG processing log: duplicate / none)")
     ap.add_argument("--lh-both", action="store_true", help="also compute the other LH border variants' SEGs (reported, not used downstream)")

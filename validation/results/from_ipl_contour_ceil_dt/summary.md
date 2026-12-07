@@ -21,14 +21,14 @@ Input per subject: IPL's periosteal contour (raw CORT_MASK | TRAB_MASK = IPL's /
 | CORT_TH map | 21 | 21 | 0 | 0 | 0 | - | 21 |
 | TRAB_TH_old map | 6 | 21 | 168 | 17 | 28 | - | 11 |
 
-Tb.Th is reported under BOTH definitions.  **Tb.Th (whole SEG, as ORMIR-BQRL ships)** is dt_thickness of the whole SEG cropped to the trabecular gobj, what the shipped pipeline computes, compared with IPL's delivered file `<base>_TRAB_TH`; it is the one reported first here.  **Tb.Th (TRAB_SEG, Scripts 32/33/34)** is what Scanco's evaluation scripts compute -- /dt_thickness on TRAB_SEG (IPL_FNAME5) cropped to the same gobj -- and it is compared with IPL's file `<base>_TRAB_TH_old`.  NOTE the trap: for this cohort IPL's filenames are the reverse of the intuitive reading -- TRAB_TH_old is the Script-32 (TRAB_SEG) map and TRAB_TH is the whole-SEG one.  The record / CSV keys stay `TbTh_old` (TRAB_SEG) and `TbTh` (whole SEG) for continuity.
+Tb.Th is reported under BOTH definitions.  **Tb.Th (whole SEG, as ipldt-UCSF ships)** is dt_thickness of the whole SEG cropped to the trabecular gobj, what the shipped pipeline computes, compared with IPL's delivered file `<base>_TRAB_TH`; it is the one reported first here.  **Tb.Th (TRAB_SEG, Scripts 32/33/34)** is what Scanco's evaluation scripts compute -- /dt_thickness on TRAB_SEG (IPL_FNAME5) cropped to the same gobj -- and it is compared with IPL's file `<base>_TRAB_TH_old`.  NOTE the trap: for this cohort IPL's filenames are the reverse of the intuitive reading -- TRAB_TH_old is the Script-32 (TRAB_SEG) map and TRAB_TH is the whole-SEG one.  The record / CSV keys stay `TbTh_old` (TRAB_SEG) and `TbTh` (whole SEG) for continuity.
 
 ## Metrics (ours - IPL over the cohort; IPL values derived from IPL's maps as in validation/results/sample_means.csv)
 
 | metric | unit | IPL mean | ipldt mean | mean diff | mean |diff| | max |diff| | mean |rel| % | max |rel| % | subjects exact | of |
 |---|---|---|---|---|---|---|---|---|---|---|
 | BV/TV | - | 0.355964 | 0.355964 | -1.342e-08 | 4.328e-08 | 1.934e-07 | 0.00001 | 0.00005 | 11 | 21 |
-| Tb.Th (whole SEG, as ORMIR-BQRL ships) | mm | 0.227345 | 0.227345 | +2.479e-08 | 5.674e-08 | 3.941e-07 | 0.00003 | 0.00017 | 6 | 21 |
+| Tb.Th (whole SEG, as ipldt-UCSF ships) | mm | 0.227345 | 0.227345 | +2.479e-08 | 5.674e-08 | 3.941e-07 | 0.00003 | 0.00017 | 6 | 21 |
 | Tb.Sp | mm | 0.359076 | 0.359076 | -1.999e-08 | 2.812e-08 | 1.665e-07 | 0.00001 | 0.00005 | 6 | 21 |
 | Tb.N | 1/mm | 2.389915 | 2.389916 | +2.989e-07 | 1.429e-06 | 8.887e-06 | 0.00006 | 0.00033 | 8 | 21 |
 | Ct.Th | mm | 3.104652 | 3.104652 | +0.000e+00 | 0.000e+00 | 0.000e+00 | 0.00000 | 0.00000 | 21 | 21 |
@@ -64,7 +64,7 @@ IPL column check: max |IPL value here - sample_means.csv| = 0.000e+00 over 105 v
 
 ## Per-subject metrics (ours | IPL | diff)
 
-| subject | BV/TV ours | IPL | diff | Tb.Th (whole SEG, as ORMIR-BQRL ships) ours | IPL | diff | Tb.Sp ours | IPL | diff | Tb.N ours | IPL | diff | Ct.Th ours | IPL | diff | Tb.Th (TRAB_SEG, Scripts 32/33/34) ours | IPL | diff |
+| subject | BV/TV ours | IPL | diff | Tb.Th (whole SEG, as ipldt-UCSF ships) ours | IPL | diff | Tb.Sp ours | IPL | diff | Tb.N ours | IPL | diff | Ct.Th ours | IPL | diff | Tb.Th (TRAB_SEG, Scripts 32/33/34) ours | IPL | diff |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | PFJ-ab6af9_R | 0.317621 | 0.317621 | -5.56e-08 | 0.220999 | 0.220999 | -2.56e-08 | 0.397112 | 0.397112 | -3.92e-08 | 2.164763 | 2.164762 | +6.05e-07 | 2.290532 | 2.290532 | +0.00e+00 | 0.217589 | 0.217589 | -2.61e-08 |
 | PFJ-0be66a_R | 0.299471 | 0.299471 | +0.00e+00 | 0.227346 | 0.227346 | -1.22e-07 | 0.438002 | 0.438002 | -7.87e-09 | 2.036697 | 2.036697 | +2.78e-07 | 2.324955 | 2.324955 | +0.00e+00 | 0.224490 | 0.224490 | -1.22e-07 |
@@ -90,22 +90,22 @@ IPL column check: max |IPL value here - sample_means.csv| = 0.000e+00 over 105 v
 
 ## Subjects not exact at some stage
 
-- PFJ-ab6af9_R (X3931708): SEG 5 (+1/-4), TRAB_SEG 4 (+1/-3), CORT_SEG 1 (+0/-1), TRAB_TH map 10, TRAB_SP map 21, TRAB_1N map 114, TRAB_TH_old map 10, BV/TV -5.56e-08, Tb.Th (whole SEG, as ORMIR-BQRL ships) -2.56e-08, Tb.Sp -3.92e-08, Tb.N +6.05e-07, Tb.Th (TRAB_SEG, Scripts 32/33/34) -2.61e-08
-- PFJ-0be66a_R (X2420448): SEG 2 (+1/-1), TRAB_SEG 2 (+1/-1), TRAB_TH map 13, TRAB_SP map 15, TRAB_1N map 52, TRAB_TH_old map 13, Tb.Th (whole SEG, as ORMIR-BQRL ships) -1.22e-07, Tb.Sp -7.87e-09, Tb.N +2.78e-07, Tb.Th (TRAB_SEG, Scripts 32/33/34) -1.22e-07
-- PFJ-351dc7_R (X9463122): SEG 3 (+0/-3), TRAB_SEG 2 (+0/-2), CORT_SEG 1 (+0/-1), TRAB_TH map 3, TRAB_SP map 3, TRAB_1N map 19, TRAB_TH_old map 3, BV/TV -1.20e-07, Tb.Th (whole SEG, as ORMIR-BQRL ships) -1.61e-09, Tb.Sp -2.65e-08, Tb.N -1.39e-07, Tb.Th (TRAB_SEG, Scripts 32/33/34) -2.64e-09
-- PFJ-8bcf88_R (X4891377): SEG 2 (+1/-1), TRAB_SEG 1 (+1/-0), CORT_SEG 1 (+0/-1), TRAB_TH map 14, TRAB_SP map 1, TRAB_1N map 225, TRAB_TH_old map 14, BV/TV +1.00e-07, Tb.Th (whole SEG, as ORMIR-BQRL ships) -1.39e-08, Tb.Sp +3.20e-08, Tb.N +8.89e-06, Tb.Th (TRAB_SEG, Scripts 32/33/34) -1.71e-08
+- PFJ-ab6af9_R (X3931708): SEG 5 (+1/-4), TRAB_SEG 4 (+1/-3), CORT_SEG 1 (+0/-1), TRAB_TH map 10, TRAB_SP map 21, TRAB_1N map 114, TRAB_TH_old map 10, BV/TV -5.56e-08, Tb.Th (whole SEG, as ipldt-UCSF ships) -2.56e-08, Tb.Sp -3.92e-08, Tb.N +6.05e-07, Tb.Th (TRAB_SEG, Scripts 32/33/34) -2.61e-08
+- PFJ-0be66a_R (X2420448): SEG 2 (+1/-1), TRAB_SEG 2 (+1/-1), TRAB_TH map 13, TRAB_SP map 15, TRAB_1N map 52, TRAB_TH_old map 13, Tb.Th (whole SEG, as ipldt-UCSF ships) -1.22e-07, Tb.Sp -7.87e-09, Tb.N +2.78e-07, Tb.Th (TRAB_SEG, Scripts 32/33/34) -1.22e-07
+- PFJ-351dc7_R (X9463122): SEG 3 (+0/-3), TRAB_SEG 2 (+0/-2), CORT_SEG 1 (+0/-1), TRAB_TH map 3, TRAB_SP map 3, TRAB_1N map 19, TRAB_TH_old map 3, BV/TV -1.20e-07, Tb.Th (whole SEG, as ipldt-UCSF ships) -1.61e-09, Tb.Sp -2.65e-08, Tb.N -1.39e-07, Tb.Th (TRAB_SEG, Scripts 32/33/34) -2.64e-09
+- PFJ-8bcf88_R (X4891377): SEG 2 (+1/-1), TRAB_SEG 1 (+1/-0), CORT_SEG 1 (+0/-1), TRAB_TH map 14, TRAB_SP map 1, TRAB_1N map 225, TRAB_TH_old map 14, BV/TV +1.00e-07, Tb.Th (whole SEG, as ipldt-UCSF ships) -1.39e-08, Tb.Sp +3.20e-08, Tb.N +8.89e-06, Tb.Th (TRAB_SEG, Scripts 32/33/34) -1.71e-08
 - PFJ-d81140_L (X5366335): SEG 1 (+1/-0), CORT_SEG 1 (+1/-0)
-- PFJ-0fb201_R (X5578364): SEG 2 (+1/-1), TRAB_SEG 1 (+0/-1), CORT_SEG 1 (+1/-0), TRAB_TH map 1, TRAB_SP map 2, TRAB_TH_old map 1, BV/TV -5.63e-08, Tb.Th (whole SEG, as ORMIR-BQRL ships) +6.49e-09, Tb.Sp -4.62e-09, Tb.Th (TRAB_SEG, Scripts 32/33/34) +6.09e-09
-- PFJ-a5ee4c_R (X3744142): SEG 3 (+2/-1), TRAB_SEG 2 (+1/-1), CORT_SEG 1 (+1/-0), TRAB_TH map 14, TRAB_SP map 4, TRAB_1N map 242, TRAB_TH_old map 14, Tb.Th (whole SEG, as ORMIR-BQRL ships) -1.46e-07, Tb.Sp +2.78e-08, Tb.N -3.46e-06, Tb.Th (TRAB_SEG, Scripts 32/33/34) -1.45e-07
-- PFJ-5f00b4_R (X5974634): SEG 5 (+2/-3), TRAB_SEG 2 (+1/-1), CORT_SEG 3 (+1/-2), TRAB_TH map 3, TRAB_SP map 7, TRAB_1N map 24, TRAB_TH_old map 3, Tb.Th (whole SEG, as ORMIR-BQRL ships) +2.40e-08, Tb.Sp +1.97e-08, Tb.N -1.49e-06, Tb.Th (TRAB_SEG, Scripts 32/33/34) +2.32e-08
-- PFJ-a91200_L (X3186488): SEG 3 (+1/-2), TRAB_SEG 3 (+1/-2), TRAB_TH map 27, TRAB_SP map 13, TRAB_1N map 46, TRAB_TH_old map 27, BV/TV -4.84e-08, Tb.Th (whole SEG, as ORMIR-BQRL ships) +2.49e-07, Tb.Sp -1.08e-07, Tb.N +8.88e-07, Tb.Th (TRAB_SEG, Scripts 32/33/34) +2.48e-07
-- PFJ-b5d5d9_L (X7775442): SEG 2 (+1/-1), TRAB_SEG 2 (+1/-1), TRAB_TH map 6, TRAB_SP map 11, TRAB_1N map 44, TRAB_TH_old map 2, Tb.Th (whole SEG, as ORMIR-BQRL ships) +3.36e-08, Tb.Sp -3.49e-08, Tb.N +1.17e-06
-- PFJ-42293d_L (X3623103): SEG 3 (+3/-0), TRAB_SEG 1 (+1/-0), CORT_SEG 2 (+2/-0), TRAB_TH map 11, TRAB_SP map 1, TRAB_1N map 126, TRAB_TH_old map 11, BV/TV +4.67e-08, Tb.Th (whole SEG, as ORMIR-BQRL ships) +7.47e-08, Tb.Sp +5.96e-09, Tb.N +2.21e-06, Tb.Th (TRAB_SEG, Scripts 32/33/34) +7.48e-08
-- PFJ-a56aae_R (X5606590): SEG 3 (+0/-3), TRAB_SEG 3 (+0/-3), TRAB_TH map 4, TRAB_SP map 47, TRAB_1N map 221, TRAB_TH_old map 4, BV/TV -1.93e-07, Tb.Th (whole SEG, as ORMIR-BQRL ships) +7.39e-08, Tb.Sp -1.66e-07, Tb.N -6.78e-06, Tb.Th (TRAB_SEG, Scripts 32/33/34) +7.18e-08
+- PFJ-0fb201_R (X5578364): SEG 2 (+1/-1), TRAB_SEG 1 (+0/-1), CORT_SEG 1 (+1/-0), TRAB_TH map 1, TRAB_SP map 2, TRAB_TH_old map 1, BV/TV -5.63e-08, Tb.Th (whole SEG, as ipldt-UCSF ships) +6.49e-09, Tb.Sp -4.62e-09, Tb.Th (TRAB_SEG, Scripts 32/33/34) +6.09e-09
+- PFJ-a5ee4c_R (X3744142): SEG 3 (+2/-1), TRAB_SEG 2 (+1/-1), CORT_SEG 1 (+1/-0), TRAB_TH map 14, TRAB_SP map 4, TRAB_1N map 242, TRAB_TH_old map 14, Tb.Th (whole SEG, as ipldt-UCSF ships) -1.46e-07, Tb.Sp +2.78e-08, Tb.N -3.46e-06, Tb.Th (TRAB_SEG, Scripts 32/33/34) -1.45e-07
+- PFJ-5f00b4_R (X5974634): SEG 5 (+2/-3), TRAB_SEG 2 (+1/-1), CORT_SEG 3 (+1/-2), TRAB_TH map 3, TRAB_SP map 7, TRAB_1N map 24, TRAB_TH_old map 3, Tb.Th (whole SEG, as ipldt-UCSF ships) +2.40e-08, Tb.Sp +1.97e-08, Tb.N -1.49e-06, Tb.Th (TRAB_SEG, Scripts 32/33/34) +2.32e-08
+- PFJ-a91200_L (X3186488): SEG 3 (+1/-2), TRAB_SEG 3 (+1/-2), TRAB_TH map 27, TRAB_SP map 13, TRAB_1N map 46, TRAB_TH_old map 27, BV/TV -4.84e-08, Tb.Th (whole SEG, as ipldt-UCSF ships) +2.49e-07, Tb.Sp -1.08e-07, Tb.N +8.88e-07, Tb.Th (TRAB_SEG, Scripts 32/33/34) +2.48e-07
+- PFJ-b5d5d9_L (X7775442): SEG 2 (+1/-1), TRAB_SEG 2 (+1/-1), TRAB_TH map 6, TRAB_SP map 11, TRAB_1N map 44, TRAB_TH_old map 2, Tb.Th (whole SEG, as ipldt-UCSF ships) +3.36e-08, Tb.Sp -3.49e-08, Tb.N +1.17e-06
+- PFJ-42293d_L (X3623103): SEG 3 (+3/-0), TRAB_SEG 1 (+1/-0), CORT_SEG 2 (+2/-0), TRAB_TH map 11, TRAB_SP map 1, TRAB_1N map 126, TRAB_TH_old map 11, BV/TV +4.67e-08, Tb.Th (whole SEG, as ipldt-UCSF ships) +7.47e-08, Tb.Sp +5.96e-09, Tb.N +2.21e-06, Tb.Th (TRAB_SEG, Scripts 32/33/34) +7.48e-08
+- PFJ-a56aae_R (X5606590): SEG 3 (+0/-3), TRAB_SEG 3 (+0/-3), TRAB_TH map 4, TRAB_SP map 47, TRAB_1N map 221, TRAB_TH_old map 4, BV/TV -1.93e-07, Tb.Th (whole SEG, as ipldt-UCSF ships) +7.39e-08, Tb.Sp -1.66e-07, Tb.N -6.78e-06, Tb.Th (TRAB_SEG, Scripts 32/33/34) +7.18e-08
 - PFJ-6f5538_R (X5492058): SEG 2 (+2/-0), CORT_SEG 2 (+2/-0)
 - PFJ-6b714e_L (X5484780): SEG 1 (+0/-1), CORT_SEG 1 (+0/-1)
 - PFJ-6b714e_R (X2663245): SEG 2 (+1/-1), CORT_SEG 2 (+1/-1)
-- PFJ-69bcb0_L (X1183449): SEG 1 (+0/-1), TRAB_SEG 1 (+0/-1), TRAB_TH map 1, TRAB_SP map 3, TRAB_TH_old map 1, BV/TV -4.52e-08, Tb.Th (whole SEG, as ORMIR-BQRL ships) -1.52e-10, Tb.Sp -4.14e-08, Tb.Th (TRAB_SEG, Scripts 32/33/34) -5.24e-10
-- PFJ-69bcb0_R (X1346001): SEG 5 (+2/-3), TRAB_SEG 4 (+1/-3), CORT_SEG 1 (+1/-0), TRAB_TH map 55, TRAB_SP map 66, TRAB_1N map 538, TRAB_TH_old map 55, BV/TV -7.61e-08, Tb.Th (whole SEG, as ORMIR-BQRL ships) +3.94e-07, Tb.Sp -5.67e-08, Tb.N +3.05e-06, Tb.Th (TRAB_SEG, Scripts 32/33/34) +3.92e-07
-- PFJ-411dfd_L (X3334670): SEG 2 (+1/-1), TRAB_SEG 2 (+1/-1), TRAB_TH map 2, TRAB_SP map 1, TRAB_1N map 13, TRAB_TH_old map 2, Tb.Th (whole SEG, as ORMIR-BQRL ships) -8.64e-09, Tb.Sp -1.70e-08, Tb.N +2.71e-08, Tb.Th (TRAB_SEG, Scripts 32/33/34) -8.60e-09
-- PFJ-411dfd_R (X5143651): SEG 3 (+3/-0), TRAB_SEG 3 (+3/-0), TRAB_TH map 3, TRAB_SP map 4, TRAB_1N map 21, TRAB_TH_old map 8, BV/TV +1.67e-07, Tb.Th (whole SEG, as ORMIR-BQRL ships) -1.72e-08, Tb.Sp -2.40e-09, Tb.N +1.03e-06, Tb.Th (TRAB_SEG, Scripts 32/33/34) +3.32e-08
+- PFJ-69bcb0_L (X1183449): SEG 1 (+0/-1), TRAB_SEG 1 (+0/-1), TRAB_TH map 1, TRAB_SP map 3, TRAB_TH_old map 1, BV/TV -4.52e-08, Tb.Th (whole SEG, as ipldt-UCSF ships) -1.52e-10, Tb.Sp -4.14e-08, Tb.Th (TRAB_SEG, Scripts 32/33/34) -5.24e-10
+- PFJ-69bcb0_R (X1346001): SEG 5 (+2/-3), TRAB_SEG 4 (+1/-3), CORT_SEG 1 (+1/-0), TRAB_TH map 55, TRAB_SP map 66, TRAB_1N map 538, TRAB_TH_old map 55, BV/TV -7.61e-08, Tb.Th (whole SEG, as ipldt-UCSF ships) +3.94e-07, Tb.Sp -5.67e-08, Tb.N +3.05e-06, Tb.Th (TRAB_SEG, Scripts 32/33/34) +3.92e-07
+- PFJ-411dfd_L (X3334670): SEG 2 (+1/-1), TRAB_SEG 2 (+1/-1), TRAB_TH map 2, TRAB_SP map 1, TRAB_1N map 13, TRAB_TH_old map 2, Tb.Th (whole SEG, as ipldt-UCSF ships) -8.64e-09, Tb.Sp -1.70e-08, Tb.N +2.71e-08, Tb.Th (TRAB_SEG, Scripts 32/33/34) -8.60e-09
+- PFJ-411dfd_R (X5143651): SEG 3 (+3/-0), TRAB_SEG 3 (+3/-0), TRAB_TH map 3, TRAB_SP map 4, TRAB_1N map 21, TRAB_TH_old map 8, BV/TV +1.67e-07, Tb.Th (whole SEG, as ipldt-UCSF ships) -1.72e-08, Tb.Sp -2.40e-09, Tb.N +1.03e-06, Tb.Th (TRAB_SEG, Scripts 32/33/34) +3.32e-08

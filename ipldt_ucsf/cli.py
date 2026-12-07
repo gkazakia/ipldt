@@ -1,21 +1,21 @@
-"""ormir-bqrl -- the command line of ORMIR-BQRL.
+"""ipldt-ucsf -- the command line of ipldt-UCSF.
 
-    ormir-bqrl run   <aim> <out_dir> [--site tibia|radius] [--periosteal FILE] [--no-bmd] [--no-porosity]
+    ipldt-ucsf run   <aim> <out_dir> [--site tibia|radius] [--periosteal FILE] [--no-bmd] [--no-porosity]
                      [--backend auto|gpu|cpu] [--map-units voxels|mm] [--map-format nifti|aim] [--subfolder] [--no-preview]
                      [--params FILE] [--set STAGE.NAME=VALUE ...]
-    ormir-bqrl redo  <aim> <run_dir> [--periosteal FILE] [--trab FILE] [--cort FILE] [--site tibia|radius]
+    ipldt-ucsf redo  <aim> <run_dir> [--periosteal FILE] [--trab FILE] [--cort FILE] [--site tibia|radius]
                      [--out DIR] [--no-bmd] [--no-porosity] [--backend ...] [--map-units ...] [--map-format ...]
                      [--params FILE] [--set STAGE.NAME=VALUE ...]
-    ormir-bqrl slicer-export <run_dir> [--base BASE] [--out DIR]
-    ormir-bqrl batch <out_root> <aim>... [--site] [--no-bmd] [--no-porosity] [--backend] [--map-units] [--map-format]
+    ipldt-ucsf slicer-export <run_dir> [--base BASE] [--out DIR]
+    ipldt-ucsf batch <out_root> <aim>... [--site] [--no-bmd] [--no-porosity] [--backend] [--map-units] [--map-format]
                      [--periosteal-dir DIR] [--params FILE] [--set STAGE.NAME=VALUE ...]
-    ormir-bqrl params [--site tibia|radius] [--params FILE] [--set STAGE.NAME=VALUE ...] [--describe] [--out FILE]
-    ormir-bqrl version
+    ipldt-ucsf params [--site tibia|radius] [--params FILE] [--set STAGE.NAME=VALUE ...] [--describe] [--out FILE]
+    ipldt-ucsf version
 
-PARAMETERS.  Every tunable value of every stage is a parameter STAGE.NAME (ipldt.params; `ormir-bqrl params
+PARAMETERS.  Every tunable value of every stage is a parameter STAGE.NAME (ipldt.params; `ipldt-ucsf params
 --describe` lists all of them with the IPL option each one is), and the defaults are the validated IPL configuration
 apart from the deliberate Tb.Th object (the whole SEG; IPL's evaluation script, and the comparison with IPL, use TRAB_SEG).
-`--params FILE` reads a JSON file (the values to change, or a complete set as `ormir-bqrl params` prints it, a run's
+`--params FILE` reads a JSON file (the values to change, or a complete set as `ipldt-ucsf params` prints it, a run's
 <base>_parameters.json or a run report); `--set lh.laplace_eps=0.5` (repeatable) changes one value.  Precedence: the
 --site preset < --params < --set.  A complete set is its preset plus its changes: without --site its preset is used
 (so `--params <run>/<base>_parameters.json` repeats that run), with --site its changes apply to that site's preset.
@@ -29,7 +29,7 @@ Every run writes the masks, SEG, the cortical pore map (PORE) and the dt maps as
 unless --no-porosity.  <base>_HU.nii.gz, the Slicer files and the report are the same in both formats.
 
 Exit codes: 0; 1 with `Error: <message>` on stderr (as the ipldt workflows do); 2 for argparse usage errors.
-main(argv=None) -> int for in-process use; `python -m ormir_bqrl.cli ...` works too.
+main(argv=None) -> int for in-process use; `python -m ipldt_ucsf.cli ...` works too.
 """
 from __future__ import annotations
 
@@ -69,12 +69,12 @@ def _add_common(p, redo=False):
                    help="masks, SEG, PORE and dt maps as NIfTI (default) or as char AIMs on the input AIM's header "
                         "(maps in voxels); <base>_HU.nii.gz and the Slicer files are written either way"
                         + ("; default: the run's" if redo else ""))
-    _pm.add_parameter_arguments(p, "; `ormir-bqrl params --describe` lists every name"
+    _pm.add_parameter_arguments(p, "; `ipldt-ucsf params --describe` lists every name"
                                 + ("; a redo starts from the run's recorded parameters" if redo else ""))
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="ormir-bqrl",
+    parser = argparse.ArgumentParser(prog="ipldt-ucsf",
                                      description=f"{PRODUCT} {__version__}: IPL-faithful HR-pQCT bone microstructure from a Scanco AIM "
                                                  "(ORMIR-XCT autocontour, ipldt's reimplementation of Script 32/33 STEP 1, Laplace-Hamming SEG, "
                                                  "dt_thickness / dt_spacing / dt_number and the cortical pore cascade), with 3D Slicer mask "
@@ -113,7 +113,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     p = sub.add_parser("slicer-export", help="rebuild the .seg.nrrd and labelmap NIfTI from a run folder's masks",
                        description="Rebuild <base>_compartments.seg.nrrd and <base>_compartments_labelmap.nii.gz from a run folder's "
-                                   "<base>_CORT_MASK.nii.gz / <base>_TRAB_MASK.nii.gz (ORMIR-BQRL or ipldt-pipeline output).")
+                                   "<base>_CORT_MASK.nii.gz / <base>_TRAB_MASK.nii.gz (ipldt-UCSF or ipldt-pipeline output).")
     p.add_argument("run_dir")
     p.add_argument("--base", default=None, help="sample base name when the folder holds several runs")
     p.add_argument("--out", metavar="DIR", default=None, help="write the two files elsewhere (default: the run folder)")
@@ -141,7 +141,7 @@ def build_parser() -> argparse.ArgumentParser:
     _pm.add_parameter_arguments(p)
     p.set_defaults(func=cmd_params)
 
-    p = sub.add_parser("version", help="print the versions of ORMIR-BQRL, ipldt, ormir_xct, SimpleITK, itk and CuPy")
+    p = sub.add_parser("version", help="print the versions of ipldt-UCSF, ipldt, ormir_xct, SimpleITK, itk and CuPy")
     p.set_defaults(func=cmd_version)
     return parser
 
@@ -151,8 +151,8 @@ def _import_pipeline():
     try:
         from .pipeline import run
     except ImportError as exc:
-        raise RuntimeError(f"the ORMIR-BQRL pipeline is not available ({exc}); install the [bqrl] extra "
-                           "(SimpleITK, itk, itk-scanco, ormir-xct)") from exc
+        raise RuntimeError(f"the ipldt-UCSF pipeline is not available ({exc}); install the [ucsf] extra "
+                           "(SimpleITK, itk, itk-ioscanco, ormir-xct)") from exc
     return run
 
 
@@ -160,7 +160,7 @@ def _import_redo():
     try:
         from .redo import run_from_masks
     except ImportError as exc:
-        raise RuntimeError(f"the ORMIR-BQRL redo entry is not available ({exc}); install the [bqrl] extra") from exc
+        raise RuntimeError(f"the ipldt-UCSF redo entry is not available ({exc}); install the [ucsf] extra") from exc
     return run_from_masks
 
 
@@ -386,7 +386,7 @@ def cmd_batch(args) -> int:
 
 
 def cmd_params(args) -> int:
-    R = _pm.resolve(_site(args), args.param_overrides or None, workflow="ormir_bqrl")   # sources: the overrides' own
+    R = _pm.resolve(_site(args), args.param_overrides or None, workflow="ipldt_ucsf")   # sources: the overrides' own
     if args.describe:
         text = R.params.describe(R.reference) + "\n\n" + ("* = differs from the default; this configuration " + R.statement
                                                            if not R.is_default else "every value is the validated IPL default\n"
@@ -413,7 +413,7 @@ def main(argv=None) -> int:
     parser = build_parser()
     argv_list = list(sys.argv[1:] if argv is None else argv)
     args = parser.parse_args(argv_list)
-    args.command_line = ["ormir-bqrl", *argv_list]          # recorded as report['run']['command']
+    args.command_line = ["ipldt-ucsf", *argv_list]          # recorded as report['run']['command']
     if hasattr(args, "set_params"):                          # --params / --set: checked before anything runs
         try:
             ap = _pm.parameters_from_args(args)

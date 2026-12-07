@@ -1,9 +1,10 @@
 {
  "n": 137,
+ "n_pat": 21,
  "ipl_ver": "V5.42",
  "ormir_ver": "1.1.0",
  "facts_values": {
-  "step1_exact": 137,
+  "patella_mask_exact": 21,
   "render_exact": 137,
   "seg_mismatch_ppm": 19.75704629502316,
   "seg_dice_min": 0.9984336732755736,
@@ -23,7 +24,7 @@
   "metrics_B_max_rel_pct_of_five": 0.05058609324448412,
   "ctpo_B_max_abs_rel_pct": 0.9396271320904444,
   "stage_exact_scans": {
-   "3": 137,
+   "3": 21,
    "4": 137,
    "5": 37,
    "6": 137,
@@ -37,7 +38,7 @@
   "6": "identical",
   "7": "differs"
  },
- "step1": "identical on 137/137 scans",
+ "step1": "masks identical on 21/21 patellae, the only scans with exported masks",
  "render": "identical on 137/137 scans",
  "seg": "19.8 voxels per million differ; Dice ≥ 0.998",
  "seg_median": 2.0,

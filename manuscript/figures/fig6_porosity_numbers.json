@@ -2349,7 +2349,7 @@
  },
  "figure": {
   "width_mm": 180.0,
-  "height_mm": 227.2,
+  "height_mm": 168.8,
   "dpi": 300,
   "n_scans": 137,
   "cohorts": {
@@ -2377,6 +2377,6 @@
    "validation/results/porosity_AB_patella",
    "validation/results/oslh_noedit_v3"
   ],
-  "generated": "2026-09-26 10:04"
+  "generated": "2026-12-05 22:06"
  }
 }

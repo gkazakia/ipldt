@@ -1,4 +1,4 @@
-"""S4_contour.py -- Supplementary Figure S4 of the ipldt / ORMIR-BQRL manuscript: contour rendering.
+"""S4_contour.py -- Documentation figure D4 (docs/figures.md): contour rendering.
 
 What IPL's /togobj_from_aim -curvature_smooth 1 (mask -> contour object) followed by /gobj_to_aim (contour -> raster)
 does, rule by rule, and where the rendered contour differs from the mask it came from.  Ten panels, 180 mm wide,

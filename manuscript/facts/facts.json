@@ -1,6 +1,6 @@
 {
  "meta": {
-  "built": "2026-10-18",
+  "built": "2026-12-06",
   "version": "n = 137 (public build): radius/tibia records from oslh_auto_v4 (62 counted) + oslh_noedit_v3 (54, all diaphyseal); 21 patellae",
   "set": "137",
   "builder": "manuscript/facts/build_facts.py",
@@ -254,7 +254,7 @@
     }
    ],
    "source": "validation/results/{oslh_auto_v4,oslh_noedit_v3}/records/*.json inventory.identity.name_notes",
-   "note": "participant codes normalised by validation/oslh_inventory.py (one-character typos in the scan header); after it every participant has at most one scan per site (cohort.oslh.study.*.same_site_repeats)"
+   "note": "participant codes normalized by validation/oslh_inventory.py (one-character typos in the scan header); after it every participant has at most one scan per site (cohort.oslh.study.*.same_site_repeats)"
   },
   "cohort.site.UD_radius.participants": {
    "value": 29,
@@ -433,7 +433,7 @@
     "504": 1
    },
    "source": "validation/results/from_ipl_contour_ceil_dt/records grey.grid",
-   "note": "z extent of the greyscale AIM per scan"
+   "note": "z extent of the grayscale AIM per scan"
   },
   "cohort.oslh.slices.counts": {
    "value": {
@@ -6851,7 +6851,7 @@
    "value": 36835680.0,
    "source": "validation/results/{oslh_auto_v4,oslh_noedit_v3}/records/*.json grey.grid (bone_key UD radius)",
    "unit": "voxels",
-   "note": "size of the greyscale AIM grid, the main driver of the run time"
+   "note": "size of the grayscale AIM grid, the main driver of the run time"
   },
   "B.site.UD_tibia.time_s.read.median": {
    "value": 1.362475872039795,
@@ -6973,7 +6973,7 @@
    "value": 56058912.0,
    "source": "validation/results/{oslh_auto_v4,oslh_noedit_v3}/records/*.json grey.grid (bone_key UD tibia)",
    "unit": "voxels",
-   "note": "size of the greyscale AIM grid, the main driver of the run time"
+   "note": "size of the grayscale AIM grid, the main driver of the run time"
   },
   "B.site.D_radius.time_s.read.median": {
    "value": 0.18109440803527832,
@@ -7095,7 +7095,7 @@
    "value": 8415792.0,
    "source": "validation/results/{oslh_auto_v4,oslh_noedit_v3}/records/*.json grey.grid (bone_key D radius)",
    "unit": "voxels",
-   "note": "size of the greyscale AIM grid, the main driver of the run time"
+   "note": "size of the grayscale AIM grid, the main driver of the run time"
   },
   "B.site.D_tibia.time_s.read.median": {
    "value": 0.5354123115539551,
@@ -7217,7 +7217,7 @@
    "value": 28566720.0,
    "source": "validation/results/{oslh_auto_v4,oslh_noedit_v3}/records/*.json grey.grid (bone_key D tibia)",
    "unit": "voxels",
-   "note": "size of the greyscale AIM grid, the main driver of the run time"
+   "note": "size of the grayscale AIM grid, the main driver of the run time"
   },
   "B.site.diaphyseal.time_s.read.median": {
    "value": 0.30222296714782715,
@@ -7339,7 +7339,7 @@
    "value": 14806848.0,
    "source": "validation/results/{oslh_auto_v4,oslh_noedit_v3}/records/*.json grey.grid (bone_key D radius + D tibia)",
    "unit": "voxels",
-   "note": "size of the greyscale AIM grid, the main driver of the run time"
+   "note": "size of the grayscale AIM grid, the main driver of the run time"
   },
   "B.site.ultradistal.time_s.read.median": {
    "value": 1.0561975240707397,
@@ -7461,7 +7461,7 @@
    "value": 45211320.0,
    "source": "validation/results/{oslh_auto_v4,oslh_noedit_v3}/records/*.json grey.grid (bone_key UD radius + UD tibia)",
    "unit": "voxels",
-   "note": "size of the greyscale AIM grid, the main driver of the run time"
+   "note": "size of the grayscale AIM grid, the main driver of the run time"
   },
   "B.oslh.time_s.total_excl_porosity.median": {
    "value": 74.57405209541321,
@@ -19085,7 +19085,7 @@
    "source": "ipldt/step1.py module docstring (36 IPL commands, 30 volume stages 00..29)"
   },
   "params.contour.command": {
-   "value": "/togobj_from_aim -curvature_smooth 1 followed by /gobj_to_aim (rasterisation); slice-wise chain smoothing, 4-connected fill",
+   "value": "/togobj_from_aim -curvature_smooth 1 followed by /gobj_to_aim (rasterization); slice-wise chain smoothing, 4-connected fill",
    "source": "ipldt/contour/render.py, smooth.py"
   },
   "params.lh.lp_cut_off_freq": {
@@ -19193,7 +19193,7 @@
    "source": "ipldt/ormir.py DTParams (IPL_SCRIPT32); ipldt/core.py module docstring"
   },
   "params.dt.ridge_rule": {
-   "value": "x kept unless a 26-neighbour y inside the image has |x - y| + s_x - s_y <= ridge_epsilon",
+   "value": "x kept unless a 26-neighbor y inside the image has |x - y| + s_x - s_y <= ridge_epsilon",
    "source": "ipldt/ormir.py DTParams (IPL_SCRIPT32); ipldt/core.py module docstring"
   },
   "params.dt.diameter_v3": {
@@ -19213,8 +19213,8 @@
    "source": "ipldt/ormir.py DTParams (IPL_SCRIPT32); ipldt/core.py module docstring"
   },
   "params.dt.tbth_object.shipped_default": {
-   "value": "whole SEG (label 127 + 126) with the trabecular contour as gobj -- ipldt.ormir.ipl_morphometry key TRAB_TH, called by ormir_bqrl.stages.morphometry",
-   "source": "ipldt/ormir.py ipl_morphometry; ormir_bqrl/stages.py morphometry",
+   "value": "whole SEG (label 127 + 126) with the trabecular contour as gobj -- ipldt.ormir.ipl_morphometry key TRAB_TH, called by ipldt_ucsf.stages.morphometry",
+   "source": "ipldt/ormir.py ipl_morphometry; ipldt_ucsf/stages.py morphometry",
    "note": "Script 32 computes Tb.Th on TRAB_SEG (IPL_FNAME5); ipl_morphometry exposes that object only as which='TRAB_TH_old' with trab_seg given"
   },
   "params.dt.tbth_object.script32": {
@@ -19241,17 +19241,17 @@
    "value": "1.0.0",
    "source": "ipldt/__init__.py (__version__); pyproject.toml"
   },
-  "software.ormir_bqrl.version": {
+  "software.ipldt_ucsf.version": {
    "value": "0.1.0",
-   "source": "ormir_bqrl/__init__.py (__version__); README.md"
+   "source": "ipldt_ucsf/__init__.py (__version__); README.md"
   },
   "software.ormir_xct.version": {
    "value": "1.1.0",
    "source": "installed package in the ormir env (ormir_xct.__version__)"
   },
   "software.tests.collected_total": {
-   "value": 434,
-   "source": "pytest --collect-only -q tests (2026-09-27)"
+   "value": 493,
+   "source": "pytest --collect-only -q tests of the public tree (2026-12-06; includes the GPU fix's tests)"
   },
   "software.tests.gpu_cpu_identity": {
    "value": 26,
@@ -19263,8 +19263,27 @@
    "source": "pytest --collect-only tests/test_ridge_precision.py (2026-09-18)",
    "note": "float64 ridge test against a 60-digit decimal reference, CPU and GPU bit identity"
   },
+  "software.tests.gpu_stamp_schedule": {
+   "value": 51,
+   "source": "pytest --collect-only tests/test_gpu_stamp_schedule.py of the public tree (2026-12-06)",
+   "note": "the launch schedule of the GPU sphere stamping (bounded launches since 2026-10-07): the plan covers every center and every column once, within its work bounds; the stamped maps (4 tests, under the default schedule and three forced ones) and the maps, centers, and reports of dt_thickness / dt_spacing / dt_number on phantoms (9, under the default schedule) are identical to arrays frozen from the GPU output of 750c94a (tests/data/gpu_stamp_golden.json), and 3 tests compare with the CPU: the stamped maps with the CPU drawing, and dt_spacing and dt_number on the sparse phantom with the CPU back end; the GPU tests skip without CUDA"
+  },
+  "software.tests.gpu_lock": {
+   "value": 7,
+   "source": "pytest --collect-only tests/test_gpu_lock.py of the public tree (2026-12-06)",
+   "note": "the GPU lock (one per device, held by ridge_gpu and draw_spheres_gpu): on by default and off with IPLDT_GPU_LOCK=0, mutual exclusion between processes and between threads, re-entrancy, takeover of a lock whose holder died, and both GPU entry points wait while another process holds it; it decides only when a GPU section runs, and the identity tests run with it on"
+  },
+  "software.tests.gpu_stress": {
+   "value": 1,
+   "source": "pytest --collect-only tests/test_gpu_stress.py of the public tree (2026-12-06)",
+   "note": "opt-in (IPLDT_GPU_STRESS=1; Windows, about 10 minutes): four processes run dt_spacing + dt_number on the GPU while the System event log is watched for NVIDIA driver events; skipped otherwise"
+  },
+  "software.tests.backends_total": {
+   "value": 102,
+   "source": "pytest --collect-only of the five back-end test files of the public tree: tests/test_gpu_cpu.py 26, tests/test_ridge_precision.py 17, tests/test_gpu_stamp_schedule.py 51, tests/test_gpu_lock.py 7, tests/test_gpu_stress.py 1 (2026-12-06)"
+  },
   "software.gpu_cpu_identity.evidence": {
-   "value": "tests/test_gpu_cpu.py (26 tests: maps, centres, reports identical for dt_thickness / dt_spacing / dt_number, versions 1-3, with and without gobj, assign_epsilon sweep; ridge_gpu == ridge, draw_spheres_gpu == CPU) and tests/test_ridge_precision.py (GPU bit identity of the ridge test)",
+   "value": "tests/test_gpu_cpu.py (26 tests, 24 of them GPU against CPU: maps, centers, and reports identical for dt_thickness / dt_spacing / dt_number, versions 1-3, with and without gobj, assign_epsilon sweep; ridge_gpu == ridge, draw_spheres_gpu == CPU; the other 2 check the back-end choice and the CPU's determinism), tests/test_gpu_stamp_schedule.py (51 tests of the launch schedule of the GPU sphere stamping, bounded since 2026-10-07: 32 check the plan on the host; 19 run on the GPU, of which 13 compare the stamped maps (4) and the maps, centers, and reports of dt_thickness / dt_spacing / dt_number on phantoms (9) with arrays frozen from the GPU output of 750c94a, 3 compare them with the CPU drawing or the CPU back end, and 3 check the schedule itself: no schedule changes the map, every launch stays within its budget, and a wrong plan is refused), tests/test_gpu_lock.py (7 tests of the per-device GPU lock, which decides only when a GPU section runs; the identity tests run with it on), and tests/test_ridge_precision.py (17 tests: 14 compare each back end's tie and near-tie decisions with exact arithmetic, 1 checks that the two back ends compute bit-identical surface distances, and 2 check the float64 surface distances and the ridge tolerance)",
    "source": "tests/",
    "note": "all cohort runs in the records used backend 'gpu' (dt_backend / backend fields); the CPU-vs-GPU identity is established by the test suite on phantoms, not by a second cohort run"
   },
@@ -19281,8 +19300,8 @@
    "source": "records variants.lh_pad_offset / seg.lh_pad_offset"
   },
   "software.outputs": {
-   "value": "report JSON/CSV; masks and maps as NIfTI or AIM; Slicer-ready labelmaps (.seg.nrrd); manual-correction re-entry (ormir_bqrl.redo, Script-34 REDO semantics)",
-   "source": "README.md; ipldt/ormir.py run_pipeline and ormir_bqrl/stages.py write_volumes (NIfTI or AIM: --map-format of ipldt-pipeline and ormir-bqrl, the pore map included; ORMIR-BQRL adds the Slicer files and the redo)"
+   "value": "report JSON/CSV; masks and maps as NIfTI or AIM; Slicer-ready labelmaps (.seg.nrrd); manual-correction re-entry (ipldt_ucsf.redo, Script-34 REDO semantics)",
+   "source": "README.md; ipldt/ormir.py run_pipeline and ipldt_ucsf/stages.py write_volumes (NIfTI or AIM: --map-format of ipldt-pipeline and ipldt-ucsf, the pore map included; ipldt-UCSF adds the Slicer files and the redo)"
   },
   "software.environment.python": {
    "value": "3.11.15",
@@ -19356,7 +19375,7 @@
    "source": "pyproject.toml classifiers; LICENSE"
   },
   "software.packaging.dependencies": {
-   "value": "numpy>=1.24, scipy>=1.10, numba>=0.58; extras gpu (cupy-cuda12x), io (itk, itk-ioscanco, SimpleITK), ormir (ormir-xct), bqrl (matplotlib>=3.7)",
+   "value": "numpy>=1.24, scipy>=1.10, numba>=0.58; extras gpu (cupy-cuda12x), io (itk, itk-ioscanco, SimpleITK), ormir (ormir-xct), ucsf (matplotlib>=3.7)",
    "source": "pyproject.toml"
   }
  },

@@ -1,4 +1,4 @@
-"""ipldt.params -- the one parameter model of the whole workflow (ipldt.ormir.run_pipeline, ORMIR-BQRL's run / redo /
+"""ipldt.params -- the one parameter model of the whole workflow (ipldt.ormir.run_pipeline, ipldt-UCSF's run / redo /
 batch, the single ipldt commands).
 
 EVERY TUNABLE VALUE OF EVERY STAGE IS A PARAMETER, AND THE DEFAULTS ARE THE VALIDATED IPL CONFIGURATION.  With no
@@ -8,7 +8,7 @@ override the workflows compute exactly what they computed before this module exi
 rule of the pore cascade.  TWO DEFAULTS DEPART FROM IPL'S EVALUATION ON PURPOSE, and for each the value compared with
 IPL is IPL's own (IPL_CHOICE): the workflows report Tb.Th on the whole SEG (morphometry.tbth_object 'seg'), whereas
 IPL's evaluation script, and the comparison with IPL, take it on TRAB_SEG ('trab_seg'); and ipldt.ormir.run_pipeline
-masks the SEG with the periosteal raster (seg.periosteal_mask 'raw'), whereas IPL's evaluation, ORMIR-BQRL and the
+masks the SEG with the periosteal raster (seg.periosteal_mask 'raw'), whereas IPL's evaluation, ipldt-UCSF and the
 comparison with IPL use the rendered contour ('rendered').  Every report's statement names the departures in effect, and
 choosing IPL's value is reported as IPL's own choice, not as a departure from the validated configuration.  The defaults
 are READ from the module constants that the engine has always carried (ipldt.ormir.LAPLACE_EPS, CC_MIN_VOXELS_*,
@@ -40,7 +40,7 @@ THE STAGES (the prefix of every name: `--set STAGE.NAME=VALUE` on the command li
 
 PRECEDENCE: the site preset (Parameters.defaults(site)) < a parameter file (--params FILE, JSON) < the command
 line (the dedicated flags such as --ridge-epsilon, then --set).  A parameter file may hold only the values to change,
-nested ({"lh": {"laplace_eps": 0.5}}) or dotted ({"lh.laplace_eps": 0.5}), or a COMPLETE set (as `ormir-bqrl params`
+nested ({"lh": {"laplace_eps": 0.5}}) or dotted ({"lh.laplace_eps": 0.5}), or a COMPLETE set (as `ipldt-ucsf params`
 or `ipldt-pipeline --print-params` print it, a run's <base>_parameters.json or a run report).  A complete set is read
 as what it is: its preset plus the values that differ from that preset's defaults (and from the defaults of the
 workflow that wrote it).  So it is neutral: with no --site it reproduces its run exactly (its preset is used); an
@@ -73,7 +73,7 @@ from .step1 import RADIUS, TIBIA, Step1Params
 SCHEMA = "ipldt-parameters/1"
 STAGES = ("autocontour", "calibration", "step1", "render", "lh", "seg", "dt", "morphometry", "porosity", "bmd", "output")
 SITES = {"tibia": TIBIA, "radius": RADIUS}
-WORKFLOWS = ("ipldt", "ormir_bqrl")
+WORKFLOWS = ("ipldt", "ipldt_ucsf")
 MAP_NAMES = ("TRAB_TH", "TRAB_SP", "TRAB_1N", "CORT_TH")
 IPL_STAGES_TEXT = ("STEP 1, the contour rendering, the Laplace-Hamming segmentation, the SEG assembly, the dt stage "
                    "and the pore cascade")
@@ -142,7 +142,7 @@ class CalibrationParams:
     header's mu_water / slope / intercept.  A value given here replaces the AIM's everywhere it is used: slope,
     intercept and mu_scaling in STEP 1, the autocontour and BMD (a mu_scaling or mu_water that differs from the
     header's recomputes the HU image from the native data with the reader's rule, ipldt.ormir.calibrated_hu);
-    mu_water defines the HU scale only -- the HU image the autocontour and BMD read and ORMIR-BQRL's <base>_HU.nii.gz
+    mu_water defines the HU scale only -- the HU image the autocontour and BMD read and ipldt-UCSF's <base>_HU.nii.gz
     -- and cancels in HU -> mgHA except for the reader's integer truncation of HU."""
     slope: float | None = None          # mgHA/ccm per (native / mu_scaling)
     intercept: float | None = None      # mgHA/ccm
@@ -195,7 +195,7 @@ class SegParams:
     cc_min_trab: int = _engine.CC_MIN_VOXELS_TRAB
     cc_max_cort: int = 0                # /cl_nr_extract -max_number (0 = no upper bound)
     cc_max_trab: int = 0
-    periosteal_mask: str | None = None  # None = the workflow's: 'raw' (ipldt.run_pipeline) / 'rendered' (ORMIR-BQRL)
+    periosteal_mask: str | None = None  # None = the workflow's: 'raw' (ipldt.run_pipeline) / 'rendered' (ipldt-UCSF)
     peel_periosteal: int = 0            # -peel_iter of the three /gobj_maskaimpeel_ow
     peel_cort: int = 0
     peel_trab: int = 0
@@ -292,7 +292,7 @@ SCHEMA_SPECS = {
         "mu_scaling": _S("float?", "native units per 1/cm; None = the AIM's; STEP 1, the autocontour and BMD (the HU image "
                          "is recomputed from the native data)", "Mu_Scaling", lo=0, lo_open=True),
         "mu_water": _S("float?", "mu of water (1/cm), the HU scale; None = the AIM's; the HU image the autocontour and BMD "
-                       "read (recomputed) and ORMIR-BQRL's <base>_HU; cancels in HU -> mgHA but for the integer HU",
+                       "read (recomputed) and ipldt-UCSF's <base>_HU; cancels in HU -> mgHA but for the integer HU",
                        "Mu_Water", lo=0, lo_open=True),
     },
     "step1": {
@@ -659,7 +659,7 @@ class ParamsFile:
 
 
 def complete_set_block(data):
-    """The mapping that holds a complete set's 'values' block -- a set printed by `ormir-bqrl params` /
+    """The mapping that holds a complete set's 'values' block -- a set printed by `ipldt-ucsf params` /
     `ipldt-pipeline --print-params`, a <base>_parameters.json, or a run report's 'parameter_set' -- else None."""
     if isinstance(data, Mapping) and isinstance(data.get("parameter_set"), Mapping):
         data = data["parameter_set"]
@@ -689,7 +689,7 @@ def read_params(data, path=None):
 
 def read_params_file(path):
     """A parameter file (JSON) -> ParamsFile (read_params).  Accepted: a nested or dotted mapping of the values to
-    change, the complete set as `ormir-bqrl params` / `ipldt-pipeline --print-params` print it, a run's
+    change, the complete set as `ipldt-ucsf params` / `ipldt-pipeline --print-params` print it, a run's
     <base>_parameters.json, or a run report (its 'parameter_set' block)."""
     path = os.fspath(path)
     if not os.path.isfile(path):
@@ -737,7 +737,7 @@ def _normalised(stage, blk):
 class Parameters:
     """The complete parameter set of the workflow, one frozen block per stage (STAGES).  Build it with
     Parameters.defaults(site) (the validated IPL configuration) and change it with .override(mapping) or
-    .replace(stage=block); every workflow accepts it as `parameters=` (ORMIR-BQRL's run / run_from_masks,
+    .replace(stage=block); every workflow accepts it as `parameters=` (ipldt-UCSF's run / run_from_masks,
     ipldt.ormir.run_pipeline), as do dicts of overrides and JSON file paths.  Every field of every block is checked
     when the set is built (a block built directly with a wrong type, a value out of range or not among the
     choices is refused), and so are the cross-field rules (validate)."""
@@ -770,7 +770,7 @@ class Parameters:
     @classmethod
     def defaults(cls, site="tibia", workflow=None):
         """The validated IPL configuration: the site's STEP 1 preset ('tibia' = Script 32, 'radius' = Script 33) and
-        every other stage at its default; with `workflow` ('ipldt' or 'ormir_bqrl') the workflow-specific default
+        every other stage at its default; with `workflow` ('ipldt' or 'ipldt_ucsf') the workflow-specific default
         (seg.periosteal_mask) filled in."""
         key = str(site).lower()
         if key not in SITES:
@@ -1160,7 +1160,7 @@ def write_params_file(path, resolved, **meta):
 
 
 def printed_set(resolved):
-    """The complete set as `ormir-bqrl params` / `ipldt-pipeline --print-params` print it (loadable with --params)."""
+    """The complete set as `ipldt-ucsf params` / `ipldt-pipeline --print-params` print it (loadable with --params)."""
     b = resolved.block()
     return {"schema": SCHEMA, "workflow": b["workflow"], "site": b["site"], "preset": b["preset"],
             "validated_default": b["validated_default"], "non_default": b["non_default"], "values": b["values"]}
@@ -1176,7 +1176,7 @@ def add_parameter_arguments(parser, sets_help_extra="", stages=None, dedicated_f
                                       "< --set)")
         g.add_argument("--params", metavar="FILE", default=None,
                        help="JSON parameter file: the dt values to change ({\"dt\": {\"ridge_epsilon\": 0.7}} or "
-                            "{\"dt.ridge_epsilon\": 0.7}), or a complete set (printed by `ormir-bqrl params` / "
+                            "{\"dt.ridge_epsilon\": 0.7}), or a complete set (printed by `ipldt-ucsf params` / "
                             "`ipldt-pipeline --print-params`, a run's <base>_parameters.json or report), of which this "
                             "command takes the dt block")
         g.add_argument("--set", dest="set_params", metavar="dt.NAME=VALUE", action="append", default=[],

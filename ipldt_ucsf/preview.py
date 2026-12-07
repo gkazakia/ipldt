@@ -1,10 +1,10 @@
-"""ormir_bqrl.preview -- the 2 x 4 mid-slice figure of a run / redo and the before / after / difference figure of
+"""ipldt_ucsf.preview -- the 2 x 4 mid-slice figure of a run / redo and the before / after / difference figure of
 a redo's edit (matplotlib, Agg).  Both raise ImportError without matplotlib; the callers log and skip.
 
 write_preview: the axial slice with the most SEG voxels (the old script's "best slice" rule applied to SEG).
   row 1  HU greyscale | HU + periosteal outline (ALL, green) + cortical (red) / trabecular (blue) fills
          | SEG (cortical white, trabecular grey) | text: sample, site, kind, the summary metrics with SDs (Ct.Po
-         when the pore cascade ran), provenance per mask (manual ones in bold red), ORMIR-BQRL / ipldt versions
+         when the pore cascade ran), provenance per mask (manual ones in bold red), ipldt-UCSF / ipldt versions
   row 2  Tb.Th (hot, inside TRAB_GOBJ) | Tb.Sp (cool) | 1/Tb.N (viridis) | Ct.Th (plasma, inside CORT_GOBJ),
          each titled with its mean in mm; colour ranges 0.05-0.40 / 0.10-1.00 / 0.20-1.50 / 0.10-3.00 mm
 write_edit_preview: 1 x 3 at the slice with the most changed voxels of the edited mask: run (labelmap colours)
@@ -16,7 +16,7 @@ import os
 
 import numpy as np
 
-# the label colours of ormir_bqrl.slicer's table (kept local: the preview has no Slicer dependency)
+# the label colours of ipldt_ucsf.slicer's table (kept local: the preview has no Slicer dependency)
 LABEL_COLORS = {1: (0.85, 0.25, 0.20), 2: (0.20, 0.45, 0.90)}
 MAP_PANELS = (("TRAB_TH", "Tb.Th", "Tb_Th_mm", "hot", 0.05, 0.40, "G_trab"),
               ("TRAB_SP", "Tb.Sp", "Tb_Sp_mm", "cool", 0.10, 1.00, "G_trab"),
@@ -159,7 +159,7 @@ def write_preview(path, loaded, masks, segmentation, morph, report, dpi=150):
 
 
 def write_edit_preview(path, before, after, edited, dpi=150):
-    """before / after: ormir_bqrl.stages.Masks; edited: 'periosteal' | 'cortical' | 'trabecular'."""
+    """before / after: ipldt_ucsf.stages.Masks; edited: 'periosteal' | 'cortical' | 'trabecular'."""
     plt = _plt()
     attr = {"periosteal": "ALL", "cortical": "cort", "trabecular": "trab"}[edited]
     a, b = np.asarray(getattr(before, attr), bool), np.asarray(getattr(after, attr), bool)

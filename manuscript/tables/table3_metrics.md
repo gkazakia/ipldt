@@ -1,4 +1,4 @@
-**Table 3. Scalar bone morphometry metrics of ipldt against IPL V5.42.**
+**Table 2. Scalar bone morphometry metrics of ipldt against IPL V5.42.**
 
 | Config. | Cohort | Metric | n | IPL mean ± SD | ipldt mean ± SD | Bias (ipldt − IPL) | 95% LoA | Slope | R² | ICC(2,1) | Largest relative difference (%) | Equal (12 s.f.) | facts key |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|

@@ -1,4 +1,4 @@
-"""S5_lh.py -- Supplementary Figure S5 of the ipldt / ORMIR-BQRL manuscript: the Laplace-Hamming segmentation,
+"""S5_lh.py -- Documentation figure D5 (docs/figures.md): the Laplace-Hamming segmentation,
 one panel per parameter or rule, every panel on real data except the padding phantom (D).
 
 Panels (letters A-F in the upper-left corner)

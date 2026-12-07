@@ -67,12 +67,12 @@ The names `<OSLH_AUTO>` and `<OSLH_NOEDIT>` are set in `result_sets.py`.
 ### Record format
 
 Each record of `validate_dataset.py` holds: `id` (for example `Diaphyseal/CKD/251016`), `tag`, `group`, `base` (the
-pseudonymised file identifier of the measurement), `meta` (region, bone, site index, study label), `grey` (grid and element
+pseudonymized file identifier of the measurement), `meta` (region, bone, site index, study label), `grey` (grid and element
 size), `inputs` (type, dimensions and position of each IPL file used; no paths), `preset` (the STEP-1 parameter set),
 `variants` (the evaluation-script variant read from IPL's processing logs), `seg_variant_used` (the SEG assembly order
 used; see below), `A` and `B` (per-map mismatch counts, supports, grids, the sparse joint histograms and coordinates of
 differing voxels, metrics of both sides, timings), `porosity` (pore maps and Ct.Po in A and B), `inventory` (the
-study, a pseudonymous participant code, region, bone, site, the pseudonymised measurement number, the calibration, and `plan.status`,
+study, a pseudonymous participant code, region, bone, site, the pseudonymized measurement number, the calibration, and `plan.status`,
 the inventory's classification of the measurement's delivered export, for example `manual-correction` for the first
 set; the record itself is the automatic run), `notes` and `warnings`.
 

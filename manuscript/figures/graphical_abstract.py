@@ -43,9 +43,9 @@ T_H = T_W * (CROP[0].stop - CROP[0].start) / (CROP[1].stop - CROP[1].start)
 STAGES = (("masks", "masks"), ("contours", "contours"), ("seg", "SEG"), ("pores", "pores"), ("tbth", "Tb.Th"))
 LANES = ((ORANGE, "Scanco IPL", " \u2014 on the scanner,", "closed source"),
          (BLUE, "ipldt", " \u2014 open-source Python,", "CPU or GPU, any computer"))
-TILES = (("0", ("of 18.3 billion", "voxels differ"), "Tb.Th, Tb.Sp, Tb.N, Ct.Th maps from IPL's segmentation", None),
+TILES = (("0", ("of 18.3 billion", "voxels differ"), "Tb.Th, Tb.Sp, 1/Tb.N, Ct.Th maps from the IPL segmentation", None),
          ("19.8", ("per million",), "segmentation voxels, Dice\u00a0\u2265\u00a00.998", None),
-         ("\u2264 0.05 %", (), "BV/TV, Tb.Th, Tb.Sp, Tb.N; Ct.Th identical", None),
+         ("\u2264 0.051 %", (), "BV/TV, Tb.Th, Tb.Sp, Tb.N; Ct.Th equal", None),
          ("\u2264 0.94 %", (), None, "Ct.Po"))
 PORES = ((20, .45, .035), (55, .65, .025), (95, .35, .045), (140, .6, .03), (175, .4, .025), (215, .7, .04),
          (250, .3, .03), (290, .55, .035), (330, .65, .025), (355, .35, .03))   # angle, radial position, size

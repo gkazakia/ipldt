@@ -1,6 +1,6 @@
 """Where the NON-PUBLIC data live: the scans, IPL's products and the exports of IPL's test runs.
 
-Nothing here is needed to install or use ipldt / ORMIR-BQRL, to run the fast tests, or to regenerate the paper's
+Nothing here is needed to install or use ipldt / ipldt-UCSF, to run the fast tests, or to regenerate the paper's
 numbers from the de-identified records under validation/results/.  It is used only by the slow tests, the validation
 harness and the figure scripts that draw images, and every one of them skips or stops with a clear message when the
 data are absent.
@@ -15,14 +15,14 @@ One environment variable sets every default at once:
                           <IPLDT_LAB_ROOT>/radius_tibia/scanner_versions_set1/, _set2/  every stored version the scanner
                                                                                         kept (the staging scripts' input)
                           <IPLDT_LAB_ROOT>/ipl_test_runs/run15 ... run21/               the exports of IPL's dedicated test
-                                                                                        runs on the scanner (the paper's
-                                                                                        probes); test run NN names its
-                                                                                        exports <base>_T<NN>_<TAG>
+                                                                                        runs on the scanner; test run NN
+                                                                                        names its exports
+                                                                                        <base>_T<NN>_<TAG>
                           <IPLDT_LAB_ROOT>/ipl_test_runs/run19_mirror/                  the test-run-19 phantom with IPL's
                                                                                         rendering (IPLDT_RUN19_MIRROR)
                           <IPLDT_LAB_ROOT>/ipl_exports/decompressed/                    IPL's decompressed parameter-sweep
-                                                                                        exports (Supplementary Figure S6)
-                          <IPLDT_LAB_ROOT>/ormir_run_PFJ-0be66a/                        an ORMIR-BQRL run of the Figure 1
+                                                                                        exports (documentation figure D6)
+                          <IPLDT_LAB_ROOT>/ormir_run_PFJ-0be66a/                        an ipldt-UCSF run of the Figure 1
                                                                                         scan (IPLDT_FIG1_PRX_MASK)
 
 and the individual variables named where they are used (IPLDT_DATA_ROOT, OSLH_ROOT, IPLDT_RUN15,

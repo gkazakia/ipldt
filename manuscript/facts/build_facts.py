@@ -1,4 +1,4 @@
-"""build_facts.py -- the facts sheet of the ipldt / ORMIR-BQRL paper (n = 137).
+"""build_facts.py -- the facts sheet of the ipldt / ipldt-UCSF paper (n = 137).
 
 Every number in FACTS.md / facts.json is computed here from the de-identified validation RECORDS (never from prose):
 
@@ -47,7 +47,7 @@ from datapaths import lab_path, public_path  # noqa: E402
 from result_sets import OSLH_AUTO, OSLH_NOEDIT  # noqa: E402
 DEFAULT_OUT = os.path.join(REPO, "manuscript", "facts")
 
-_ap = argparse.ArgumentParser(description="THE facts sheet of the ipldt / ORMIR-BQRL manuscript")
+_ap = argparse.ArgumentParser(description="THE facts sheet of the ipldt / ipldt-UCSF manuscript")
 _ap.add_argument("--set", dest="vset", choices=("137",), default="137",
                  help="137: the 21 patellae + the two radius/tibia sets of validation/result_sets.py (62 + 54)")
 _ap.add_argument("--out", default=None, help="output directory (default manuscript/facts)")
@@ -326,7 +326,7 @@ def cohort_section():
             note="participant-site pairs with more than one scan in the set (0 = at most one scan per participant and site)")
     put("cohort.oslh.participants", tot, Sp, note="sum over the studies; each study codes its own participants, so whether one person took part in two studies cannot be told from the records")
     put("cohort.oslh.participant_code_fixes", fixes, SRC_OSLH + "/*.json inventory.identity.name_notes",
-        note="participant codes normalised by validation/oslh_inventory.py (one-character typos in the scan header); after it every participant has at most one scan per site (cohort.oslh.study.*.same_site_repeats)")
+        note="participant codes normalized by validation/oslh_inventory.py (one-character typos in the scan header); after it every participant has at most one scan per site (cohort.oslh.study.*.same_site_repeats)")
     for s in SITES:
         put(f"cohort.site.{skey(s)}.participants", len({(oslh_study[k], subj[k]) for k in oslh if oslh_site[k] == s}), Sp)
     pat_part = Counter(k.rsplit("_", 1)[0] for k in PAT_SUBJECTS)
@@ -377,7 +377,7 @@ def cohort_section():
     # slices / grids
     pz = {k: v["grey"]["grid"][0][2] for k, v in pat_B_seg.items()}
     oz = {k: v["grey"]["grid"][0][2] for k, v in oslh.items()}
-    put("cohort.patella.slices.counts", dict(Counter(pz.values())), SRC_PAT_B_SEG + " grey.grid", note="z extent of the greyscale AIM per scan")
+    put("cohort.patella.slices.counts", dict(Counter(pz.values())), SRC_PAT_B_SEG + " grey.grid", note="z extent of the grayscale AIM per scan")
     put("cohort.oslh.slices.counts", dict(Counter(oz.values())), SRC_OSLH + " grey.grid")
     for s in SITES:
         put(f"cohort.site.{skey(s)}.slices.counts", dict(Counter(oz[k] for k in oslh if oslh_site[k] == s)), SRC_OSLH + f" grey.grid (bone_key {s})")
@@ -689,7 +689,7 @@ def config_B_section():
             put(f"B.site.{skey(g)}.map.{mk}.time_s.median", float(statistics.median(t)), So + f" B.timing.{rk} (bone_key {site_members_label(members)})", "s")
         grid = [int(np.prod(oslh[k]["grey"]["grid"][0])) for k in ids]
         put(f"B.site.{skey(g)}.grey_voxels.median", float(statistics.median(grid)), So + f" grey.grid (bone_key {site_members_label(members)})", "voxels",
-            note="size of the greyscale AIM grid, the main driver of the run time")
+            note="size of the grayscale AIM grid, the main driver of the run time")
     t = [r["timings"]["total"] - r["timings"].get("porosity", 0.0) for r in oslh.values()]
     put("B.oslh.time_s.total_excl_porosity.median", float(statistics.median(t)), So + " timings.total - timings.porosity", "s",
         note="the validation record total without the pore cascade, comparable across the two runs")
@@ -828,7 +828,7 @@ def parameters_section():
     put("params.step1.metric", "IPL chamfer metric-11 (3-4-5 type) morphology with the 3N + 2 threshold and IPL's boundary rules; 6-connected components; slicewise 4-connected extraction",
         "ipldt/ipl_ops.py docstrings; ipldt/ormir.py step3_trab_cort_seg docstring")
     put("params.step1.n_ipl_commands", 36, "ipldt/step1.py module docstring (36 IPL commands, 30 volume stages 00..29)")
-    put("params.contour.command", "/togobj_from_aim -curvature_smooth 1 followed by /gobj_to_aim (rasterisation); slice-wise chain smoothing, 4-connected fill", "ipldt/contour/render.py, smooth.py")
+    put("params.contour.command", "/togobj_from_aim -curvature_smooth 1 followed by /gobj_to_aim (rasterization); slice-wise chain smoothing, 4-connected fill", "ipldt/contour/render.py, smooth.py")
     LH = "ipldt/ormir.py constants (LP_CUT_OFF_FREQ, LAPLACE_EPS, HAMMING_AMP, NORM_MAX_VALUE, LH_THRESHOLD, CC_MIN_VOXELS_*, SEG_VALUE_*, LH_PAD_OFFSET, LH_DTYPE)"
     lh = OrderedDict(lp_cut_off_freq=0.3, laplace_eps=0.45, hamming_amp=1.0, window="Hann (amp 1: (1 - A/2) + (A/2) cos)", norm_max=200000.0, short_max=32767,
                      threshold_permille_lower=475, threshold_permille_upper=1000, threshold_native_lower=15564, threshold_native_upper=32767,
@@ -841,15 +841,15 @@ def parameters_section():
     DT = "ipldt/ormir.py DTParams (IPL_SCRIPT32); ipldt/core.py module docstring"
     dt = OrderedDict(ridge_epsilon=0.9, assign_epsilon=0.5, peel_iter=-1, version=3, suppress_boundary=2, ridge_tolerance=1e-9,
                      surface_distance="s = |p(v)|, p(u) = sign(u) max(|u| - 1/2, 0), exact integer 4 s^2 in int64, one float64 sqrt",
-                     ridge_rule="x kept unless a 26-neighbour y inside the image has |x - y| + s_x - s_y <= ridge_epsilon",
+                     ridge_rule="x kept unless a 26-neighbor y inside the image has |x - y| + s_x - s_y <= ridge_epsilon",
                      diameter_v3="R = floor(D + 1/2) with D = |P1 - P2| when the pinned midpoint |M| < 1, else floor(2 s_x + 1/2)",
                      drawing="every voxel with |c - x| <= D/2 + assign_epsilon takes the largest D (atomicMax on the GPU)",
                      field="Danielsson-type vector distance transform, slice-interleaved sweep (ipldt.field.sir_quad); outside the image is object",
                      tb_n="Tb.N = 1 / mean of the 1/Tb.N map (dt_number) inside the trabecular contour")
     for k, v in dt.items():
         put(f"params.dt.{k}", v, DT)
-    put("params.dt.tbth_object.shipped_default", "whole SEG (label 127 + 126) with the trabecular contour as gobj -- ipldt.ormir.ipl_morphometry key TRAB_TH, called by ormir_bqrl.stages.morphometry",
-        "ipldt/ormir.py ipl_morphometry; ormir_bqrl/stages.py morphometry", note="Script 32 computes Tb.Th on TRAB_SEG (IPL_FNAME5); ipl_morphometry exposes that object only as which='TRAB_TH_old' with trab_seg given")
+    put("params.dt.tbth_object.shipped_default", "whole SEG (label 127 + 126) with the trabecular contour as gobj -- ipldt.ormir.ipl_morphometry key TRAB_TH, called by ipldt_ucsf.stages.morphometry",
+        "ipldt/ormir.py ipl_morphometry; ipldt_ucsf/stages.py morphometry", note="Script 32 computes Tb.Th on TRAB_SEG (IPL_FNAME5); ipl_morphometry exposes that object only as which='TRAB_TH_old' with trab_seg given")
     put("params.dt.tbth_object.script32", "TRAB_SEG (label 126, components >= 70 voxels, cropped to the trabecular contour) with the trabecular contour as gobj", "ipldt/ormir.py ipl_morphometry docstring; validation summaries 'Tb.Th (TRAB_SEG, Scripts 32/33/34)'")
     put("params.dt.ctth_object", "CORT_MASK raster (the cortical compartment) with the cortical contour as gobj", "ipldt/ormir.py ipl_morphometry")
     put("params.autocontour", "ORMIR-XCT 1.1.0 ormir_xct.core.segmentation.autocontour.autocontour (AutocontourKnee.get_periosteal_mask; Buie 2007 dual threshold); called with the AIM's own mu_water, rescale slope and intercept",
@@ -861,19 +861,28 @@ def parameters_section():
 
 def software_section():
     put("software.ipldt.version", "1.0.0", "ipldt/__init__.py (__version__); pyproject.toml")
-    put("software.ormir_bqrl.version", "0.1.0", "ormir_bqrl/__init__.py (__version__); README.md")
+    put("software.ipldt_ucsf.version", "0.1.0", "ipldt_ucsf/__init__.py (__version__); README.md")
     put("software.ormir_xct.version", "1.1.0", "installed package in the ormir env (ormir_xct.__version__)")
-    put("software.tests.collected_total", 434, "pytest --collect-only -q tests (2026-09-27)")
+    put("software.tests.collected_total", 493, "pytest --collect-only -q tests of the public tree (2026-12-06; includes the GPU fix's tests)")
     put("software.tests.gpu_cpu_identity", 26, "pytest --collect-only tests/test_gpu_cpu.py (26 of the 43 collected together with test_ridge_precision.py's 17; 2026-09-18)",
         note="tests/test_gpu_cpu.py: 'GPU (CuPy) and CPU backends must be bit-identical: maps, centres and reports, for all three functions, all three diameter versions, with and without a gobj, and across assign_epsilon'; the GPU tests skip without CUDA")
     put("software.tests.ridge_precision", 17, "pytest --collect-only tests/test_ridge_precision.py (2026-09-18)", note="float64 ridge test against a 60-digit decimal reference, CPU and GPU bit identity")
-    put("software.gpu_cpu_identity.evidence", "tests/test_gpu_cpu.py (26 tests: maps, centres, reports identical for dt_thickness / dt_spacing / dt_number, versions 1-3, with and without gobj, assign_epsilon sweep; ridge_gpu == ridge, draw_spheres_gpu == CPU) and tests/test_ridge_precision.py (GPU bit identity of the ridge test)",
+    # (2026-12-06) the GPU fix of branch gpu-stamp-fix (7bad3c7, 24d487e) is in the public tree only (an overlay of the
+    # release kit), with its tests: these counts, and collected_total above, are those of the public tree
+    put("software.tests.gpu_stamp_schedule", 51, "pytest --collect-only tests/test_gpu_stamp_schedule.py of the public tree (2026-12-06)",
+        note="the launch schedule of the GPU sphere stamping (bounded launches since 2026-10-07): the plan covers every center and every column once, within its work bounds; the stamped maps (4 tests, under the default schedule and three forced ones) and the maps, centers, and reports of dt_thickness / dt_spacing / dt_number on phantoms (9, under the default schedule) are identical to arrays frozen from the GPU output of 750c94a (tests/data/gpu_stamp_golden.json), and 3 tests compare with the CPU: the stamped maps with the CPU drawing, and dt_spacing and dt_number on the sparse phantom with the CPU back end; the GPU tests skip without CUDA")
+    put("software.tests.gpu_lock", 7, "pytest --collect-only tests/test_gpu_lock.py of the public tree (2026-12-06)",
+        note="the GPU lock (one per device, held by ridge_gpu and draw_spheres_gpu): on by default and off with IPLDT_GPU_LOCK=0, mutual exclusion between processes and between threads, re-entrancy, takeover of a lock whose holder died, and both GPU entry points wait while another process holds it; it decides only when a GPU section runs, and the identity tests run with it on")
+    put("software.tests.gpu_stress", 1, "pytest --collect-only tests/test_gpu_stress.py of the public tree (2026-12-06)",
+        note="opt-in (IPLDT_GPU_STRESS=1; Windows, about 10 minutes): four processes run dt_spacing + dt_number on the GPU while the System event log is watched for NVIDIA driver events; skipped otherwise")
+    put("software.tests.backends_total", 102, "pytest --collect-only of the five back-end test files of the public tree: tests/test_gpu_cpu.py 26, tests/test_ridge_precision.py 17, tests/test_gpu_stamp_schedule.py 51, tests/test_gpu_lock.py 7, tests/test_gpu_stress.py 1 (2026-12-06)")
+    put("software.gpu_cpu_identity.evidence", "tests/test_gpu_cpu.py (26 tests, 24 of them GPU against CPU: maps, centers, and reports identical for dt_thickness / dt_spacing / dt_number, versions 1-3, with and without gobj, assign_epsilon sweep; ridge_gpu == ridge, draw_spheres_gpu == CPU; the other 2 check the back-end choice and the CPU's determinism), tests/test_gpu_stamp_schedule.py (51 tests of the launch schedule of the GPU sphere stamping, bounded since 2026-10-07: 32 check the plan on the host; 19 run on the GPU, of which 13 compare the stamped maps (4) and the maps, centers, and reports of dt_thickness / dt_spacing / dt_number on phantoms (9) with arrays frozen from the GPU output of 750c94a, 3 compare them with the CPU drawing or the CPU back end, and 3 check the schedule itself: no schedule changes the map, every launch stays within its budget, and a wrong plan is refused), tests/test_gpu_lock.py (7 tests of the per-device GPU lock, which decides only when a GPU section runs; the identity tests run with it on), and tests/test_ridge_precision.py (17 tests: 14 compare each back end's tie and near-tie decisions with exact arithmetic, 1 checks that the two back ends compute bit-identical surface distances, and 2 check the float64 surface distances and the ridge tolerance)",
         "tests/", note="all cohort runs in the records used backend 'gpu' (dt_backend / backend fields); the CPU-vs-GPU identity is established by the test suite on phantoms, not by a second cohort run")
     put("software.backends", "GPU: CuPy (ridge test and sphere drawing kernels); CPU: numpy + numba (the vector-distance sweep is numba on both)", "ipldt/gpu.py, ipldt/field.py")
     put("software.records_backend", "gpu", f"dt_backend of all {N_OSLH} radius/tibia and 21 patella-B records; backend of all 105 patella-A records")
     put("software.lh_engine_state", "pad offset 'ceil' + float32 (the shipped engine) in every configuration-B number of this sheet (B.patella.*, B.oslh.*, metrics.B.*)", "records variants.lh_pad_offset / seg.lh_pad_offset")
-    put("software.outputs", "report JSON/CSV; masks and maps as NIfTI or AIM; Slicer-ready labelmaps (.seg.nrrd); manual-correction re-entry (ormir_bqrl.redo, Script-34 REDO semantics)",
-        "README.md; ipldt/ormir.py run_pipeline and ormir_bqrl/stages.py write_volumes (NIfTI or AIM: --map-format of ipldt-pipeline and ormir-bqrl, the pore map included; ORMIR-BQRL adds the Slicer files and the redo)")
+    put("software.outputs", "report JSON/CSV; masks and maps as NIfTI or AIM; Slicer-ready labelmaps (.seg.nrrd); manual-correction re-entry (ipldt_ucsf.redo, Script-34 REDO semantics)",
+        "README.md; ipldt/ormir.py run_pipeline and ipldt_ucsf/stages.py write_volumes (NIfTI or AIM: --map-format of ipldt-pipeline and ipldt-ucsf, the pore map included; ipldt-UCSF adds the Slicer files and the redo)")
 
 
 # ================================================================================================ environment (measured, not from the records)
@@ -898,7 +907,7 @@ def environment_section():
     put("software.environment.os", "Windows 11 Pro", E)
     put("software.packaging.requires_python", ">=3.10", "pyproject.toml requires-python")
     put("software.packaging.license", "MIT", "pyproject.toml classifiers; LICENSE")
-    put("software.packaging.dependencies", "numpy>=1.24, scipy>=1.10, numba>=0.58; extras gpu (cupy-cuda12x), io (itk, itk-ioscanco, SimpleITK), ormir (ormir-xct), bqrl (matplotlib>=3.7)", "pyproject.toml")
+    put("software.packaging.dependencies", "numpy>=1.24, scipy>=1.10, numba>=0.58; extras gpu (cupy-cuda12x), io (itk, itk-ioscanco, SimpleITK), ormir (ormir-xct), ucsf (matplotlib>=3.7)", "pyproject.toml")
 
 
 # ================================================================================================ FACTS.md
@@ -940,7 +949,7 @@ def write_facts_md(gap_list):
     N = N_TOTAL
     L = []
     A = L.append
-    A(f"# FACTS -- the numbers of the ipldt / ORMIR-BQRL manuscript (n = {N})")
+    A(f"# FACTS -- the numbers of the ipldt / ipldt-UCSF manuscript (n = {N})")
     A("")
     A(f"Built by `manuscript/facts/build_facts.py` on {META_BUILT} ({META_VERSION_SHORT}) from the validation records only. `facts.json` holds every "
       "value at full precision under the key printed in the `key` column; this file rounds. Cite keys, not prose.")
@@ -985,7 +994,7 @@ def write_facts_md(gap_list):
     A(f"- Patellae: study {F['cohort.patella.study']['value']} (`cohort.patella.study`), {fv('cohort.patella.participants')} participants, {fv('cohort.patella.participants_bilateral')} with both knees; "
       f"STEP-1 preset {F['cohort.patella.preset']['value']} (`cohort.patella.preset`). Participants over all studies: {fv('cohort.participants.total')} (`cohort.participants.total`; {F['cohort.participants.total']['note']}).")
     fixes = F["cohort.oslh.participant_code_fixes"]["value"]
-    A(f"- Participant codes normalised for one-character typos (`cohort.oslh.participant_code_fixes`): " + ("; ".join(f"{d['id']} ({d['note']})" for d in fixes) or "none") + ".")
+    A(f"- Participant codes normalized for one-character typos (`cohort.oslh.participant_code_fixes`): " + ("; ".join(f"{d['id']} ({d['note']})" for d in fixes) or "none") + ".")
     A(f"- Radius/tibia presets: tibia {fv('cohort.oslh.preset.tibia.n')} / radius {fv('cohort.oslh.preset.radius.n')} (`cohort.oslh.preset.*`); preset source {F['cohort.oslh.preset.source']['value']}. "
       f"Scans evaluated with the other site's parameter set: {fv('cohort.oslh.preset.other_site.n')} -- "
       + ("; ".join(f"{d['id']} ({d['site']}, {d['preset']} preset, rendering voxels differing per preset tried {d['trials']})" for d in F["cohort.oslh.preset.other_site.scans"]["value"]) or "none")
@@ -1170,19 +1179,25 @@ def write_facts_md(gap_list):
         trow(f"patella: dt {MAP_LABEL[mk].split(' (')[0]} (A)", f"A.patella.map.{mk}.time_s")
     A(md_table(["stage", "median s", "range s", "key"], rows))
     A("")
-    A("Radius/tibia medians per site group (s; the pooled medians above move with the site mix, because a diaphyseal greyscale is smaller than an ultradistal one):")
+    A("Radius/tibia medians per site group (s; the pooled medians above move with the site mix, because a diaphyseal grayscale is smaller than an ultradistal one):")
     A("")
     rows = []
     for g in SITE_GROUPS:
         sk = skey(g)
         rows.append([g, f"{F[f'B.site.{sk}.grey_voxels.median']['value']:,.0f}"] + [fv(f"B.site.{sk}.time_s.{st}.median", 1) for st in ("read", "step1", "render_B", "lh", "seg", "dt_B")]
                     + [fv(f"B.site.{sk}.map.TbN.time_s.median", 1), f"B.site.{sk}.time_s.*"])
-    A(md_table(["site group", "grey voxels (median)", "read", "STEP 1", "rendering", "LH filter", "SEG", "dt, five B maps", "1/Tb.N map", "key"], rows))
+    A(md_table(["site group", "grayscale voxels (median)", "read", "STEP 1", "rendering", "LH filter", "SEG", "dt, five B maps", "1/Tb.N map", "key"], rows))
     A("")
     A(f"- Peak resident memory of the radius/tibia validation worker: {fv('B.oslh.peak_rss_gb.max', 2)} GB; per validation run "
       + ", ".join(f"{k} {v:.2f} GB" for k, v in F["B.oslh.peak_rss_gb.max_by_run"]["value"].items())
       + " (`B.oslh.peak_rss_gb.*`; validation process, not the pipeline alone; each record carries its worker's running peak).")
-    A(f"- GPU == CPU: {F['software.gpu_cpu_identity.evidence']['value']} (`software.gpu_cpu_identity.evidence`). Test suite: {fv('software.tests.collected_total')} tests collected, measured {F['software.tests.collected_total']['source'].rsplit('(', 1)[-1].rstrip(')')} (`software.tests.collected_total`).")
+    A(f"- GPU == CPU: {F['software.gpu_cpu_identity.evidence']['value']} (`software.gpu_cpu_identity.evidence`). Test suite: {fv('software.tests.collected_total')} tests collected, measured {F['software.tests.collected_total']['source'].rsplit('(', 1)[-1].rstrip(')').split(';')[0]} (`software.tests.collected_total`)."
+      f" Back-end tests: {fv('software.tests.backends_total')} in five files (`software.tests.backends_total`): "
+      f"{fv('software.tests.gpu_cpu_identity')} GPU / CPU identity (`software.tests.gpu_cpu_identity`), "
+      f"{fv('software.tests.ridge_precision')} ridge precision (`software.tests.ridge_precision`), "
+      f"{fv('software.tests.gpu_stamp_schedule')} GPU stamping schedule (`software.tests.gpu_stamp_schedule`), "
+      f"{fv('software.tests.gpu_lock')} GPU lock (`software.tests.gpu_lock`), and "
+      f"{fv('software.tests.gpu_stress')} opt-in GPU stress test (`software.tests.gpu_stress`).")
     A("")
     # ---------------- parameters
     A("## 5. IPL parameter values the package uses")

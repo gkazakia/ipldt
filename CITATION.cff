@@ -1,7 +1,7 @@
 cff-version: 1.2.0
-message: "If you use ipldt or ORMIR-BQRL, please cite the paper below and this software."
-title: "ipldt 1.0.0 and ORMIR-BQRL 0.1.0: an open-source reimplementation of the Scanco IPL bone morphometry evaluation for XtremeCT II"
-abstract: "ipldt 1.0.0 is an open-source Python reimplementation of the bone morphometry evaluation that Scanco's Image Processing Language (IPL V5.42) runs on XtremeCT II HR-pQCT scans; ORMIR-BQRL 0.1.0 is the workflow built on it (one command from a Scanco AIM to masks, segmentation, cortical pore map, distance-transform maps and a report, with manual correction in 3D Slicer and re-entry). Both are released together in this repository."
+message: "If you use ipldt or ipldt-UCSF, please cite the paper below and this software."
+title: "ipldt 1.0.0 and ipldt-UCSF 0.1.0: an open-source reimplementation of the Scanco IPL bone morphometry evaluation for XtremeCT II"
+abstract: "ipldt 1.0.0 is an open-source Python reimplementation of the bone morphometry evaluation that Scanco's Image Processing Language (IPL V5.42) runs on XtremeCT II HR-pQCT scans; ipldt-UCSF 0.1.0 is the workflow built on it (one command from a Scanco AIM to masks, segmentation, cortical pore map, distance-transform maps, and a report, with manual correction in 3D Slicer and re-entry). Both are released together in this repository."
 type: software
 version: 1.0.0
 date-released: 2026-09-27
@@ -19,34 +19,47 @@ keywords:
 authors:
   - given-names: Yihua
     family-names: Zhu
+    affiliation: "Department of Radiology and Biomedical Imaging, University of California, San Francisco"
   - given-names: Minhao
     family-names: Zhou
+    affiliation: "Department of Radiology and Biomedical Imaging, University of California, San Francisco"
   - given-names: Gabriella
     family-names: Ramil
+    affiliation: "Department of Radiology and Biomedical Imaging, University of California, San Francisco"
   - given-names: Darshini
     family-names: Vijayakumar
-  - given-names: Richard
+    affiliation: "Department of Radiology and Biomedical Imaging, University of California, San Francisco"
+  - given-names: Richard B.
     family-names: Souza
+    affiliation: "Department of Radiology and Biomedical Imaging and Department of Physical Therapy and Rehabilitation Science, University of California, San Francisco"
   - given-names: Galateia J.
     family-names: Kazakia
-# Placeholders, added when they exist: the DOI of the software archive (Zenodo), as `doi:` and an `identifiers:`
-# entry; the paper's journal, volume and DOI in `preferred-citation` below.
+    affiliation: "Department of Radiology and Biomedical Imaging, University of California, San Francisco"
+# Placeholders, added when they exist: the authors' ORCID iDs (`orcid:`); the DOI of the software archive
+# (Zenodo), as `doi:` and an `identifiers:` entry; the paper's journal, volume, and DOI in `preferred-citation`
+# below.
 preferred-citation:
   type: article
-  title: "ipldt: an open-source Python package that reproduces Scanco IPL's HR-pQCT bone morphometry evaluation"
+  title: "ipldt: an open-source Python package for high resolution bone morphometry evaluation"
   year: 2026
-  status: submitted
-  notes: "Under review; the journal, volume and DOI are added on publication."
+  status: in-preparation
+  notes: "To be submitted to JBMR Plus; the journal, volume, and DOI fields are added on publication."
   authors:
     - given-names: Yihua
       family-names: Zhu
+      affiliation: "Department of Radiology and Biomedical Imaging, University of California, San Francisco"
     - given-names: Minhao
       family-names: Zhou
+      affiliation: "Department of Radiology and Biomedical Imaging, University of California, San Francisco"
     - given-names: Gabriella
       family-names: Ramil
+      affiliation: "Department of Radiology and Biomedical Imaging, University of California, San Francisco"
     - given-names: Darshini
       family-names: Vijayakumar
-    - given-names: Richard
+      affiliation: "Department of Radiology and Biomedical Imaging, University of California, San Francisco"
+    - given-names: Richard B.
       family-names: Souza
+      affiliation: "Department of Radiology and Biomedical Imaging and Department of Physical Therapy and Rehabilitation Science, University of California, San Francisco"
     - given-names: Galateia J.
       family-names: Kazakia
+      affiliation: "Department of Radiology and Biomedical Imaging, University of California, San Francisco"

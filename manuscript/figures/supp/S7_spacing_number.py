@@ -1,8 +1,8 @@
-"""S7_spacing_number.py -- Supplementary Figure S7 of the ipldt / ORMIR-BQRL manuscript: dt_spacing and dt_number.
+"""S7_spacing_number.py -- Documentation figure D7 (docs/figures.md): dt_spacing and dt_number.
 
 How dt_spacing and dt_number, which work on complements, differ from dt_thickness, on real data (one 64 x 64-voxel
-window of one slice of one XtremeCT II patella scan, the window of Figure 4 enlarged) with every parameter at IPL's
-standard value, and two rule variations with IPL's value marked:
+window of one slice of one XtremeCT II patella scan, the window of Figure 3 (fig4_dt) enlarged) with every parameter
+at IPL's standard value, and two rule variations with IPL's value marked:
 
   row 1  dt_spacing (Tb.Sp): A the object: marrow space, i.e. every voxel of the image that is not segmented bone
          (the trabecular contour does not bound it); B its containment ridge (ridge_epsilon 0.9), centres kept
@@ -23,7 +23,8 @@ standard value, and two rule variations with IPL's value marked:
          the cortex), whose Ct.Th map is identical to IPL's.
 
 Every panel is computed here with the package's own stage functions (ipldt.field.sir_quad, ipldt.core ridge /
-peel_gobj / diameters / draw_spheres; GPU kernels when CuPy is available); the maps of C and G are the public API's
+peel_gobj / diameters / draw_spheres; ridge and draw_spheres run as GPU kernels when CuPy is available, and every
+other stage, the diameters included, runs on the CPU); the maps of C and G are the public API's
 (ipldt.dt_spacing / ipldt.dt_number), asserted equal to the stage chain, the maps of L and M are ipldt.dt_thickness on
 IPL's trabecular segmentation and cortical mask, and the 'differing voxels' counts are taken on the whole 3-D grid
 against IPL's exported maps.  Parameters: ridge_epsilon 0.9, assign_epsilon 0.5, peel_iter -1, version 3 (IPL's
@@ -82,7 +83,7 @@ def say(*a):
 
 
 # ------------------------------------------------------------------------------------------ style
-# Okabe-Ito colour-blind-safe palette; viridis for the diameter maps (as in Figure 4).
+# Okabe-Ito colour-blind-safe palette; viridis for the diameter maps (as in Figure 3, fig4_dt).
 OI = dict(orange="#E69F00", sky="#56B4E9", green="#009E73", blue="#0072B2", verm="#D55E00", purple="#CC79A7")
 BG = np.array([1.0, 1.0, 1.0])
 OBJ = np.array([0.86, 0.86, 0.86])        # object voxels without a value (light grey)
@@ -338,7 +339,7 @@ def make_figure(C, N, out_png, out_svg):
     V = N["spacing"]["volume"], N["number"]["volume"]
     nvox = N["scan"]["n_voxels"]
 
-    # ---- colour scales per row (the diameters present in the window, as in Figure 4)
+    # ---- colour scales per row (the diameters present in the window, as in Figure 3, fig4_dt)
     vmax_sp = int(max(C["sp_map"].max(), C["sp_ipl"].max(), C["sp_alt"].max()))
     vmax_n = int(max(C["n_map"].max(), C["n_ipl"].max(), C["n_alt"].max()))
 
@@ -552,7 +553,7 @@ def main():
     ap.add_argument("--base", default=BASE_DEFAULT)
     ap.add_argument("--slice", type=int, default=84)
     ap.add_argument("--window", type=int, nargs=2, default=(30, 422), metavar=("Y0", "X0"),
-                    help="window origin (y, x); the default is Figure 4's 48-voxel window enlarged to 64")
+                    help="window origin (y, x); the default is the 48-voxel window of Figure 3 (fig4_dt) enlarged to 64")
     ap.add_argument("--size", type=int, default=64)
     ap.add_argument("--recompute", action="store_true")
     ap.add_argument("--cache", default=CACHE_DEFAULT)

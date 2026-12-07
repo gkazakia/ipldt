@@ -12,7 +12,7 @@ validated IPL configuration).
   * report provenance (the complete set, the non-default list, the statement in the Markdown report) and a redo that
     keeps the run's parameters (the unchanged redo reproduces a NON-default run exactly).
 
-The workflow tests use the pore phantom of test_ormir_bqrl_porosity (a v020 short AIM with a cortical shell, pores
+The workflow tests use the pore phantom of test_ipldt_ucsf_porosity (a v020 short AIM with a cortical shell, pores
 and trabecular rods; a periosteal disc on which IPL's rendering is the identity; the autocontour is never called)."""
 import json
 import os
@@ -72,7 +72,7 @@ def test_defaults_are_the_validated_constants(site, preset):
 def test_the_presets_differ_in_corner_min_and_close2_only_and_workflow_defaults():
     assert Parameters.defaults("radius").diff(Parameters.defaults("tibia")) == ["step1.corner_min", "step1.close2"]
     assert Parameters.defaults(workflow="ipldt").seg.periosteal_mask == "raw"
-    assert Parameters.defaults(workflow="ormir_bqrl").seg.periosteal_mask == "rendered"
+    assert Parameters.defaults(workflow="ipldt_ucsf").seg.periosteal_mask == "rendered"
     assert Parameters.defaults("radius", "ipldt").non_default(workflow="ipldt") == []
     with pytest.raises(ParameterError, match="site must be one of"):
         Parameters.defaults("femur")
@@ -390,12 +390,12 @@ def test_dt_stage_defaults_and_overrides(dt_phantom):
 
 @pytest.fixture(scope="module")
 def pore_inputs():
-    """The pore phantom's rendered cortical contour and CORT_SEG, from a default ORMIR-BQRL segmentation."""
+    """The pore phantom's rendered cortical contour and CORT_SEG, from a default ipldt-UCSF segmentation."""
     pytest.importorskip("SimpleITK")
     pytest.importorskip("itk")
     pytest.importorskip("ormir_xct")
-    import test_ormir_bqrl_porosity as tp
-    from ormir_bqrl import stages
+    import test_ipldt_ucsf_porosity as tp
+    from ipldt_ucsf import stages
     import tempfile
     d = tempfile.mkdtemp(prefix="ipldt_params_")
     loaded = stages.load(tp.make_aim(os.path.join(d, "PORE.AIM")))
@@ -452,13 +452,13 @@ def phantom_aim(tmp_path_factory):
     pytest.importorskip("SimpleITK")
     pytest.importorskip("itk")
     pytest.importorskip("ormir_xct")
-    import test_ormir_bqrl_porosity as tp
+    import test_ipldt_ucsf_porosity as tp
     return tp.make_aim(str(tmp_path_factory.mktemp("params_aim") / "PHANTOM.AIM")), tp.periosteal_disc()
 
 
 @pytest.fixture(scope="module")
 def default_run(phantom_aim, tmp_path_factory):
-    from ormir_bqrl.pipeline import run
+    from ipldt_ucsf.pipeline import run
     aim, disc = phantom_aim
     out = str(tmp_path_factory.mktemp("params_run") / "default")
     return run(aim, out, periosteal=disc, compute_bmd=False, preview=False, log=engine.Logger(echo=False))
@@ -478,12 +478,12 @@ def _same_outputs(a, b, names=VOLS):
 
 
 def test_default_run_records_the_validated_defaults(default_run, phantom_aim, tmp_path):
-    from ormir_bqrl.pipeline import run
+    from ipldt_ucsf.pipeline import run
     rep = default_run
     ps = rep["parameter_set"]
     assert ps["non_default"] == [] and ps["validated_default"] is True and ps["site"] == "tibia" and ps["preset"] == "tibia"
     assert ps["statement"].startswith("the validated IPL defaults (Script 32 tibia preset)")
-    assert ps["values"] == Parameters.defaults("tibia", "ormir_bqrl").to_dict() and ps["unverified"] == []
+    assert ps["values"] == Parameters.defaults("tibia", "ipldt_ucsf").to_dict() and ps["unverified"] == []
     md = open(rep["outputs"]["report_md"], encoding="utf-8").read()
     assert "- parameters: the validated IPL defaults" in md and "## Parameter set" in md and "| lh.laplace_eps | 0.45 | |" in md
     assert "NOT the validated" not in md
@@ -491,7 +491,7 @@ def test_default_run_records_the_validated_defaults(default_run, phantom_aim, tm
     assert "parameter_set.values.lh.laplace_eps,0.45" in csv_text and "parameter_set.validated_default,True" in csv_text
     saved = json.load(open(rep["outputs"]["parameters"], encoding="utf-8"))
     assert saved["values"] == ps["values"] and saved["non_default"] == []
-    assert pm.resolve("tibia", rep["outputs"]["parameters"], workflow="ormir_bqrl").is_default
+    assert pm.resolve("tibia", rep["outputs"]["parameters"], workflow="ipldt_ucsf").is_default
     # the same run with the defaults given explicitly (a Parameters, an empty mapping, the saved file) is bit-identical
     aim, disc = phantom_aim
     for i, prm in enumerate((Parameters.defaults("tibia"), {}, rep["outputs"]["parameters"])):
@@ -509,7 +509,7 @@ def test_default_run_records_the_validated_defaults(default_run, phantom_aim, tm
     ({"step1.lower_mgha": 1500.0}, "CORT_MASK"), ({"step1.erode": 1}, "CORT_MASK"), ({"output.mask_value": 1}, "CORT_MASK"),
 ])
 def test_nondefault_run_changes_the_output_and_says_so(default_run, phantom_aim, tmp_path, override, changed):
-    from ormir_bqrl.pipeline import run
+    from ipldt_ucsf.pipeline import run
     aim, disc = phantom_aim
     rep = run(aim, str(tmp_path / "nd"), periosteal=disc, compute_bmd=False, preview=False, log=engine.Logger(echo=False),
               parameters=override)
@@ -538,8 +538,8 @@ def test_nondefault_run_changes_the_output_and_says_so(default_run, phantom_aim,
 def test_redo_keeps_the_run_parameters(phantom_aim, tmp_path):
     """A NON-default run redone without edits reproduces itself exactly (the redo reads the run's parameter set);
     a compartment redo keeps the set; an explicit override on the redo is applied on top and recorded."""
-    from ormir_bqrl import redo as redo_mod
-    from ormir_bqrl.pipeline import run
+    from ipldt_ucsf import redo as redo_mod
+    from ipldt_ucsf.pipeline import run
     aim, disc = phantom_aim
     ov = {"lh.laplace_eps": 0.5, "seg.cc_min_trab": 100, "porosity.min_pore_voxels": 10, "dt.assign_epsilon": 0.4}
     out = str(tmp_path / "run")
@@ -578,20 +578,28 @@ def test_redo_keeps_the_run_parameters(phantom_aim, tmp_path):
 
 
 def test_run_parameters_of_old_reports():
-    from ormir_bqrl.redo import run_parameters
-    old = {"schema": "ormir-bqrl/1", "site": "radius", "parameters": {"step1": {k: v for k, v in asdict(RADIUS).items()
+    from ipldt_ucsf.redo import run_defaults, run_parameters
+    old = {"schema": "ipldt-ucsf/1", "site": "radius", "parameters": {"step1": {k: v for k, v in asdict(RADIUS).items()
                                                                                   if k not in ("rank_first", "mask_peel")},
                                                                          "dt": {"ridge_epsilon": 0.9, "assign_epsilon": 0.5,
                                                                                 "peel_iter": -1, "version": 3,
                                                                                 "suppress_boundary": 2}}}
     P, preset = run_parameters(old)
     assert P == Parameters.defaults("radius") and preset == "radius"
+    # a report written under the workflow's earlier name carries another schema string: it is still read as the
+    # workflow's (told from ipldt-pipeline's by structure), so its site, STEP 1 preset and dt values are kept
+    earlier = dict(old, schema="earlier-name/1",
+                   parameters=dict(old["parameters"], dt=dict(old["parameters"]["dt"], ridge_epsilon=0.7)))
+    P, preset = run_parameters(earlier)
+    assert preset == "radius" and P.step1 == RADIUS and P.dt.ridge_epsilon == 0.7
+    site, s1, dt, _ = run_defaults(earlier)
+    assert site == "radius" and s1 == RADIUS and dt.ridge_epsilon == 0.7
     ipldt_style = {"parameters": {"site": "tibia", "ridge_epsilon": 0.8}, "step1": {"params": asdict(TIBIA)}}
     P, preset = run_parameters(ipldt_style)
     assert P.dt.ridge_epsilon == 0.8 and P.step1 == TIBIA and preset == "tibia"
     new_ipldt = {"parameters": {"site": "tibia"}, "parameter_set": pm.resolve("tibia", workflow="ipldt").block()}
     P, _ = run_parameters(new_ipldt)
-    assert P.seg.periosteal_mask is None, "ipldt's own default (raw) is not carried into an ORMIR-BQRL redo"
+    assert P.seg.periosteal_mask is None, "ipldt's own default (raw) is not carried into an ipldt-UCSF redo"
 
 
 def test_run_pipeline_takes_parameters_and_a_periosteal(phantom_aim, tmp_path, monkeypatch):
@@ -620,8 +628,8 @@ def test_run_pipeline_takes_parameters_and_a_periosteal(phantom_aim, tmp_path, m
 
 
 # ============================================================================================ 5. the command lines
-def test_ormir_bqrl_params_command(tmp_path, capsys):
-    from ormir_bqrl import cli
+def test_ipldt_ucsf_params_command(tmp_path, capsys):
+    from ipldt_ucsf import cli
     assert cli.main(["params", "--site", "radius"]) == 0
     d = json.loads(capsys.readouterr().out)
     assert d["values"]["step1"]["corner_min"] == 800 and d["non_default"] == [] and d["site"] == "radius"
@@ -641,8 +649,8 @@ def test_ormir_bqrl_params_command(tmp_path, capsys):
     assert "unknown parameter 'dt.ridge_eps'" in err and "ridge_epsilon, assign_epsilon" in err
 
 
-def test_ormir_bqrl_run_redo_batch_pass_the_overrides(tmp_path, monkeypatch, capsys):
-    from ormir_bqrl import cli
+def test_ipldt_ucsf_run_redo_batch_pass_the_overrides(tmp_path, monkeypatch, capsys):
+    from ipldt_ucsf import cli
     aim = tmp_path / "S.AIM"
     aim.write_bytes(b"\0" * 64)
     f = tmp_path / "p.json"
@@ -657,7 +665,7 @@ def test_ormir_bqrl_run_redo_batch_pass_the_overrides(tmp_path, monkeypatch, cap
     assert seen[-1] == {"lh.laplace_eps": 0.6, "seg.cc_min_trab": 60}
     # the overrides say where they came from (the report's parameter_set.sources)
     assert seen[-1].source == f"--params parameter file {f} (2 value(s)); --set lh.laplace_eps"
-    assert pm.resolve("tibia", seen[-1], workflow="ormir_bqrl").sources[-1] == seen[-1].source
+    assert pm.resolve("tibia", seen[-1], workflow="ipldt_ucsf").sources[-1] == seen[-1].source
     assert cli.main(["redo", str(aim), str(tmp_path), "--trab", str(aim), "--set", "dt.version=2"]) == 0
     assert seen[-1] == {"dt.version": 2} and seen[-1].source == "--set dt.version"
     assert cli.main(["batch", str(tmp_path / "b"), str(aim), "--set", "porosity.min_pore_voxels=5"]) == 0
@@ -715,7 +723,7 @@ def test_autocontour_direct_path_equals_the_wrapper_and_parameters_bite(phantom_
     from ormir_xct.core.segmentation.autocontour.AutocontourKnee import AutocontourKnee
     from ormir_xct.core.util.file_reader import verify_image
     from ormir_xct.core.util.hrpqct_rescale import convert_hu_to_bmd
-    from ormir_bqrl import stages
+    from ipldt_ucsf import stages
     aim, _ = phantom_aim
     loaded = stages.load(aim)
     c = loaded.calib
@@ -754,7 +762,7 @@ def test_calibration_overrides_reach_step1():
 def test_ipldt_pipeline_command_runs_with_a_periosteal_file_and_set(phantom_aim, tmp_path, capsys):
     from ipldt.io import write_nifti
     from ipldt.workflows import ipl_pipeline_workflow as wf
-    import test_ormir_bqrl_porosity as tp
+    import test_ipldt_ucsf_porosity as tp
     aim, disc = phantom_aim
     nii = str(tmp_path / "disc.nii.gz")
     write_nifti(nii, disc.astype(np.uint8), tp.EL, tp.POS)
@@ -838,8 +846,8 @@ def test_default_report_keeps_its_format_and_the_batch_column_is_last(default_ru
     (3) the log words the element sizes as before."""
     import csv
     from ipldt.step1 import PRESET_FIELDS
-    from ormir_bqrl import cli
-    from ormir_bqrl.report import summary_row
+    from ipldt_ucsf import cli
+    from ipldt_ucsf.report import summary_row
     rep = default_run
     assert list(rep["parameters"]["step1"]) == list(PRESET_FIELDS) and list(rep["step1"]["params"]) == list(PRESET_FIELDS)
     assert "non_default_parameters" not in summary_row(rep)
@@ -867,7 +875,7 @@ def test_default_report_keeps_its_format_and_the_batch_column_is_last(default_ru
 def test_explicit_sizes_equal_to_the_header_are_the_default(phantom_aim, tmp_path):
     """A voxel size / Laplace-Hamming element size given explicitly with the header's own value computes exactly what
     the default computes, and is reported as such (equal_to_default), not as a non-default value."""
-    import test_ormir_bqrl_porosity as tp
+    import test_ipldt_ucsf_porosity as tp
     aim, disc = phantom_aim
     ref = engine.run_pipeline(aim, str(tmp_path / "ref"), compute_bmd=False, log=engine.Logger(echo=False), periosteal=disc)
     el = engine.read_aim(aim)["el_size_mm"]
@@ -885,7 +893,7 @@ def test_explicit_sizes_equal_to_the_header_are_the_default(phantom_aim, tmp_pat
 def test_values_of_steps_that_do_not_run_are_not_applied(default_run, phantom_aim, tmp_path):
     """autocontour.* with a periosteal given, bmd.* without BMD, porosity.* without the cascade: warned about, reset to
     the default, listed as not_applied and not counted as non-default; the outputs are the default run's."""
-    from ormir_bqrl.pipeline import run
+    from ipldt_ucsf.pipeline import run
     aim, disc = phantom_aim
     with pytest.warns(pm.ParameterWarning, match="autocontour.peri_s1_lower = 500 not applied"):
         rep = run(aim, str(tmp_path / "na"), periosteal=disc, compute_bmd=False, preview=False, log=engine.Logger(echo=False),
@@ -910,8 +918,8 @@ def test_values_of_steps_that_do_not_run_are_not_applied(default_run, phantom_ai
 
 
 def test_compartment_redo_does_not_apply_step1_or_autocontour_overrides(phantom_aim, tmp_path):
-    from ormir_bqrl import redo as redo_mod
-    from ormir_bqrl.pipeline import run
+    from ipldt_ucsf import redo as redo_mod
+    from ipldt_ucsf.pipeline import run
     aim, disc = phantom_aim
     out = str(tmp_path / "run")
     rep = run(aim, out, periosteal=disc, compute_bmd=False, preview=False, log=engine.Logger(echo=False),
@@ -935,8 +943,8 @@ def test_compartment_redo_does_not_apply_step1_or_autocontour_overrides(phantom_
 def test_periosteal_redo_and_rerun_keep_the_run_preset(phantom_aim, tmp_path):
     """A radius run with a custom step1: its periosteal redo and a rerun from its <base>_parameters.json are compared
     with the radius preset (non_default ['step1.close2'] only, the Script 33 statement)."""
-    from ormir_bqrl import redo as redo_mod
-    from ormir_bqrl.pipeline import run
+    from ipldt_ucsf import redo as redo_mod
+    from ipldt_ucsf.pipeline import run
     aim, disc = phantom_aim
     out = str(tmp_path / "rad")
     rep = run(aim, out, site="radius", periosteal=disc, compute_bmd=False, preview=False, log=engine.Logger(echo=False),
@@ -949,7 +957,7 @@ def test_periosteal_redo_and_rerun_keep_the_run_preset(phantom_aim, tmp_path):
     ps = red["parameter_set"]
     assert ps["preset"] == "radius" and ps["non_default"] == ["step1.close2"] and "Script 33 radius" in ps["statement"]
     assert red["site"] == "custom" and ps["values"]["step1"]["corner_min"] == 800
-    R = pm.resolve(None, rep["outputs"]["parameters"], workflow="ormir_bqrl")
+    R = pm.resolve(None, rep["outputs"]["parameters"], workflow="ipldt_ucsf")
     assert R.preset == "radius" and R.non_default == ["step1.close2"] and R.params.step1 == replace(RADIUS, close2=20)
     again = run(aim, str(tmp_path / "again"), periosteal=disc, compute_bmd=False, preview=False, log=engine.Logger(echo=False),
                 parameters=rep["outputs"]["parameters"])
@@ -960,7 +968,7 @@ def test_saved_and_printed_sets_are_neutral(tmp_path, capsys):
     """A set printed / saved as the defaults changes nothing when it is fed back: an explicit --site wins over its
     preset, and the other workflow does not inherit seg.periosteal_mask."""
     from ipldt.workflows import ipl_pipeline_workflow as wf
-    from ormir_bqrl import cli
+    from ipldt_ucsf import cli
     my = tmp_path / "my.json"
     assert cli.main(["params", "--set", "lh.laplace_eps=0.5", "--out", str(my)]) == 0
     capsys.readouterr()
@@ -999,11 +1007,11 @@ def test_statement_names_what_was_validated():
     assert s.startswith("differs from the validated IPL defaults") and "BMD is ORMIR-XCT's, which was not validated" in s
     assert "not compared with IPL" in pm.resolve().block()["validated_scope"]
     # the deliberate departures from IPL's evaluation are named, and IPL's own value is not called a departure
-    bq, ip = pm.resolve(workflow="ormir_bqrl"), pm.resolve(workflow="ipldt")
+    bq, ip = pm.resolve(workflow="ipldt_ucsf"), pm.resolve(workflow="ipldt")
     assert "except that Tb.Th is taken on the whole SEG" in bq.statement and "periosteal raster" not in bq.statement
     assert "Tb.Th is taken on the whole SEG" in ip.statement and "SEG is masked with the periosteal raster" in ip.statement
     assert "morphometry.tbth_object trab_seg" in pm.VALIDATED_SCOPE and "seg.periosteal_mask rendered" in pm.VALIDATED_SCOPE
-    for wf, name, value in (("ormir_bqrl", "morphometry.tbth_object", "trab_seg"), ("ipldt", "seg.periosteal_mask", "rendered")):
+    for wf, name, value in (("ipldt_ucsf", "morphometry.tbth_object", "trab_seg"), ("ipldt", "seg.periosteal_mask", "rendered")):
         R = pm.resolve(parameters={name: value}, workflow=wf)
         assert R.non_default == [name] and f"{name} ({value}: IPL's own choice, the one compared with IPL)" in R.statement
         assert "results are not the validated IPL-equivalent configuration" not in R.statement
@@ -1016,7 +1024,7 @@ def test_calibration_overrides_recalibrate_the_hu_image(phantom_aim, tmp_path):
     differ from the header's: HU recomputed from the native data with the reader's own rule (which reproduces the
     reader exactly with the header's values), so a mu_scaling override recalibrates the autocontour and BMD too."""
     import SimpleITK as sitk
-    from ormir_bqrl import stages
+    from ipldt_ucsf import stages
     aim, disc = phantom_aim
     loaded = stages.load(aim)
     c = loaded.calib
@@ -1062,14 +1070,14 @@ def test_dt_commands_help_and_a_complete_parameter_file(tmp_path, capsys):
     part.write_text(json.dumps({"lh.laplace_eps": 0.5}))
     with pytest.raises(ParameterError, match="dt stage only"):
         dt_params_from_args(ap.parse_args(["--params", str(part)]))
-    from ormir_bqrl import cli
+    from ipldt_ucsf import cli
     sub = next(a for a in cli.build_parser()._actions if a.dest == "command")
     assert "dedicated flags" not in sub.choices["run"].format_help()
 
 
 def test_redo_outside_mask_uses_the_mask_value(phantom_aim, tmp_path):
-    from ormir_bqrl import redo as redo_mod
-    from ormir_bqrl.pipeline import run
+    from ipldt_ucsf import redo as redo_mod
+    from ipldt_ucsf.pipeline import run
     aim, disc = phantom_aim
     out = str(tmp_path / "run")
     run(aim, out, periosteal=disc, compute_bmd=False, compute_porosity=False, preview=False, log=engine.Logger(echo=False),

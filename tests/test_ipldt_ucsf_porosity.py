@@ -1,8 +1,8 @@
-"""ORMIR-BQRL cortical porosity (Ct.Po and the PORE map) and the AIM output option (--map-format aim).
+"""ipldt-UCSF cortical porosity (Ct.Po and the PORE map) and the AIM output option (--map-format aim).
 
-The phantom is the cylinder of test_ormir_bqrl_pipeline (a v020 short AIM with VAX-float element sizes and a
+The phantom is the cylinder of test_ipldt_ucsf_pipeline (a v020 short AIM with VAX-float element sizes and a
 calibration processing log; a periosteal disc with a half-integer centre, so IPL's contour rendering is the
-identity on it and ORMIR-BQRL and ipldt.ormir.run_pipeline see the same contours) with intracortical pores
+identity on it and ipldt-UCSF and ipldt.ormir.run_pipeline see the same contours) with intracortical pores
 added: vertical channels and small cavities of marrow density inside the dense shell, so the Laplace-Hamming
 SEG has voids inside the cortical contour and the pore cascade has something to find.
 
@@ -31,10 +31,10 @@ from ipldt import ormir as engine                                               
 from ipldt import porosity                                                          # noqa: E402
 from ipldt.io import TYPE_CHAR, TYPE_SHORT, align_to, read_aim, write_nifti         # noqa: E402
 
-from ormir_bqrl import cli, slicer, stages                                          # noqa: E402
-from ormir_bqrl import redo as redo_mod                                             # noqa: E402
-from ormir_bqrl.pipeline import run                                                 # noqa: E402
-from ormir_bqrl.redo import run_from_masks                                          # noqa: E402
+from ipldt_ucsf import cli, slicer, stages                                          # noqa: E402
+from ipldt_ucsf import redo as redo_mod                                             # noqa: E402
+from ipldt_ucsf.pipeline import run                                                 # noqa: E402
+from ipldt_ucsf.redo import run_from_masks                                          # noqa: E402
 
 SHAPE = (40, 90, 90)                      # (z, y, x)
 DIM = SHAPE[::-1]
@@ -326,7 +326,7 @@ def test_aim_output_round_trips(run_nii, run_aim, aim_path):
 
 def test_aim_output_equals_run_pipeline_bytes(run_aim, aim_path, disc, tmp_path, monkeypatch):
     """Written through the same ipldt.ormir.write_volume / ipldt.io.write_aim with the input AIM's header: every AIM
-    ORMIR-BQRL writes is byte-identical to run_pipeline(map_format='aim')'s file of the same name."""
+    ipldt-UCSF writes is byte-identical to run_pipeline(map_format='aim')'s file of the same name."""
     out_a, ra = run_aim
     autocontour_is_the_disc(monkeypatch, disc)
     out2 = str(tmp_path / "engine_aim")

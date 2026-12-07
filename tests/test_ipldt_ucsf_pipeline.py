@@ -1,4 +1,4 @@
-"""ORMIR-BQRL `run()` and `run_from_masks()` on a synthetic AIM.
+"""ipldt-UCSF `run()` and `run_from_masks()` on a synthetic AIM.
 
 The phantom (written as a real v020 short AIM with VAX-float element sizes and a calibration processing log, so
 the file goes through ITK ScancoImageIO, ORMIR's file_reader and ipldt.io.read_aim like a scan): a cylinder r <= 40
@@ -28,12 +28,12 @@ from ipldt import ormir as engine                                               
 from ipldt.io import align_to, read_aim, write_nifti                               # noqa: E402
 from ipldt.step1 import Step1Params                                                # noqa: E402
 
-import ormir_bqrl                                                                  # noqa: E402
-from ormir_bqrl import redo as redo_mod                                            # noqa: E402
-from ormir_bqrl import report as report_mod                                        # noqa: E402
-from ormir_bqrl import slicer, stages                                              # noqa: E402
-from ormir_bqrl.pipeline import run                                                # noqa: E402
-from ormir_bqrl.redo import EditOutsidePeriosteal, derive_compartments, run_from_masks   # noqa: E402
+import ipldt_ucsf                                                                  # noqa: E402
+from ipldt_ucsf import redo as redo_mod                                            # noqa: E402
+from ipldt_ucsf import report as report_mod                                        # noqa: E402
+from ipldt_ucsf import slicer, stages                                              # noqa: E402
+from ipldt_ucsf.pipeline import run                                                # noqa: E402
+from ipldt_ucsf.redo import EditOutsidePeriosteal, derive_compartments, run_from_masks   # noqa: E402
 
 SHAPE = (40, 90, 90)                      # (z, y, x)
 DIM = SHAPE[::-1]
@@ -109,7 +109,7 @@ def periosteal_disc():
 
 
 def edit_labelmap(labels, kind):
-    """Slicer-style edits of the ORMIR-BQRL labelmap (1 cortical, 2 trabecular)."""
+    """Slicer-style edits of the ipldt-UCSF labelmap (1 cortical, 2 trabecular)."""
     lab = np.array(labels, np.uint8, copy=True)
     r = _radius()
     if kind == "thicken_trab":            # the innermost 3 voxels of the cortical ring become trabecular, slices 10..29
@@ -234,8 +234,8 @@ def test_output_set_and_mask_invariants(run_out, disc):
 def test_report_schema_and_files(run_out, aim_path):
     out, rep = run_out
     assert tuple(rep) == REPORT_KEYS
-    assert rep["schema"] == report_mod.SCHEMA == "ormir-bqrl/1"
-    assert rep["product"]["name"] == "ORMIR-BQRL" and rep["product"]["version"] == ormir_bqrl.__version__
+    assert rep["schema"] == report_mod.SCHEMA == "ipldt-ucsf/1"
+    assert rep["product"]["name"] == "ipldt-UCSF" and rep["product"]["version"] == ipldt_ucsf.__version__
     assert rep["product"]["ipldt_version"] == engine.__version__
     assert rep["run"]["kind"] == "run" and rep["run"]["derived_from"] is None and rep["run"]["out_dir"] == os.path.abspath(out)
     assert rep["run"]["duration_s"] > 0 and rep["run"]["command"] is None
@@ -276,7 +276,7 @@ def test_report_schema_and_files(run_out, aim_path):
     csv_text = open(rep["outputs"]["report_csv"], encoding="utf-8").read()
     assert csv_text.startswith("Parameter,Value") and "morphometry.Tb_Th_mm" in csv_text
     md = open(rep["outputs"]["report_md"], encoding="utf-8").read()
-    assert "# ORMIR-BQRL report: PHANTOM" in md and "| Tb.Th |" in md and "ipldt.step1" in md
+    assert "# ipldt-UCSF report: PHANTOM" in md and "| Tb.Th |" in md and "ipldt.step1" in md
     row = report_mod.summary_row(rep)
     assert row["sample"] == "PHANTOM" and row["kind"] == "run" and row["periosteal_source"] == "array" and row["Tb_Th_mm"] == mm["Tb_Th_mm"]
     log = open(rep["outputs"]["log"], encoding="utf-8").read()

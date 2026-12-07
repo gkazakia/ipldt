@@ -1,8 +1,8 @@
-"""ormir_bqrl.pipeline -- `run(aim_path, out_dir, ...)`: AIM -> everything.
+"""ipldt_ucsf.pipeline -- `run(aim_path, out_dir, ...)`: AIM -> everything.
 
   1  stages.load                  ITK ScancoImageIO + ipldt.io.read_aim
-  2  the periosteal raster        ORMIR-XCT's autocontour (default), a file (ormir_bqrl.slicer.read_mask, any of a
-                                  binary mask / ORMIR-BQRL labelmap / .seg.nrrd / IPL .AIM) or a bool array
+  2  the periosteal raster        ORMIR-XCT's autocontour (default), a file (ipldt_ucsf.slicer.read_mask, any of a
+                                  binary mask / ipldt-UCSF labelmap / .seg.nrrd / IPL .AIM) or a bool array
   3  stages.compartments          Script 32 / 33 STEP 1 (ipldt.step1) from the rendered periosteal
   4  stages.segment               contours rendered, Laplace-Hamming threshold, IPL's SEG assembly
   5  stages.morphometry           dt_thickness / dt_spacing / dt_number on IPL's grids; 5b stages.bmd;
@@ -11,7 +11,7 @@
                                   MD), preview PNG, log
 
 ipldt.ormir.run_pipeline itself is not called (no Slicer / preview / provenance there); the one numeric difference is
-stated in ormir_bqrl.stages: the SEG assembly is masked with the RENDERED periosteal contour (parameter
+stated in ipldt_ucsf.stages: the SEG assembly is masked with the RENDERED periosteal contour (parameter
 seg.periosteal_mask, 'rendered' here, 'raw' in run_pipeline).  `redo.run_from_masks` re-enters run() for an edited
 periosteal through RunContext.
 
@@ -88,7 +88,7 @@ def _notes_from_info(info):
 
 def periosteal_raster(periosteal, loaded, log=None, file_source="file", parameters=None):
     """The periosteal raster (bool on the grid) and its provenance: None -> ORMIR-XCT's autocontour (with the
-    'autocontour' block and calibration overrides of `parameters`); a path -> ormir_bqrl.slicer.read_mask(select=
+    'autocontour' block and calibration overrides of `parameters`); a path -> ipldt_ucsf.slicer.read_mask(select=
     'periosteal'); an array / SimpleITK image -> as is."""
     log = log if log is not None else engine.Logger(echo=False)
     grid = loaded.grid
@@ -111,14 +111,14 @@ def periosteal_raster(periosteal, loaded, log=None, file_source="file", paramete
 def run(aim_path, out_dir, site=None, periosteal=None, compute_bmd=True, backend="auto", map_units="voxels",
         dt_params=None, step1_params=None, preview=True, log=None, command=None, compute_porosity=True, map_format="nifti",
         parameters=None, _ctx=None):
-    """AIM -> everything.  Returns the report dict (ormir_bqrl/README.md, "Outputs"; also <base>_report.json).
+    """AIM -> everything.  Returns the report dict (ipldt_ucsf/README.md, "Outputs"; also <base>_report.json).
 
     aim_path      Scanco AIM (greyscale, native int16)
-    out_dir       the output folder (ormir_bqrl/README.md, "Outputs": <base>_HU.nii.gz, the mask / gobj / SEG / PORE / map volumes on the
+    out_dir       the output folder (ipldt_ucsf/README.md, "Outputs": <base>_HU.nii.gz, the mask / gobj / SEG / PORE / map volumes on the
                   AIM grid, <base>_compartments.seg.nrrd + _labelmap.nii.gz for Slicer, report.json / .csv / .md, preview)
     site          'tibia' (Script 32 STEP 1 parameters) or 'radius' (Script 33); step1_params overrides ('custom');
                   None (default) = 'tibia', or the preset a complete parameter set given as `parameters` records
-    periosteal    None = ORMIR-XCT autocontour; a file path (binary mask, ORMIR-BQRL labelmap, .seg.nrrd, .AIM);
+    periosteal    None = ORMIR-XCT autocontour; a file path (binary mask, ipldt-UCSF labelmap, .seg.nrrd, .AIM);
                   a bool (z, y, x) array or SimpleITK image on the AIM grid
     compute_bmd   ORMIR-XCT bmd_masked inside the rendered contours (never fails the morphometry)
     backend       'auto' (CuPy when available) / 'gpu' / 'cpu' -- identical results
@@ -143,7 +143,7 @@ def run(aim_path, out_dir, site=None, periosteal=None, compute_bmd=True, backend
     t_start = time.time()
     log = log if log is not None else engine.Logger()
     stages.check_output_format(map_format, map_units)
-    R = _pm.resolve(site, parameters, step1_params=step1_params, dt_params=dt_params, workflow="ormir_bqrl")
+    R = _pm.resolve(site, parameters, step1_params=step1_params, dt_params=dt_params, workflow="ipldt_ucsf")
     if ctx.param_sources:
         R = _dc_replace(R, sources=tuple(ctx.param_sources))
     P = R.params

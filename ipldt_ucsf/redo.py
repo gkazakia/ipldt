@@ -1,6 +1,6 @@
-"""ormir_bqrl.redo -- `run_from_masks(aim_path, run_dir, ...)`: the manual-correction re-entry, Scanco Script 34's
-semantics stated precisely (ormir_bqrl/README.md, "Correcting masks in 3D Slicer").  Let P, T, C be the given rasters (bool on the AIM grid after
-ormir_bqrl.slicer.read_mask) and R(m) = ipldt.ormir.render_on_own_box(m), IPL's /gobj_to_aim of the contour of m
+"""ipldt_ucsf.redo -- `run_from_masks(aim_path, run_dir, ...)`: the manual-correction re-entry, Scanco Script 34's
+semantics stated precisely (ipldt_ucsf/README.md, "Correcting masks in 3D Slicer").  Let P, T, C be the given rasters (bool on the AIM grid after
+ipldt_ucsf.slicer.read_mask) and R(m) = ipldt.ormir.render_on_own_box(m), IPL's /gobj_to_aim of the contour of m
 (what IPL sees of any contour, because IPL has no rasters, only GOBJs):
 
   P only    run(aim, out, site, periosteal=P): Script 32 / 33 STEP 1 reruns from R(P); cort / trab automatic
@@ -39,7 +39,7 @@ file or a complete ipldt.params.Parameters) and `dt_params` override it in that 
 evaluates exactly as its run did, including under non-default parameters (the `_from_run_masks` invariant holds for
 any parameter set).  A report that predates the parameter model (no parameter_set) gives the defaults with its
 recorded site, Step1Params and DTParams, which is what those runs used.  seg.periosteal_mask is workflow-specific:
-a redo of an ipldt-pipeline folder whose run used that workflow's own default ('raw') takes ORMIR-BQRL's
+a redo of an ipldt-pipeline folder whose run used that workflow's own default ('raw') takes ipldt-UCSF's
 ('rendered'), as it always has; with 'raw', a compartment-only redo masks the SEG with the run folder's
 <base>_PRX_MASK.  An override of a step that does not run in the redo is not applied: a compartment redo runs neither
 STEP 1 nor the autocontour, so step1.* (and `site`) and autocontour.* given to it keep the run's values; a periosteal
@@ -168,11 +168,13 @@ def read_run_report(run_dir, base):
 
 
 def run_defaults(run_report):
-    """(site, Step1Params, DTParams, map_units) recorded in a run report -- ORMIR-BQRL's schema or
-    ipldt.ormir.run_pipeline's (an ipldt-pipeline folder can be redone too)."""
+    """(site, Step1Params, DTParams, map_units) recorded in a run report -- ipldt-UCSF's or
+    ipldt.ormir.run_pipeline's (an ipldt-pipeline folder can be redone too).  The two are told apart by structure, not
+    by the schema's name, so that a report written under the workflow's earlier name is read as the workflow's own:
+    ipldt-UCSF's report nests the step1 and dt blocks in its parameters, run_pipeline's keeps them flat."""
     P = run_report.get("parameters", {})
     dt_names = engine.DTParams().kwargs().keys()
-    if run_report.get("schema", "").startswith("ormir-bqrl/"):
+    if isinstance(P.get("step1"), dict) and isinstance(P.get("dt"), dict):
         site = run_report.get("site", "tibia")
         s1 = Step1Params(**P["step1"])
         dt = engine.DTParams(**{k: P["dt"][k] for k in dt_names if k in P["dt"]})
@@ -191,7 +193,7 @@ def run_parameters(run_report):
     its preset plus the values that differ from that preset's and workflow's defaults (ipldt.params.read_params), or,
     for an older report, the defaults with the recorded site, Step1Params and DTParams (what those runs used).  So a
     set recorded by ipldt-pipeline whose seg.periosteal_mask is that workflow's own default comes back with None there,
-    and the redo uses ORMIR-BQRL's default (the rendered contour), as a redo of such a folder always did."""
+    and the redo uses ipldt-UCSF's default (the rendered contour), as a redo of such a folder always did."""
     site, s1, dt, _ = run_defaults(run_report)
     ps = run_report.get("parameter_set")
     if isinstance(ps, dict) and isinstance(ps.get("values"), dict):
@@ -222,7 +224,7 @@ def _apply_parameters(P, parameters, sources):
 
 
 def run_map_format(run_report):
-    """The output format recorded in a run report ('nifti' when the report predates the option); ORMIR-BQRL and
+    """The output format recorded in a run report ('nifti' when the report predates the option); ipldt-UCSF and
     ipldt.ormir.run_pipeline both keep it as parameters.map_format."""
     fmt = (run_report.get("parameters") or {}).get("map_format") or "nifti"
     return "nifti" if fmt == "nii" else fmt
@@ -239,7 +241,7 @@ def run_volume_path(run_dir, base, suffix):
 
 def read_run_masks(run_dir, base, grid, log=None):
     """The run's PRX_GOBJ (= ALL), CORT_MASK, TRAB_MASK by global position (NIfTI, or AIM for an AIM-format run);
-    refused when PRX_GOBJ != CORT_MASK | TRAB_MASK (the folder is not an ORMIR-BQRL / ipldt-pipeline run or was
+    refused when PRX_GOBJ != CORT_MASK | TRAB_MASK (the folder is not an ipldt-UCSF / ipldt-pipeline run or was
     tampered with)."""
     log = log if log is not None else engine.Logger(echo=False)
     out, paths = {}, {}
@@ -260,7 +262,7 @@ def read_run_masks(run_dir, base, grid, log=None):
 
 
 def _read_edit(value, grid, select, name, log):
-    """A given edit: a path (read by ormir_bqrl.slicer.read_mask with the compartment selected) or an array."""
+    """A given edit: a path (read by ipldt_ucsf.slicer.read_mask with the compartment selected) or an array."""
     if isinstance(value, (str, os.PathLike)):
         path = os.path.abspath(os.fspath(value))
         m, info = slicer.read_mask(path, grid, select=select)
@@ -285,7 +287,7 @@ def run_from_masks(aim_path, run_dir, out_dir=None, periosteal=None, trab=None, 
                   the output format default to the values in its <base>_report.json (explicit arguments override
                   and are recorded)
     out_dir       default <run_dir>/redo, then redo_2, ... (never overwrites)
-    periosteal, trab, cort   the edited masks: a file path (binary mask, ORMIR-BQRL labelmap, .seg.nrrd -- the
+    periosteal, trab, cort   the edited masks: a file path (binary mask, ipldt-UCSF labelmap, .seg.nrrd -- the
                   named compartment is extracted -- or an .AIM) or a bool array on the AIM grid
     compute_porosity  rerun the cortical pore cascade on the redo's compartments (Ct.Po, <base>_PORE); default on
     map_format    'nifti' or 'aim' (default: the run's)
@@ -303,7 +305,7 @@ def run_from_masks(aim_path, run_dir, out_dir=None, periosteal=None, trab=None, 
     run_report, run_report_path = read_run_report(run_dir, base)
     site_run, s1_run, dt_run, units_run = run_defaults(run_report)
     P_run, preset_run = run_parameters(run_report)
-    P_run = P_run.for_workflow("ormir_bqrl")
+    P_run = P_run.for_workflow("ipldt_ucsf")
     site_name = str(site).lower() if site is not None else site_run
     preset = preset_run
     sources = [f"the run's parameter set ({run_report_path})"]
@@ -316,12 +318,12 @@ def run_from_masks(aim_path, run_dir, out_dir=None, periosteal=None, trab=None, 
     if dt_params is not None:
         P = P.replace(dt=dt_params)
         sources.append("dt_params")
-    P = P.for_workflow("ormir_bqrl")
+    P = P.for_workflow("ipldt_ucsf")
     if P.step1 != (engine.step1_params_for(site_name) if site_name in _pm.SITES else P_run.step1):
         site_name = _pm.site_of(P.step1)
     step1_params, dt_params = P.step1, P.dt
     R = _pm.Resolved(params=P, site=site_name, preset=site_name if site_name in _pm.SITES else preset,
-                     workflow="ormir_bqrl", sources=tuple(sources))
+                     workflow="ipldt_ucsf", sources=tuple(sources))
     map_units = map_units or units_run
     map_format = map_format or run_map_format(run_report)
     stages.check_output_format(map_format, map_units)
@@ -422,7 +424,7 @@ def _evaluate(loaded, run_masks, edit, edits, out_dir, site_name, step1_params, 
     seg.periosteal_mask 'raw'."""
     grid, base = loaded.grid, loaded.base
     R = resolved or _pm.resolve(site_name if site_name in _pm.SITES else "tibia", None, dt_params=dt_params,
-                                step1_params=None if site_name in _pm.SITES else step1_params, workflow="ormir_bqrl")
+                                step1_params=None if site_name in _pm.SITES else step1_params, workflow="ipldt_ucsf")
     if R.steps is None:                                           # not yet in context: STEP 1 and the autocontour do not run
         R = R.in_context({"masks", "hu_volume"} | ({"bmd"} if compute_bmd else set())
                          | ({"porosity"} if compute_porosity else set()), header_el=grid.el)
@@ -551,14 +553,14 @@ def _from_run_masks(aim_path, run_dir, out_dir=None, compute_bmd=True, backend="
     run_report, run_report_path = read_run_report(run_dir, base)
     site_name, step1_params, dt_run, units_run = run_defaults(run_report)
     P_run, preset = run_parameters(run_report)
-    P_run = P_run.for_workflow("ormir_bqrl")
+    P_run = P_run.for_workflow("ipldt_ucsf")
     sources = [f"the run's parameter set ({run_report_path})"]
     P = _apply_parameters(P_run, parameters, sources)
     if dt_params is not None:
         P = P.replace(dt=dt_params)
         sources.append("dt_params")
-    P = P.for_workflow("ormir_bqrl")
-    R = _pm.Resolved(params=P, site=site_name, preset=site_name if site_name in _pm.SITES else preset, workflow="ormir_bqrl",
+    P = P.for_workflow("ipldt_ucsf")
+    R = _pm.Resolved(params=P, site=site_name, preset=site_name if site_name in _pm.SITES else preset, workflow="ipldt_ucsf",
                      sources=tuple(sources))
     map_units = map_units or units_run
     map_format = map_format or run_map_format(run_report)

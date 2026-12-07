@@ -1,4 +1,4 @@
-"""S2_morphology.py -- Supplementary Figure S2 of the ipldt / ORMIR-BQRL manuscript: the chamfer-metric
+"""S2_morphology.py -- Documentation figure D2 (docs/figures.md): the chamfer-metric
 morphology of IPL (-metric 11) as ipldt reimplements it.
 
 Panels

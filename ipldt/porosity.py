@@ -477,7 +477,7 @@ def pore_cascade_ipl_grid(cort_render, cort_seg, seg_grid=None, margin=RENDER_GR
     pieces that each pass as a pore (Distal/REPRO/444590 on the greyscale AIM: 1,024,487 extra voxels).  IPL's
     render grid always extends at least 2 voxels past the contour, and the zero padding beyond the image is
     where it does.  With IPL's own contour and CORT_SEG this reproduces IPL's PORE.AIM on all 137 validation
-    scans from their greyscale-AIM grid (module docstring, THE GRID; ormir_bqrl/README.md, "The pore map's grid").
+    scans from their greyscale-AIM grid (module docstring, THE GRID; ipldt_ucsf/README.md, "The pore map's grid").
 
     Returns pore_cascade's dict plus render_grid (R), seg_grid (S), grid (U) and cort_render (the contour on
     R, the compartment Ct.Po counts)."""

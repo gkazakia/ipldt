@@ -1,4 +1,4 @@
-"""S9_porosity.py -- Supplementary Figure S9 of the ipldt / ORMIR-BQRL manuscript: IPL's cortical pore
+"""S9_porosity.py -- Documentation figure D9 (docs/figures.md): IPL's cortical pore
 cascade (the Burghardt, Bone 2010 block of the evaluation script that writes <base>_PORE.AIM) as
 ipldt.porosity reimplements it, stage by stage, with the reading of /hysteresis_threshold and its refuted
 alternatives measured against IPL's own export.
@@ -34,7 +34,8 @@ on every patella of the cohort), so a patella would not exercise the panel that 
 claim is measured, not assumed: the cascade is run on all 21 patellae (IPL's contour rendering and CORT_SEG
 in, 0 voxels differing from IPL's PORE.AIM asserted on each) and the value counts of cortseg_CDE are written
 to S9_porosity_numbers.json under "patella_labels" (cached in cache/S9_porosity_patella.json).
-Slice numbers in the figure are 1-based (slice 1 is z = 0), as in Figure 3; x, y are 0-based voxel indices.
+Slice numbers in the figure are 1-based (slice 1 is z = 0), as in the Laplace-Hamming figure (fig3_lh,
+Supplementary Figure S1); x, y are 0-based voxel indices.
 The figure prints no scan identifier: the two scans are named by their site only ('a diaphyseal tibia', 'an
 ultradistal tibia'; 'diaph. tibia / UD tibia' over the count column of I).  The record ids stay in the sidecar
 for provenance (figure.scan, I.scans), next to the printed labels (figure.label, I.labels).
@@ -1056,7 +1057,8 @@ def draw(N, A, CT):
     ax.plot([p["printed"] for p in pts], [p["bv"] for p in pts], ls="none", marker="o", ms=2.8, mfc="none",
             mec=C_MUTED, mew=0.55, zorder=2,
             label="Ct.Po.V/(Ct.Po.V+Ct.BV)")
-    # the cohort colors and markers of Figures 3, 5 and 6 (Okabe-Ito); the two diaphyseal sites share one
+    # the cohort colors and markers of Supplementary Figure S1 and Figures 4 and 5 (Okabe-Ito); the two diaphyseal
+    # sites share one
     cohorts = [("patella", ("patella",), "o", C_BLUE, "patella"),
                ("UD radius", ("ultradistal radius",), "^", C_GREEN, "UD radius"),
                ("UD tibia", ("ultradistal tibia",), "s", C_ORANGE, "UD tibia"),

@@ -1,7 +1,7 @@
-"""fig4_dt.py -- Figure 4 of the ipldt / ORMIR-BQRL manuscript: the distance-transform engine on real data.
+"""fig4_dt.py -- Figure 3 of the ipldt / ipldt-UCSF manuscript: the distance-transform engine on real data.
 
-Two rows of seven crops from one XtremeCT II patella scan (one 48 x 48-voxel window of one slice, the same
-window in both rows), read left to right as the engine runs:
+One row of seven crops (panels A-G) from one XtremeCT II patella scan (one 48 x 48-voxel window of one slice), read left to
+right as the engine runs:
 
     segmentation with contour -> surface distance -> containment ridge -> centres inside the contour
     -> integer diameters -> the map drawn by ipldt -> the map computed by IPL (differing voxels: 0)
@@ -9,19 +9,21 @@ window in both rows), read left to right as the engine runs:
   row (a)  thickness: the object is the bone segmentation, the region of interest is the trabecular contour
            (IPL /dt_thickness; the map IPL delivers as TRAB_TH for this cohort).  With --object trabseg the
            object is the trabecular segmentation instead (Script 32's Tb.Th; IPL file TRAB_TH_old).
-  row (b)  spacing: the object is the marrow space (NOT segmentation), same contour (IPL /dt_spacing, TRAB_SP).
+  row (b)  spacing, only with --spacing (removed from the paper figure on 2026-12-05):
+           the object is the marrow space (NOT segmentation), same contour (IPL /dt_spacing, TRAB_SP).
 
 Every panel is computed here with the package's own stage functions (ipldt.field.sir_quad, ipldt.core
-surface_distance / ridge / peel_gobj / diameters / draw_spheres, GPU kernels when CuPy is available); the map of
-panel 6 is the public API's result (ipldt.dt_thickness / ipldt.dt_spacing), asserted equal to the stage chain,
-and the count on panel 7 is the number of voxels of the whole 3-D grid on which that map differs from IPL's map.
-Parameters are IPL's standard values (ridge_epsilon 0.9, assign_epsilon 0.5, peel_iter -1, version 3).
+surface_distance / ridge / peel_gobj / diameters / draw_spheres; ridge and draw_spheres run as GPU kernels when CuPy
+is available, and every other stage, the diameters included, runs on the CPU); the map of panel 6 is the public
+API's result (ipldt.dt_thickness / ipldt.dt_spacing), asserted equal to the stage chain, and the count on panel 7 is
+the number of voxels of the whole 3-D grid on which that map differs from the IPL map.
+Parameters are the IPL standard values (ridge_epsilon 0.9, assign_epsilon 0.5, peel_iter -1, version 3).
 
 Run from the repository root in the `ormir` environment:
 
     python manuscript/figures/fig4_dt.py
         [--data <IPLDT_LAB_ROOT>/patellae/PFJ-0be66a_R] [--base X2420448]
-        [--slice 84] [--object seg|trabseg] [--one-row] [--out manuscript/figures]
+        [--slice 84] [--object seg|trabseg] [--spacing] [--out manuscript/figures]
 
 Writes fig4_dt.png (300 dpi), fig4_dt.svg and fig4_dt_numbers.json (every number drawn, for the legend).
 """
@@ -218,13 +220,15 @@ def make_figure(rows, seg, G, z, y0, x0, n, el, out_png, out_svg):
     headers = ["Object + contour", "Surface distance", "Containment ridge", "Centers in contour",
                "Integer diameters", "Map (ipldt)", "Map (IPL)"]
     # ---- geometry in mm
-    left, right, gap = 7.0, 1.0, 1.3
+    single = len(rows) == 1                                # the paper figure: one row, a letter per panel (A-G)
+    left, right, gap = (7.0 if not single else 1.0), 1.0, 1.3          # one row: no row label, narrow margin
     P = (W_MM - left - right - 6 * gap) / 7.0
     hdr_h, cap_h, cb_h = 3.4, 3.0, 1.9
+    let_h = 3.0 if single else 0.0                         # the line of panel letters above the headers
     below = 1.0 + cb_h + 2.7 + 2.9          # colour bar + tick labels + colour-bar label
     row_h = P + below
     top, bottom, row_gap = 1.0, 0.5, 1.5
-    H_MM = top + hdr_h + len(rows) * row_h + (len(rows) - 1) * row_gap + bottom
+    H_MM = top + let_h + hdr_h + len(rows) * row_h + (len(rows) - 1) * row_gap + bottom
     fig = plt.figure(figsize=(W_MM * MM, H_MM * MM))
 
     def ax_mm(x, y_top, w, h):
@@ -237,7 +241,7 @@ def make_figure(rows, seg, G, z, y0, x0, n, el, out_png, out_svg):
     numbers = {}
     header_texts = []
     for r, row in enumerate(rows):
-        py = top + hdr_h + r * (row_h + row_gap)          # top of this row's panels
+        py = top + let_h + hdr_h + r * (row_h + row_gap)  # top of this row's panels
         S = row["S"]
         dark2d = {"cortical": seg[sl] == 127, "bone": seg[sl] > 0}.get(row.get("dark"))
         vmax = int(max(S["map"][sl].max(), S["ipl"][sl].max()))
@@ -252,11 +256,11 @@ def make_figure(rows, seg, G, z, y0, x0, n, el, out_png, out_svg):
                     f"{crop['kept']} kept, {crop['removed']} removed",
                     f"diameters {crop['d_min']}\u2013{crop['d_max']} voxels", None,
                     f"differing voxels: {n_diff}"]
-        # row label
-        fig.text((left - 3.6) / W_MM, 1.0 - (py + P / 2) / H_MM, row["label"], rotation=90,
-                 ha="center", va="center", fontsize=PT + 1, fontweight="bold")
-        fig.text((left - 6.6) / W_MM, 1.0 - (py - 0.3) / H_MM, row["letter"], ha="left", va="top",
-                 fontsize=PT + 1.5, fontweight="bold")
+        if not single:                                     # row label and row letter (the two-row version)
+            fig.text((left - 3.6) / W_MM, 1.0 - (py + P / 2) / H_MM, row["label"], rotation=90,
+                     ha="center", va="center", fontsize=PT + 1, fontweight="bold")
+            fig.text((left - 6.6) / W_MM, 1.0 - (py - 0.3) / H_MM, row["letter"], ha="left", va="top",
+                     fontsize=PT + 1.5, fontweight="bold")
         for i, img in enumerate(imgs):
             px = left + i * (P + gap)
             ax = ax_mm(px, py, P, P)
@@ -270,6 +274,9 @@ def make_figure(rows, seg, G, z, y0, x0, n, el, out_png, out_svg):
                 t = fig.text((px + P / 2) / W_MM, 1.0 - (py - hdr_h / 2 - 0.2) / H_MM, headers[i], ha="center",
                              va="center", fontsize=PT, fontweight="bold")
                 header_texts.append((t, P))
+                if single:                                 # panel letter at the upper left, above the header
+                    fig.text(px / W_MM, 1.0 - (top + 0.2) / H_MM, "ABCDEFG"[i], ha="left", va="top",
+                             fontsize=9, fontweight="bold")
             # scale bar on the first panel of the first row
             if r == 0 and i == 0:
                 bar = 1.0 / el                                     # 1 mm in voxels
@@ -328,7 +335,8 @@ def main():
     ap.add_argument("--object", choices=("seg", "trabseg"), default="seg",
                     help="row (a) object: the bone segmentation (IPL's TRAB_TH of this cohort) or the trabecular "
                          "segmentation (Script 32's Tb.Th, IPL's TRAB_TH_old)")
-    ap.add_argument("--one-row", action="store_true", help="thickness row only")
+    ap.add_argument("--spacing", action="store_true",
+                    help="add the spacing row (row B; in the paper figure until 2026-12-05)")
     ap.add_argument("--out", default=HERE)
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
@@ -354,7 +362,7 @@ def main():
     rows = [dict(key="thickness", S=S_th, label="Thickness", letter="A", object_caption=caption, dark=dark)]
 
     # row (b): spacing
-    if not a.one_row:
+    if a.spacing:
         r_sp = ipldt.dt_spacing(bone, {"rendered": G}, voxel_size_mm=el, ridge_epsilon=RIDGE_EPS,
                                 assign_epsilon=ASSIGN_EPS, peel_iter=PEEL_ITER, version=VERSION)
         S_sp = run_stages(~bone, G, r_sp.map, "spacing")
@@ -376,7 +384,7 @@ def main():
     numbers["parameters"] = dict(ridge_epsilon=RIDGE_EPS, assign_epsilon=ASSIGN_EPS, peel_iter=PEEL_ITER,
                                  version=VERSION, row_a_object=a.object, backend="gpu" if cupy_available() else "cpu")
     numbers["reports"] = dict(thickness={k: v for k, v in r_th.report.items()})
-    if not a.one_row:
+    if a.spacing:
         numbers["reports"]["spacing"] = {k: v for k, v in r_sp.report.items()}
     with open(os.path.join(a.out, "fig4_dt_numbers.json"), "w", encoding="utf-8") as f:
         json.dump(numbers, f, indent=1)

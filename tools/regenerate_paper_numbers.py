@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Regenerate the paper's numbers, Tables 1, 2, 3 and S1 and Figure 5 from the published validation records.
+"""Regenerate the paper's numbers, Tables 1 and 2, Table S1, and Figure 4 from the published validation records.
 
     python tools/regenerate_paper_numbers.py            (from the repository root)
 
@@ -11,7 +11,8 @@ Runs, in order, with this repository's ipldt on the path and no non-public data:
   4 manuscript/facts/build_facts.py (again)          the pooled numbers cross-checked against step 3
   5 manuscript/tables/build_table1.py                Table 1 (from facts.json)
   6 manuscript/facts/make_facts_bmd_ctpo.py          manuscript/facts/FACTS_BMD_CTPO.json + .md (cortical porosity)
-  7 manuscript/figures/fig5_agreement.py             Figure 5 (PNG, SVG, sidecars) and Tables 2 and 3
+  7 manuscript/figures/fig5_agreement.py             Figure 4 (PNG, SVG, sidecars), Table 2 (table3_metrics), and
+                                                     table2_modules (a repository table, not in the paper)
   8 manuscript/tables/build_tableS1.py               Table S1 (the printed table, every value checked against the code)
 
 Every script stops on an internal inconsistency.  In the validation environment (Python 3.11, NumPy 2.3, SciPy 1.15)

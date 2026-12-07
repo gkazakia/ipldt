@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "ipldt"
 dynamic = ["version"]
-description = "Open-source reimplementation of the Scanco IPL HR-pQCT bone morphometry evaluation (compartment separation, contour rendering, Laplace-Hamming segmentation, cortical pores, /dt_thickness, /dt_spacing, /dt_number), validated voxel for voxel against IPL; with ORMIR-BQRL, the workflow built on it"
+description = "Open-source reimplementation of the Scanco IPL HR-pQCT bone morphometry evaluation (compartment separation, contour rendering, Laplace-Hamming segmentation, cortical pores, /dt_thickness, /dt_spacing, /dt_number), validated voxel for voxel against IPL; with ipldt-UCSF, the workflow built on it"
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
@@ -38,11 +38,11 @@ io = ["itk", "itk-ioscanco", "SimpleITK"]
 # (ormir-xct itself needs Python >= 3.11).
 ormir = ["ormir-xct"]
 test = ["pytest>=7"]
-# ORMIR-BQRL, the workflow (ormir_bqrl: pipeline, Slicer interchange, redo, preview) on top of [io] + [ormir].
-bqrl = ["ipldt[io,ormir]", "matplotlib>=3.7"]
+# ipldt-UCSF, the workflow (ipldt_ucsf: pipeline, Slicer interchange, redo, preview) on top of [io] + [ormir].
+ucsf = ["ipldt[io,ormir]", "matplotlib>=3.7"]
 # The validation harness and the paper's figure / table scripts (validation/, manuscript/).
 paper = ["matplotlib>=3.7", "pandas", "psutil"]
-all = ["ipldt[gpu,io,ormir,test,bqrl,paper]"]
+all = ["ipldt[gpu,io,ormir,test,ucsf,paper]"]
 
 [project.urls]
 Homepage = "https://github.com/gkazakia/ipldt"
@@ -57,11 +57,11 @@ ipldt-dt-thickness = "ipldt.workflows.dt_thickness_workflow:main"
 ipldt-dt-spacing = "ipldt.workflows.dt_spacing_workflow:main"
 ipldt-dt-number = "ipldt.workflows.dt_number_workflow:main"
 ipldt-ipl-morphometry = "ipldt.workflows.ipl_morphometry_workflow:main"
-# ORMIR-BQRL, the workflow: run | redo | slicer-export | batch | params | version (needs the [bqrl] extra).
-ormir-bqrl = "ormir_bqrl.cli:main"
+# ipldt-UCSF, the workflow: run | redo | slicer-export | batch | params | version (needs the [ucsf] extra).
+ipldt-ucsf = "ipldt_ucsf.cli:main"
 
 [tool.setuptools.packages.find]
-include = ["ipldt*", "ormir_bqrl*"]
+include = ["ipldt*", "ipldt_ucsf*"]
 exclude = ["tests*", "validation*", "manuscript*", "tools*"]
 
 [tool.setuptools.dynamic]

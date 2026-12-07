@@ -1,4 +1,4 @@
-"""fig1_workflow.py -- Figure 1 of the ipldt / ORMIR-BQRL manuscript: the workflow, stage by stage.
+"""fig1_workflow.py -- Figure 1 of the ipldt / ipldt-UCSF manuscript: the workflow, stage by stage.
 
 Two rows of four stage boxes (AIM in -> periosteal contour -> compartment separation -> contour rendering ->
 Laplace-Hamming segmentation -> distance-transform maps -> morphometry and BMD -> outputs), each with the IPL
@@ -21,7 +21,7 @@ fig1_workflow_numbers.json (every agreement statement printed, with the facts va
 Inputs (read only):
   * the patellar scan's greyscale AIM, IPL's cortical / trabecular compartment masks, SEG and Tb.Th map
     (DATA_DIR; the same folder the guide figures use);
-  * the ORMIR-XCT periosteal mask of the same scan written by the ORMIR-BQRL run (PRX_NIFTI; SimpleITK), with
+  * the ORMIR-XCT periosteal mask of the same scan written by the ipldt-UCSF run (PRX_NIFTI; SimpleITK), with
     IPL's periosteal raster as the fallback when SimpleITK is unavailable;
   * manuscript/facts/facts.json and manuscript/facts/FACTS_BMD_CTPO.json (Ct.Po, pore map) for every number
     printed on the figure and for the border colour of stages 3-7.
@@ -72,10 +72,10 @@ GREY_WINDOW = (-400, 8200)   # native int16 display window
 GREEN, ORANGE, BLUE, SKY, PURPLE, VERMILION = "#009E73", "#E69F00", "#0072B2", "#56B4E9", "#CC79A7", "#D55E00"
 INK, INK2, MUTED, RULE = "#111111", "#333333", "#5A5A5A", "#BDBDBD"
 CAT = {
-    "identical": dict(ec=GREEN, fc="#E4F3EE", ls="-", label="output identical to IPL's on every scan, from IPL's input (0 differing voxels)"),
-    "differs": dict(ec=ORANGE, fc="#FBF1DC", ls="-", label="output differs from IPL's on some scans (differences given in the box)"),
+    "identical": dict(ec=GREEN, fc="#E4F3EE", ls="-", label="output identical to IPL output on every scan, from IPL input (0 differing voxels)"),
+    "differs": dict(ec=ORANGE, fc="#FBF1DC", ls="-", label="output differs from IPL output on some scans (differences given in the box)"),
     "ormir": dict(ec=BLUE, fc="#E1ECF5", ls="-", label="ORMIR-XCT component"),
-    "io": dict(ec="#7F7F7F", fc="#FFFFFF", ls=(0, (3.0, 1.8)), label="input / output stage, no IPL counterpart"),
+    "io": dict(ec="#7F7F7F", fc="#FFFFFF", ls=(0, (3.0, 1.8)), label="input / output stage, not compared with IPL"),
 }
 plt.rcParams.update({
     "font.family": "sans-serif",
@@ -118,10 +118,13 @@ def load_facts():
         return P[key]["value"]
 
     n = fact("cohort.n_total")
-    step1_exact = fact("B.patella.step1.cort.exact_scans") + fact("B.oslh.rendering.cort.exact_scans")
-    step1_exact_t = fact("B.patella.step1.trab.exact_scans") + fact("B.oslh.rendering.trab.exact_scans")
     rend_exact = fact("B.patella.contour.cort.exact_scans") + fact("B.oslh.rendering.cort.exact_scans")
     rend_exact_t = fact("B.patella.contour.trab.exact_scans") + fact("B.oslh.rendering.trab.exact_scans")
+    # IPL exported the compartment masks themselves for the patellae only (radius and tibia: the contours), so
+    # stage 3 reports the patella masks and stage 4 the rendered contours of every scan (no count pools the two:
+    # the sidecar's step1_exact, patella masks + radius / tibia contours = 137, was dropped on 2026-12-06)
+    n_pat = fact("cohort.patella.n")
+    mask_exact = min(fact("B.patella.step1.cort.exact_scans"), fact("B.patella.step1.trab.exact_scans"))
     seg_ppm = fact("B.pooled.SEG.mismatch_ppm")
     seg_median = fact("B.pooled.SEG.per_scan.median")
     seg_dice_min = fact("B.pooled.SEG.dice.min")
@@ -135,29 +138,30 @@ def load_facts():
     ctpo_bound_B = np.ceil(ctpo_maxrel_B * 100 - 1e-9) / 100     # an upper bound at two decimals
     ormir_ver = fact("software.ormir_xct.version")
     ipl_ver = fact("cohort.ipl_version")
-    assert step1_exact == step1_exact_t == rend_exact == rend_exact_t == n, "compartment / contour exactness must be pooled n"
+    assert rend_exact == rend_exact_t == n, "the rendered compartment contours must be exact on every scan"
+    assert mask_exact == n_pat, "the compartment masks must be exact on every patella"
     assert dt_exact["TbSp"] == dt_exact["TbN"] == dt_exact["CtTh"] == n
     # the border class of stages 3-7: the number of scans on which every comparison the stage's italic line reports
     # is exact (0 differing voxels; scalars equal to 12 significant digits).  Stages 3-5 and 7 report configuration B
     # (end to end), stage 6 configuration A (maps from IPL's segmentation).  Green only when that number is n.
     exact_scans = {
-        3: min(step1_exact, step1_exact_t),
+        3: mask_exact,                                         # the patella masks
         4: min(rend_exact, rend_exact_t),
         5: fact("B.pooled.SEG.exact_scans"),
         6: min(list(dt_exact.values()) + [pfact("pore.A.identical")]),     # the four maps and the pore map, configuration A
         7: min([fact(f"metrics.B.pooled.{m}.exact") for m in MET5]
                + [pfact("pore.B.identical"), pfact("pore.B.identical_ctpo_12sf")]),
     }
-    stage_class = {k: ("identical" if v == n else "differs") for k, v in exact_scans.items()}
-    print("  stage class from the facts:", ", ".join(f"{k}: {v} ({exact_scans[k]}/{n} scans exact)" for k, v in stage_class.items()))
+    stage_class = {k: ("identical" if v == (n_pat if k == 3 else n) else "differs") for k, v in exact_scans.items()}
+    print("  stage class from the facts:", ", ".join(f"{k}: {v} ({exact_scans[k]}/{n_pat if k == 3 else n} scans exact)" for k, v in stage_class.items()))
     S = dict(
-        n=n, ipl_ver=ipl_ver, ormir_ver=ormir_ver,
-        facts_values=dict(step1_exact=step1_exact, render_exact=rend_exact, seg_mismatch_ppm=seg_ppm, seg_dice_min=seg_dice_min,
+        n=n, n_pat=n_pat, ipl_ver=ipl_ver, ormir_ver=ormir_ver,
+        facts_values=dict(patella_mask_exact=mask_exact, render_exact=rend_exact, seg_mismatch_ppm=seg_ppm, seg_dice_min=seg_dice_min,
                           dt_exact=dt_exact, dt_mismatches_four_maps=dt_mism, dt_voxels_compared_four_maps=dt_vox,
                           metrics_A_exact=met_exact_A, metrics_B_max_rel_pct_of_five=met_maxrel_B,
                           ctpo_B_max_abs_rel_pct=ctpo_maxrel_B, stage_exact_scans=exact_scans),
         stage_class=stage_class,
-        step1=f"identical on {step1_exact}/{n} scans",
+        step1=f"masks identical on {mask_exact}/{n_pat} patellae, the only scans with exported masks",
         render=f"identical on {rend_exact}/{n} scans",
         seg=f"{seg_ppm:.1f} voxels per million differ; Dice \u2265 {seg_dice_min:.3f}",
         seg_median=seg_median,
@@ -250,35 +254,35 @@ def stage_specs(S):
     return [
         dict(num=1, title="Scan input", cat="io", thumb="grey",
              body="XtremeCT II scan: native int16 grayscale with its calibration log.",
-             ipl="AIM files, including IPL's compressed products", status=None, caption="native grayscale"),
+             ipl="AIM files, including compressed IPL products", status=None, caption="native grayscale"),
         dict(num=2, title="Periosteal contour", cat="ormir", thumb="prx",
              body="ORMIR-XCT autocontour of the outer bone surface (dual-threshold method).",
              ipl="in place of the Scanco autocontour script",
              status=f"ORMIR-XCT {S['ormir_ver']} component; not an IPL reimplementation", caption="periosteal contour"),
         dict(num=3, title="Compartment separation", cat=S["stage_class"][3], thumb="masks",
              body="Cortical / trabecular masks: Gaussian segmentation, chamfer-metric morphology, component and slice-wise rules; site presets.",
-             ipl="/seg_gauss, /erosion, /dilation, /open, /close, /cl_*_extract, /gobj_maskaimpeel_ow (STEP 1)",
+             ipl="/seg_gauss, /erosion, /dilation, /open, /close, /cl_*_extract, /gobj_maskaimpeel_ow",
              status=S["step1"], caption="cortical (dark), trabecular (light)"),
         dict(num=4, title="Contour rendering", cat=S["stage_class"][4], thumb="contours",
-             body="Each compartment mask traced, curvature-smoothed and rasterized as IPL's contour object.",
+             body="Each compartment mask traced, curvature-smoothed, and rasterized as the IPL contour object.",
              ipl="/togobj_from_aim -curvature_smooth 1; /gobj_to_aim",
              status=S["render"], caption="cortical (black), trabecular (green)"),
         dict(num=5, title="Segmentation", cat=S["stage_class"][5], thumb="seg",
              body="Laplace\u2013Hamming FFT filter, normalization, 475\u2030 threshold, component filters; labels 127 (cortical), 126 (trabecular).",
-             ipl="/fft_laplace_hamming, /norm_max, /threshold, /cl_nr_extract (STEP 2)",
+             ipl="/fft_laplace_hamming, /norm_max, /threshold, /cl_nr_extract",
              status=S["seg"], caption="cortical (dark), trabecular (gray)"),
         dict(num=6, title="Distance-transform and pore maps", cat=S["stage_class"][6], thumb="tbth",
-             body="Vector distance transform, ridge and sphere fitting: Tb.Th, Tb.Sp, 1/Tb.N and Ct.Th maps; cortical pore cascade; GPU and CPU back ends agree.",
-             ipl="/dt_thickness, /dt_spacing, /dt_number (STEP 3); pore cascade (STEP 2)",
+             body="Vector distance transform, ridge and sphere fitting: Tb.Th, Tb.Sp, 1/Tb.N, and Ct.Th maps; cortical pore cascade; GPU and CPU back ends agree.",
+             ipl="/dt_thickness, /dt_spacing, /dt_number; pore cascade",
              status=S["dt"], caption="Tb.Th (mm)"),
         dict(num=7, title="Morphometry and BMD", cat=S["stage_class"][7], thumb="report",
              body="BV/TV from the segmentation; Tb.Th, Tb.Sp, Tb.N, Ct.Th from the maps; Ct.Po from the pore map; inside the compartment contours.",
              pill="Tb.BMD, Ct.BMD: ORMIR-XCT",
-             ipl="map statistics of STEP 3",
+             ipl="map statistics",
              status=S["metrics"], caption=None),
         dict(num=8, title="Outputs", cat="io", thumb="labelmap",
              body="Report (JSON / CSV); masks and maps as NIfTI or AIM; 3D Slicer segmentation and labelmap; re-entry after manual correction of a contour.",
-             ipl="re-entry as in Script 34", status=None, caption="labelmap for 3D Slicer"),
+             ipl="re-evaluation after manual correction", status=None, caption="labelmap for 3D Slicer"),
     ]
 
 
@@ -529,8 +533,8 @@ def build(D, S):
     col_w = [max(scratch.width_mm(CAT[k]["label"], FS_BODY) for k in keys[2 * c:2 * c + 2]) + swatch + gap_col for c in (0, 1)]
     col_x = [MARGIN, MARGIN + col_w[0]]
     note = (f"Border color: relation of the stage to IPL {S['ipl_ver']}, the reference (green and orange: stages that "
-            f"reimplement IPL); agreement statements are pooled over the n = {S['n']} scans, stages 3–5 and 7 run from IPL's "
-            f"periosteal contour (configuration B), stage 6 from IPL's segmentation and contours (configuration A). Thumbnails: "
+            f"reimplement IPL); agreement statements are pooled over the n = {S['n']} scans (stage 3: the {S['n_pat']} patellae), stages 3–5 and 7 run from the IPL "
+            f"periosteal contour (configuration B), stage 6 from the IPL segmentation and contours (configuration A). Thumbnails: "
             f"one patella scan, mid-stack slice ({float(D['el']) * 1e3:.1f} µm voxels).")
     nx = col_x[1] + col_w[1]
     note_lines = scratch.wrap(note, W_MM - MARGIN - nx, FS_BODY) if W_MM - MARGIN - nx > 30 else None

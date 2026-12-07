@@ -1,4 +1,4 @@
-**Table 2. Modules of ipldt, the IPL commands each reimplements and the voxel-level agreement with IPL V5.42 (n = 137).**
+**Modules of ipldt, the IPL commands each reimplements, and the voxel-level agreement with IPL V5.42 (n = 137); a repository table, not in the paper.**
 
 | Module | IPL command(s) reimplemented | Comparison against IPL | n | Voxels compared | Differing voxels | Identical scans | Dice | facts key |
 |---|---|---|---|---|---|---|---|---|
@@ -17,7 +17,7 @@
 | Whole chain: Tb.Sp map | /dt_spacing | configuration B (IPL's periosteal contour in) | 137 | 4,644,570,784 | 14,347 | 73/137 | — (value map) | B.pooled.map.TbSp.* |
 | Whole chain: 1/Tb.N map | /dt_number | configuration B (IPL's periosteal contour in) | 137 | 4,644,570,784 | 56,731 | 73/137 | — (value map) | B.pooled.map.TbN.* |
 | Whole chain: Ct.Th map | /dt_thickness (cortical compartment, cortical contour) | configuration B (IPL's periosteal contour in) | 137 | 4,672,408,888 | 0 | 137/137 | — (value map) | B.pooled.map.CtTh.* |
-| Metrics (BV/TV, Tb.Th, Tb.Sp, Tb.N, Ct.Th, Ct.Po) | IPL evaluation statistics (mean of each map inside its contour; Tb.N = 1 / mean of the 1/Tb.N map; Ct.Po = pore-map voxels / rendered cortical contour voxels) | Table 3 and Figures 5 and 6 | 137 | — | — | — | — | metrics.B.pooled.* |
+| Metrics (BV/TV, Tb.Th, Tb.Sp, Tb.N, Ct.Th, Ct.Po) | IPL evaluation statistics (mean of each map inside its contour; Tb.N = 1 / mean of the 1/Tb.N map; Ct.Po = pore-map voxels / rendered cortical contour voxels) | the paper's Table 2 and Figures 4 and 5 | 137 | — | — | — | — | metrics.B.pooled.* |
 | Outputs | report JSON / CSV, masks and maps as NIfTI or AIM, 3D Slicer segmentation and labelmap, manual-correction re-entry | — | — | — | — | — | — | software.outputs |
 
-Voxels are compared by global position over the union of the two grids; a scan is identical when 0 voxels differ. Dice is given for binary masks and segmentations only. Configuration A: IPL's segmentation and contours in; ipldt's distance-transform engine and cortical pore cascade out. Configuration B: IPL's periosteal contour in; ipldt's compartment separation, contour rendering, Laplace–Hamming segmentation, cortical pore cascade and distance transforms out. Radius / tibia compartment masks are compared through their rendered contours (the same files verify STEP 1 and the contour rendering for those 116 scans).
+Voxels are compared by global position over the union of the two grids; a scan is identical when 0 voxels differ. Dice is given for binary masks and segmentations only. Configuration A: IPL's segmentation and contours in; ipldt's distance-transform engine and cortical pore cascade out. Configuration B: IPL's periosteal contour in; ipldt's compartment separation, contour rendering, Laplace–Hamming segmentation, cortical pore cascade, and distance transforms out. Radius / tibia compartment masks are compared through their rendered contours (the same files verify STEP 1 and the contour rendering for those 116 scans).

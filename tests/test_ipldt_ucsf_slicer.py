@@ -1,4 +1,4 @@
-"""ormir_bqrl.slicer -- the 3D Slicer interchange.
+"""ipldt_ucsf.slicer -- the 3D Slicer interchange.
 
 The NRRD codec (raw / gzip, 3-D and 4-D, key variants, the documented refusals, anatomical-frame conversion);
 the .seg.nrrd writer read back by its own reader AND by SimpleITK's independent NRRD reader (a valid NRRD
@@ -16,8 +16,8 @@ import pytest
 sitk = pytest.importorskip("SimpleITK")
 
 from ipldt.io import TYPE_CHAR, read_aim, write_aim, write_nifti          # noqa: E402
-from ormir_bqrl import slicer                                              # noqa: E402
-from ormir_bqrl.slicer import (COLORS, LABELS, GridSpec, NrrdError, as_grid, export_run, labels_from_masks,   # noqa: E402
+from ipldt_ucsf import slicer                                              # noqa: E402
+from ipldt_ucsf.slicer import (COLORS, LABELS, GridSpec, NrrdError, as_grid, export_run, labels_from_masks,   # noqa: E402
                                masks_from_labels, nrrd_geometry, read_mask, read_nrrd, read_seg_nrrd,
                                write_labelmap_nifti, write_nrrd, write_seg_nrrd)
 
@@ -58,7 +58,7 @@ def _vax_pack(x):
     return u - 2 ** 32 if u >= 2 ** 31 else u
 
 
-def aim_header(dim, pos, el, proclog=b"!\n! Processing Log\n!\nCreated by ormir_bqrl tests\n"):
+def aim_header(dim, pos, el, proclog=b"!\n! Processing Log\n!\nCreated by ipldt_ucsf tests\n"):
     """A v020 char AIM header in ipldt.io's layout with VAX-float element sizes in ints 27..29."""
     ints = [16, 0, 0, 0, 0, TYPE_CHAR, *pos, *dim] + [0] * 23
     ints[27:30] = [_vax_pack(e) for e in el]

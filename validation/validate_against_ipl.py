@@ -17,7 +17,7 @@ trabecular gobj (32/33 lines 452 / 708 / 710; 34 lines 190 / 446 / 448), so the 
 dt_thickness(TRAB_SEG) -- and for this cohort that is IPL's file <base>_TRAB_TH_old, NOT <base>_TRAB_TH.
 The filenames are the REVERSE of the intuitive reading: TRAB_TH_old holds the Script-32 (TRAB_SEG) map,
 TRAB_TH holds the whole-SEG one.  Misreading them that way round is what misled this project, so nothing
-here is called 'old' or 'new' any more: the labels are 'Tb.Th (whole SEG, as ORMIR-BQRL ships)' -- the
+here is called 'old' or 'new' any more: the labels are 'Tb.Th (whole SEG, as ipldt-UCSF ships)' -- the
 Tb.Th reported first here, because it is compared with IPL's delivered <base>_TRAB_TH and is what the
 shipped pipeline computes -- and 'Tb.Th (TRAB_SEG, Scripts 32/33/34)', the scripts' own definition,
 reported beside it and compared with IPL's <base>_TRAB_TH_old.  Both maps are computed and cached, under
@@ -44,7 +44,7 @@ CLI (cohort validation)
     python validate_against_ipl.py --no-compute          # tables + figures from the cache only
     python validate_against_ipl.py --backend cpu         # force the CPU path (results are identical)
 
-The reviewer bundle (IPL's products of one patella and a check script) is deposited separately (see README.md).
+The reviewer bundle (IPL's products of one patella and a check script) is to be deposited separately (see README.md).
 """
 from __future__ import annotations
 
@@ -108,7 +108,7 @@ class Metric:
 
 
 TBTH_TSEG = "Tb.Th (TRAB_SEG, Scripts 32/33/34)"     # reported beside it        -- IPL's file TRAB_TH_old
-TBTH_SEG = "Tb.Th (whole SEG, as ORMIR-BQRL ships)"  # the reported Tb.Th here -- IPL's file TRAB_TH
+TBTH_SEG = "Tb.Th (whole SEG, as ipldt-UCSF ships)"  # the reported Tb.Th here -- IPL's file TRAB_TH
 METRICS = {
     "TbTh": Metric("TbTh", TBTH_SEG, "TRAB_TH", "seg",
                    "dt_thickness(SEG, gobj = trabecular contour)", f"{TBTH_SEG} map (mm)", TBTH_SEG, "mm"),

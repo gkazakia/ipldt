@@ -1,8 +1,8 @@
-"""ormir_bqrl.cli -- the `ormir-bqrl` command line.
+"""ipldt_ucsf.cli -- the `ipldt-ucsf` command line.
 
 In-process: `version` and every `--help` (exit 0), argparse usage errors (exit 2), a missing input (exit 1 with
 `Error:` on stderr), `slicer-export` on a fake run folder, `find_periosteal`; one subprocess for the module entry
-point (`python -m ormir_bqrl.cli version`); and, when ormir_bqrl.pipeline is importable together with SimpleITK,
+point (`python -m ipldt_ucsf.cli version`); and, when ipldt_ucsf.pipeline is importable together with SimpleITK,
 itk and ormir_xct, one `run` on a synthetic AIM with an injected periosteal disc (the autocontour is never called)."""
 import os
 import struct
@@ -13,7 +13,7 @@ import numpy as np
 import pytest
 
 from ipldt.io import TYPE_SHORT, write_nifti                         # noqa: E402
-from ormir_bqrl import cli                                            # noqa: E402
+from ipldt_ucsf import cli                                            # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
@@ -81,7 +81,7 @@ def write_synthetic_aim(path, data_zyx, pos=POS, el=EL, proclog=PROCLOG):
 def test_version_prints_the_stack(capsys):
     assert cli.main(["version"]) == 0
     out = capsys.readouterr().out
-    for name in ("ORMIR-BQRL 0.1.0", "ipldt ", "ormir_xct ", "SimpleITK ", "itk ", "CuPy ", "Python "):
+    for name in ("ipldt-UCSF 0.1.0", "ipldt ", "ormir_xct ", "SimpleITK ", "itk ", "CuPy ", "Python "):
         assert name in out, name
     assert "ipldt not available" not in out
 
@@ -93,7 +93,7 @@ def test_help_exits_zero(argv, capsys):
         cli.main(argv)
     assert exc.value.code == 0
     out = capsys.readouterr().out
-    assert "ormir-bqrl" in out or "ORMIR-BQRL" in out
+    assert "ipldt-ucsf" in out or "ipldt-UCSF" in out
 
 
 @pytest.mark.parametrize("argv", [[], ["run"], ["run", "a.AIM", "out", "--site", "femur"], ["nonsense"], ["redo", "a.AIM"],
@@ -118,7 +118,7 @@ def test_missing_inputs_exit_one_with_error_on_stderr(tmp_path, capsys):
 
 def test_slicer_export_command(tmp_path, capsys):
     sitk = pytest.importorskip("SimpleITK")
-    from ormir_bqrl.slicer import read_mask, read_seg_nrrd, GridSpec
+    from ipldt_ucsf.slicer import read_mask, read_seg_nrrd, GridSpec
     z, y, x = 6, 20, 24
     yy, xx = np.mgrid[:y, :x]
     r = np.sqrt((yy - (y - 1) / 2) ** 2 + (xx - (x - 1) / 2) ** 2)
@@ -183,19 +183,19 @@ def test_run_and_redo_record_the_command_line(tmp_path, monkeypatch):
     monkeypatch.setattr(cli, "_import_redo", lambda: fake_redo)
     argv = ["run", str(aim), str(tmp_path / "out"), "--no-bmd"]
     assert cli.main(argv) == 0
-    assert seen["run"] == ["ormir-bqrl", *argv]
+    assert seen["run"] == ["ipldt-ucsf", *argv]
     argv = ["redo", str(aim), str(tmp_path), "--trab", str(aim)]
     assert cli.main(argv) == 0
-    assert seen["redo"] == ["ormir-bqrl", *argv]
+    assert seen["redo"] == ["ipldt-ucsf", *argv]
 
 
 # ------------------------------------------------------------------------------------------ the entry point
 def test_module_entry_point_subprocess():
     env = dict(os.environ)
     env["PYTHONPATH"] = REPO + os.pathsep + env.get("PYTHONPATH", "")
-    proc = subprocess.run([sys.executable, "-m", "ormir_bqrl.cli", "version"], capture_output=True, text=True, env=env, cwd=REPO, timeout=600)
+    proc = subprocess.run([sys.executable, "-m", "ipldt_ucsf.cli", "version"], capture_output=True, text=True, env=env, cwd=REPO, timeout=600)
     assert proc.returncode == 0, proc.stderr
-    assert proc.stdout.startswith("ORMIR-BQRL 0.1.0")
+    assert proc.stdout.startswith("ipldt-UCSF 0.1.0")
 
 
 # ------------------------------------------------------------------------------------------ a run on the phantom
@@ -206,13 +206,13 @@ def _pipeline_available():
         except ImportError:
             return False
     try:
-        import ormir_bqrl.pipeline  # noqa: F401
+        import ipldt_ucsf.pipeline  # noqa: F401
     except ImportError:
         return False
     return True
 
 
-@pytest.mark.skipif(not _pipeline_available(), reason="ormir_bqrl.pipeline / SimpleITK / itk / ormir_xct not importable")
+@pytest.mark.skipif(not _pipeline_available(), reason="ipldt_ucsf.pipeline / SimpleITK / itk / ormir_xct not importable")
 def test_run_on_the_synthetic_phantom(tmp_path, capsys):
     import json
     vol, disc = phantom_native()
@@ -232,7 +232,7 @@ def test_run_on_the_synthetic_phantom(tmp_path, capsys):
         assert (out / name).is_file(), name
     assert "summary" in captured.out and "Tb_Th_mm" in captured.out
     # the Slicer files agree with the masks
-    from ormir_bqrl.slicer import GridSpec, read_mask, read_seg_nrrd
+    from ipldt_ucsf.slicer import GridSpec, read_mask, read_seg_nrrd
     grid = GridSpec(SHAPE[::-1], POS, EL)
     cort = read_mask(str(out / "PHANTOM_CORT_MASK.nii.gz"), grid)[0]
     trab = read_mask(str(out / "PHANTOM_TRAB_MASK.nii.gz"), grid)[0]

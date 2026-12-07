@@ -1,4 +1,4 @@
-"""ormir_bqrl.stages -- the shared body of `run` and `redo`: the data contract between the stages and the
+"""ipldt_ucsf.stages -- the shared body of `run` and `redo`: the data contract between the stages and the
 stage functions themselves.  Every numeric step is an ipldt.ormir public function called unchanged:
 
     load          step1_load_aim            (ITK ScancoImageIO + ipldt.io.read_aim)      IPL /read
@@ -9,7 +9,7 @@ stage functions themselves.  Every numeric step is an ipldt.ormir public functio
     bmd           step5_bmd                 (ORMIR-XCT bmd_masked)
     porosity      step5c_porosity           (ipldt.porosity on IPL's render grid + ct_po)   Script 32 STEP 2 pore cascade
     write_volumes write_volume (NIfTI via ipldt.io.write_nifti, or AIM via ipldt.io.write_aim with the input
-                  AIM's header) + the Slicer files (ormir_bqrl.slicer)
+                  AIM's header) + the Slicer files (ipldt_ucsf.slicer)
 
 Every stage takes the run's parameter set (ipldt.params.Parameters, `parameters=`; None = the validated IPL defaults)
 and reads its values from it, never from the engine's module constants: the autocontour, STEP 1 (with the renderer's
@@ -59,7 +59,7 @@ except ImportError:  # pragma: no cover - the workflow needs SimpleITK; the data
 # ============================================================================================ data contract
 @dataclass(frozen=True)
 class Grid:
-    """The input AIM's lattice; every ORMIR-BQRL volume lives on it."""
+    """The input AIM's lattice; every ipldt-UCSF volume lives on it."""
     dim: tuple            # (x, y, z) voxels
     pos: tuple            # (x, y, z) global voxel position (AIM header 'pos')
     el: tuple             # element size mm per axis (AIM header VAX floats == ITK spacing)
@@ -204,7 +204,7 @@ def _log(log):
 
 def _need_sitk():
     if sitk is None:
-        raise ImportError("SimpleITK is required by the ORMIR-BQRL workflow (pip install \"ipldt[bqrl] @ git+https://github.com/gkazakia/ipldt\")")
+        raise ImportError("SimpleITK is required by the ipldt-UCSF workflow (pip install \"ipldt[ucsf] @ git+https://github.com/gkazakia/ipldt\")")
 
 
 def as_bool(arr, grid, what="mask"):
@@ -228,8 +228,8 @@ def render(mask, grid, min_vertices=None):
 
 
 def _params(parameters):
-    """The run's parameter set: a Parameters as given, else the validated defaults (ORMIR-BQRL's workflow defaults)."""
-    return (parameters if parameters is not None else _pm.Parameters()).for_workflow("ormir_bqrl")
+    """The run's parameter set: a Parameters as given, else the validated defaults (ipldt-UCSF's workflow defaults)."""
+    return (parameters if parameters is not None else _pm.Parameters()).for_workflow("ipldt_ucsf")
 
 
 def check_output_format(map_format, map_units, native=None):
@@ -434,12 +434,12 @@ def _ext(map_format):
 
 def write_volumes(out_dir, loaded, masks, segmentation, morph, map_units="voxels", log=None, pore=None, map_format="nifti",
                   mask_value=MASK_VALUE, voxel_size_mm=None, calibration=None):
-    """The output set (ormir_bqrl/README.md, "Outputs"): every mask, SEG, the pore map and the dt maps on the AIM grid, as NIfTI
+    """The output set (ipldt_ucsf/README.md, "Outputs"): every mask, SEG, the pore map and the dt maps on the AIM grid, as NIfTI
     (map_format 'nifti': origin = pos x el) or as char AIMs on the input AIM's header (map_format 'aim':
     ipldt.ormir.write_volume -> ipldt.io.write_aim, as run_pipeline writes them; maps as integer diameters in
     voxels, which must fit the char range 0..255 -- checked before anything is written); <base>_HU is always
     NIfTI (the greyscale for Slicer; the input AIM is the greyscale AIM); the two Slicer files
-    (ormir_bqrl.slicer).  `pore` is the bool pore map of stage 5c or None.  mask_value: the value of the set voxels of
+    (ipldt_ucsf.slicer).  `pore` is the bool pore map of stage 5c or None.  mask_value: the value of the set voxels of
     every mask (parameters 'output.mask_value', 127); voxel_size_mm: the mm factor of map_units 'mm' (None = the
     header's x element size); calibration: the run's CalibrationParams -- a mu_scaling / mu_water that differs from
     the header's gives <base>_HU recomputed from the native data with them (ipldt.ormir.calibrated_hu's rule).

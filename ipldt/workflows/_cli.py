@@ -45,7 +45,7 @@ def dt_flag_overrides(args) -> dict:
 
 def dt_params_from_args(args, base: DTParams | None = None, notes: list | None = None) -> DTParams:
     """The DTParams of the command line: `base` (default Script 32's) < --params FILE < the dt flags < --set.  The
-    single commands run the dt stage only: a COMPLETE parameter set given with --params (printed by `ormir-bqrl
+    single commands run the dt stage only: a COMPLETE parameter set given with --params (printed by `ipldt-ucsf
     params` / `ipldt-pipeline --print-params`, a run's <base>_parameters.json or report) contributes its dt block and
     the rest is ignored (a line saying so is appended to `notes`); a value of another stage given explicitly (a file
     of values to change, --set) is refused (ParameterError)."""

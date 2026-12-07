@@ -1,6 +1,6 @@
-# FACTS -- the numbers of the ipldt / ORMIR-BQRL manuscript (n = 137)
+# FACTS -- the numbers of the ipldt / ipldt-UCSF manuscript (n = 137)
 
-Built by `manuscript/facts/build_facts.py` on 2026-10-18 (n = 137, public build) from the validation records only. `facts.json` holds every value at full precision under the key printed in the `key` column; this file rounds. Cite keys, not prose.
+Built by `manuscript/facts/build_facts.py` on 2026-12-06 (n = 137, public build) from the validation records only. `facts.json` holds every value at full precision under the key printed in the `key` column; this file rounds. Cite keys, not prose.
 
 **Sources.** Patella configuration A: `validation/results/records.json` (105 = 21 subjects x 5 maps), `validation/results/sample_means.csv` and, for BV/TV, `validation/results/patella_bvtv_A/records.json` (`validation/patella_bvtv_A.py`: the ratio on IPL's SEG and IPL's rendered trabecular contour, with IPL's printed sheet value beside it). Patella configuration B, every stage (STEP 1, contours, SEG, dt maps, metrics, BV/TV): `validation/results/from_ipl_contour_ceil_dt/records/*.json`, the dt-inclusive run of 2026-09-18 under the shipped engine (LH pad offset 'ceil', float32); its SEG stage is asserted identical to the SEG-only run `validation/results/from_ipl_contour_ceil/records/*.json`. Radius/tibia, A and B: `validation/results/oslh_auto_v4/records/*.json` (63 files, 62 counted) and `validation/results/oslh_noedit_v3/records/*.json` (54 files, 54 counted) matching `^[A-Za-z]+_[A-Za-z]+_\d+\.json$`; `Diaphyseal_CKD_991161` is not used; n = 116. Study names: `validation/results/cohort_studies.csv` and meta.study_label. Parameters: `ipldt/step1.py`, `ipldt/ormir.py`, `ipldt/core.py`.
 
@@ -27,7 +27,7 @@ Table 1 rows (`tables.cohort.table1`; every column read from the records):
 - Study REPRO (`cohort.oslh.study.REPRO.*`): 80 scan(s), 20 participant(s) (20 participant(s) with 4 scan(s)), same-site repeats 0; reproducibility study ('REPROStudy' in the scan header): UD radius 20, UD tibia 20, D radius 20, D tibia 20.
 - Study BMAT (`cohort.oslh.study.BMAT.*`): 1 scan(s), 1 participant(s) (1 participant(s) with 1 scan(s)), same-site repeats 0; a third study; its aim is not stated in the records ('BMATStudy' in the scan header): D tibia 1.
 - Patellae: study PFJSTUDY (`cohort.patella.study`), 16 participants, 5 with both knees; STEP-1 preset tibia (`cohort.patella.preset`). Participants over all studies: 46 (`cohort.participants.total`; assumes no person took part in two of the studies, which the records cannot establish).
-- Participant codes normalised for one-character typos (`cohort.oslh.participant_code_fixes`): Diaphyseal/CKD/433045 (subject prefix typo CDK -> CKD); Diaphyseal/REPRO/800721 (subject prefix typo REPR0 -> REPRO).
+- Participant codes normalized for one-character typos (`cohort.oslh.participant_code_fixes`): Diaphyseal/CKD/433045 (subject prefix typo CDK -> CKD); Diaphyseal/REPRO/800721 (subject prefix typo REPR0 -> REPRO).
 - Radius/tibia presets: tibia 57 / radius 59 (`cohort.oslh.preset.*`); preset source {'fallback (better rendering match)': 1, 'layout rule': 115}. Scans evaluated with the other site's parameter set: 1 -- Diaphyseal/BMAT/610892 (D tibia, radius preset, rendering voxels differing per preset tried {'tibia': 26799, 'radius': 0}) (`cohort.oslh.preset.other_site.*`).
 - Checked individually (`cohort.oslh.preset.checked_scans`): Diaphyseal/BMAT/610892 D tibia (scanner site index 39): record preset radius by fallback (better rendering match), trials {'tibia': 26799, 'radius': 0}; Diaphyseal/REPRO/787166 D tibia (scanner site index 38): record preset tibia by layout rule, trials {'tibia': 0}; Diaphyseal/REPRO/950609 D radius (scanner site index 20): record preset radius by layout rule, trials {'radius': 0}.
 - Scanner XtremeCT II (Scanco Medical AG); IPL V5.42 (`cohort.ipl_version`); nominal voxel size 0.0607 mm (header element sizes x 0.0606989-0.0607003 mm, z 0.0606964-0.0606984 mm).
@@ -303,9 +303,9 @@ Per-scan pairs for the figures: `facts.json` -> `tables.metrics.A.per_scan`, `ta
 | patella: dt 1/Tb.N map (A) | 27.7 | 17.3 - 90.7 | A.patella.map.TbN.time_s.* |
 | patella: dt Ct.Th map (A) | 4.8 | 3.1 - 11.9 | A.patella.map.CtTh.time_s.* |
 
-Radius/tibia medians per site group (s; the pooled medians above move with the site mix, because a diaphyseal greyscale is smaller than an ultradistal one):
+Radius/tibia medians per site group (s; the pooled medians above move with the site mix, because a diaphyseal grayscale is smaller than an ultradistal one):
 
-| site group | grey voxels (median) | read | STEP 1 | rendering | LH filter | SEG | dt, five B maps | 1/Tb.N map | key |
+| site group | grayscale voxels (median) | read | STEP 1 | rendering | LH filter | SEG | dt, five B maps | 1/Tb.N map | key |
 |---|---|---|---|---|---|---|---|---|---|
 | UD radius | 36,835,680 | 0.9 | 15.1 | 5.2 | 3.9 | 3.3 | 31.9 | 15.9 | B.site.UD_radius.time_s.* |
 | UD tibia | 56,058,912 | 1.4 | 22.8 | 8.1 | 8 | 5.1 | 49.4 | 24.9 | B.site.UD_tibia.time_s.* |
@@ -315,7 +315,7 @@ Radius/tibia medians per site group (s; the pooled medians above move with the s
 | ultradistal | 45,211,320 | 1.1 | 18.1 | 6.5 | 4 | 3.9 | 39.1 | 19.5 | B.site.ultradistal.time_s.* |
 
 - Peak resident memory of the radius/tibia validation worker: 10.35 GB; per validation run oslh_auto_v4 10.35 GB, oslh_noedit_v3 4.69 GB (`B.oslh.peak_rss_gb.*`; validation process, not the pipeline alone; each record carries its worker's running peak).
-- GPU == CPU: tests/test_gpu_cpu.py (26 tests: maps, centres, reports identical for dt_thickness / dt_spacing / dt_number, versions 1-3, with and without gobj, assign_epsilon sweep; ridge_gpu == ridge, draw_spheres_gpu == CPU) and tests/test_ridge_precision.py (GPU bit identity of the ridge test) (`software.gpu_cpu_identity.evidence`). Test suite: 434 tests collected, measured 2026-09-27 (`software.tests.collected_total`).
+- GPU == CPU: tests/test_gpu_cpu.py (26 tests, 24 of them GPU against CPU: maps, centers, and reports identical for dt_thickness / dt_spacing / dt_number, versions 1-3, with and without gobj, assign_epsilon sweep; ridge_gpu == ridge, draw_spheres_gpu == CPU; the other 2 check the back-end choice and the CPU's determinism), tests/test_gpu_stamp_schedule.py (51 tests of the launch schedule of the GPU sphere stamping, bounded since 2026-10-07: 32 check the plan on the host; 19 run on the GPU, of which 13 compare the stamped maps (4) and the maps, centers, and reports of dt_thickness / dt_spacing / dt_number on phantoms (9) with arrays frozen from the GPU output of 750c94a, 3 compare them with the CPU drawing or the CPU back end, and 3 check the schedule itself: no schedule changes the map, every launch stays within its budget, and a wrong plan is refused), tests/test_gpu_lock.py (7 tests of the per-device GPU lock, which decides only when a GPU section runs; the identity tests run with it on), and tests/test_ridge_precision.py (17 tests: 14 compare each back end's tie and near-tie decisions with exact arithmetic, 1 checks that the two back ends compute bit-identical surface distances, and 2 check the float64 surface distances and the ridge tolerance) (`software.gpu_cpu_identity.evidence`). Test suite: 493 tests collected, measured 2026-12-06 (`software.tests.collected_total`). Back-end tests: 102 in five files (`software.tests.backends_total`): 26 GPU / CPU identity (`software.tests.gpu_cpu_identity`), 17 ridge precision (`software.tests.ridge_precision`), 51 GPU stamping schedule (`software.tests.gpu_stamp_schedule`), 7 GPU lock (`software.tests.gpu_lock`), and 1 opt-in GPU stress test (`software.tests.gpu_stress`).
 
 ## 5. IPL parameter values the package uses
 
@@ -341,7 +341,7 @@ Radius/tibia medians per site group (s; the pooled medians above move with the s
 | params.step1.slicewise_up_pct | 100.0 | ipldt/step1.py Step1Params (TIBIA = Script 32 literals; RADIUS = Script 33: corner_min 800, close2 30) |
 | params.step1.metric | IPL chamfer metric-11 (3-4-5 type) morphology with the 3N + 2 threshold and IPL's boundary rules; 6-connected components; slicewise 4-connected extraction | ipldt/ipl_ops.py docstrings; ipldt/ormir.py step3_trab_cort_seg docstring |
 | params.step1.n_ipl_commands | 36 | ipldt/step1.py module docstring (36 IPL commands, 30 volume stages 00..29) |
-| params.contour.command | /togobj_from_aim -curvature_smooth 1 followed by /gobj_to_aim (rasterisation); slice-wise chain smoothing, 4-connected fill | ipldt/contour/render.py, smooth.py |
+| params.contour.command | /togobj_from_aim -curvature_smooth 1 followed by /gobj_to_aim (rasterization); slice-wise chain smoothing, 4-connected fill | ipldt/contour/render.py, smooth.py |
 | params.lh.lp_cut_off_freq | 0.3 | ipldt/ormir.py constants (LP_CUT_OFF_FREQ, LAPLACE_EPS, HAMMING_AMP, NORM_MAX_VALUE, LH_THRESHOLD, CC_MIN_VOXELS_*, SEG_VALUE_*, LH_PAD_OFFSET, LH_DTYPE) |
 | params.lh.laplace_eps | 0.45 | ipldt/ormir.py constants (LP_CUT_OFF_FREQ, LAPLACE_EPS, HAMMING_AMP, NORM_MAX_VALUE, LH_THRESHOLD, CC_MIN_VOXELS_*, SEG_VALUE_*, LH_PAD_OFFSET, LH_DTYPE) |
 | params.lh.hamming_amp | 1.0 | ipldt/ormir.py constants (LP_CUT_OFF_FREQ, LAPLACE_EPS, HAMMING_AMP, NORM_MAX_VALUE, LH_THRESHOLD, CC_MIN_VOXELS_*, SEG_VALUE_*, LH_PAD_OFFSET, LH_DTYPE) |
@@ -368,12 +368,12 @@ Radius/tibia medians per site group (s; the pooled medians above move with the s
 | params.dt.suppress_boundary | 2 | ipldt/ormir.py DTParams (IPL_SCRIPT32); ipldt/core.py module docstring |
 | params.dt.ridge_tolerance | 1e-09 | ipldt/ormir.py DTParams (IPL_SCRIPT32); ipldt/core.py module docstring |
 | params.dt.surface_distance | s = |p(v)|, p(u) = sign(u) max(|u| - 1/2, 0), exact integer 4 s^2 in int64, one float64 sqrt | ipldt/ormir.py DTParams (IPL_SCRIPT32); ipldt/core.py module docstring |
-| params.dt.ridge_rule | x kept unless a 26-neighbour y inside the image has |x - y| + s_x - s_y <= ridge_epsilon | ipldt/ormir.py DTParams (IPL_SCRIPT32); ipldt/core.py module docstring |
+| params.dt.ridge_rule | x kept unless a 26-neighbor y inside the image has |x - y| + s_x - s_y <= ridge_epsilon | ipldt/ormir.py DTParams (IPL_SCRIPT32); ipldt/core.py module docstring |
 | params.dt.diameter_v3 | R = floor(D + 1/2) with D = |P1 - P2| when the pinned midpoint |M| < 1, else floor(2 s_x + 1/2) | ipldt/ormir.py DTParams (IPL_SCRIPT32); ipldt/core.py module docstring |
 | params.dt.drawing | every voxel with |c - x| <= D/2 + assign_epsilon takes the largest D (atomicMax on the GPU) | ipldt/ormir.py DTParams (IPL_SCRIPT32); ipldt/core.py module docstring |
 | params.dt.field | Danielsson-type vector distance transform, slice-interleaved sweep (ipldt.field.sir_quad); outside the image is object | ipldt/ormir.py DTParams (IPL_SCRIPT32); ipldt/core.py module docstring |
 | params.dt.tb_n | Tb.N = 1 / mean of the 1/Tb.N map (dt_number) inside the trabecular contour | ipldt/ormir.py DTParams (IPL_SCRIPT32); ipldt/core.py module docstring |
-| params.dt.tbth_object.shipped_default | whole SEG (label 127 + 126) with the trabecular contour as gobj -- ipldt.ormir.ipl_morphometry key TRAB_TH, called by ormir_bqrl.stages.morphometry | ipldt/ormir.py ipl_morphometry; ormir_bqrl/stages.py morphometry |
+| params.dt.tbth_object.shipped_default | whole SEG (label 127 + 126) with the trabecular contour as gobj -- ipldt.ormir.ipl_morphometry key TRAB_TH, called by ipldt_ucsf.stages.morphometry | ipldt/ormir.py ipl_morphometry; ipldt_ucsf/stages.py morphometry |
 | params.dt.tbth_object.script32 | TRAB_SEG (label 126, components >= 70 voxels, cropped to the trabecular contour) with the trabecular contour as gobj | ipldt/ormir.py ipl_morphometry docstring; validation summaries 'Tb.Th (TRAB_SEG, Scripts 32/33/34)' |
 | params.dt.ctth_object | CORT_MASK raster (the cortical compartment) with the cortical contour as gobj | ipldt/ormir.py ipl_morphometry |
 | params.autocontour | ORMIR-XCT 1.1.0 ormir_xct.core.segmentation.autocontour.autocontour (AutocontourKnee.get_periosteal_mask; Buie 2007 dual threshold); called with the AIM's own mu_water, rescale slope and intercept | ipldt/ormir.py step2_autocontour; installed ormir_xct 1.1.0 |
@@ -385,16 +385,20 @@ Radius/tibia medians per site group (s; the pooled medians above move with the s
 | key | value | source |
 |---|---|---|
 | software.ipldt.version | 1.0.0 | ipldt/__init__.py (__version__); pyproject.toml |
-| software.ormir_bqrl.version | 0.1.0 | ormir_bqrl/__init__.py (__version__); README.md |
+| software.ipldt_ucsf.version | 0.1.0 | ipldt_ucsf/__init__.py (__version__); README.md |
 | software.ormir_xct.version | 1.1.0 | installed package in the ormir env (ormir_xct.__version__) |
-| software.tests.collected_total | 434 | pytest --collect-only -q tests (2026-09-27) |
+| software.tests.collected_total | 493 | pytest --collect-only -q tests of the public tree (2026-12-06; includes the GPU fix's tests) |
 | software.tests.gpu_cpu_identity | 26 | pytest --collect-only tests/test_gpu_cpu.py (26 of the 43 collected together with test_ridge_precision.py's 17; 2026-09-18) |
 | software.tests.ridge_precision | 17 | pytest --collect-only tests/test_ridge_precision.py (2026-09-18) |
-| software.gpu_cpu_identity.evidence | tests/test_gpu_cpu.py (26 tests: maps, centres, reports identical for dt_thickness / dt_spacing / dt_number, versions 1-3, with and without gobj, assign_epsilon sweep; ridge_gpu == ridge, draw_spheres_gpu == CPU) and tests/test_ridge_precision.py (GPU bit identity of the ridge test) | tests/ |
+| software.tests.gpu_stamp_schedule | 51 | pytest --collect-only tests/test_gpu_stamp_schedule.py of the public tree (2026-12-06) |
+| software.tests.gpu_lock | 7 | pytest --collect-only tests/test_gpu_lock.py of the public tree (2026-12-06) |
+| software.tests.gpu_stress | 1 | pytest --collect-only tests/test_gpu_stress.py of the public tree (2026-12-06) |
+| software.tests.backends_total | 102 | pytest --collect-only of the five back-end test files of the public tree: tests/test_gpu_cpu.py 26, tests/test_ridge_precision.py 17, tests/test_gpu_stamp_schedule.py 51, tests/test_gpu_lock.py 7, tests/test_gpu_stress.py 1 (2026-12-06) |
+| software.gpu_cpu_identity.evidence | tests/test_gpu_cpu.py (26 tests, 24 of them GPU against CPU: maps, centers, and reports identical for dt_thickness / dt_spacing / dt_number, versions 1-3, with and without gobj, assign_epsilon sweep; ridge_gpu == ridge, draw_spheres_gpu == CPU; the other 2 check the back-end choice and the CPU's determinism), tests/test_gpu_stamp_schedule.py (51 tests of the launch schedule of the GPU sphere stamping, bounded since 2026-10-07: 32 check the plan on the host; 19 run on the GPU, of which 13 compare the stamped maps (4) and the maps, centers, and reports of dt_thickness / dt_spacing / dt_number on phantoms (9) with arrays frozen from the GPU output of 750c94a, 3 compare them with the CPU drawing or the CPU back end, and 3 check the schedule itself: no schedule changes the map, every launch stays within its budget, and a wrong plan is refused), tests/test_gpu_lock.py (7 tests of the per-device GPU lock, which decides only when a GPU section runs; the identity tests run with it on), and tests/test_ridge_precision.py (17 tests: 14 compare each back end's tie and near-tie decisions with exact arithmetic, 1 checks that the two back ends compute bit-identical surface distances, and 2 check the float64 surface distances and the ridge tolerance) | tests/ |
 | software.backends | GPU: CuPy (ridge test and sphere drawing kernels); CPU: numpy + numba (the vector-distance sweep is numba on both) | ipldt/gpu.py, ipldt/field.py |
 | software.records_backend | gpu | dt_backend of all 116 radius/tibia and 21 patella-B records; backend of all 105 patella-A records |
 | software.lh_engine_state | pad offset 'ceil' + float32 (the shipped engine) in every configuration-B number of this sheet (B.patella.*, B.oslh.*, metrics.B.*) | records variants.lh_pad_offset / seg.lh_pad_offset |
-| software.outputs | report JSON/CSV; masks and maps as NIfTI or AIM; Slicer-ready labelmaps (.seg.nrrd); manual-correction re-entry (ormir_bqrl.redo, Script-34 REDO semantics) | README.md; ipldt/ormir.py run_pipeline and ormir_bqrl/stages.py write_volumes (NIfTI or AIM: --map-format of ipldt-pipeline and ormir-bqrl, the pore map included; ORMIR-BQRL adds the Slicer files and the redo) |
+| software.outputs | report JSON/CSV; masks and maps as NIfTI or AIM; Slicer-ready labelmaps (.seg.nrrd); manual-correction re-entry (ipldt_ucsf.redo, Script-34 REDO semantics) | README.md; ipldt/ormir.py run_pipeline and ipldt_ucsf/stages.py write_volumes (NIfTI or AIM: --map-format of ipldt-pipeline and ipldt-ucsf, the pore map included; ipldt-UCSF adds the Slicer files and the redo) |
 
 ### 6b. Execution environment and packaging (measured 2026-09-18 in the validation environment, not from the records)
 
@@ -418,7 +422,7 @@ Measured in the `ormir` conda env on the validation workstation (the only enviro
 | software.environment.os | Windows 11 Pro | Win32_OperatingSystem |
 | software.packaging.requires_python | >=3.10 | pyproject.toml requires-python |
 | software.packaging.license | MIT | pyproject.toml classifiers; LICENSE |
-| software.packaging.dependencies | numpy>=1.24, scipy>=1.10, numba>=0.58; extras gpu (cupy-cuda12x), io (itk, itk-ioscanco, SimpleITK), ormir (ormir-xct), bqrl (matplotlib>=3.7) | pyproject.toml |
+| software.packaging.dependencies | numpy>=1.24, scipy>=1.10, numba>=0.58; extras gpu (cupy-cuda12x), io (itk, itk-ioscanco, SimpleITK), ormir (ormir-xct), ucsf (matplotlib>=3.7) | pyproject.toml |
 
 ## 9. Headline numbers for the abstract (with keys)
 

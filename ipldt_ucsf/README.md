@@ -1,16 +1,16 @@
-# ORMIR-BQRL
+# ipldt-UCSF
 
 The Bone Quality Research Lab's HR-pQCT bone microstructure workflow, built on the `ipldt` engine: a Scanco
 XtremeCT II `.AIM` in, IPL's metrics out (BV/TV, Tb.Th, Tb.Sp, Tb.N, Ct.Th, Ct.Po, and Tb.BMD / Ct.BMD through ORMIR-XCT),
 fully automated, with a manual-correction loop through 3D Slicer that re-enters the workflow the way the
-manufacturer's re-evaluation script (Script 34) re-enters the standard evaluation (Script 32). Package `ormir_bqrl`,
-command `ormir-bqrl`, version 0.1.0, MIT licence.
+manufacturer's re-evaluation script (Script 34) re-enters the standard evaluation (Script 32). Package `ipldt_ucsf`,
+command `ipldt-ucsf`, version 0.1.0, MIT license.
 
 Every numerical stage is ipldt's reimplementation of IPL V5.42 (the compartment separation of Script 32 / 33 STEP 1,
 IPL's contour rendering, the Laplace-Hamming segmentation and its SEG assembly, the cortical pore cascade, the
 distance-transform morphometry).
 The periosteal autocontour, the AIM-to-HU reader and `bmd_masked` come from
-[ORMIR-XCT](https://github.com/ORMIRcommunity/ormir-xct). ORMIR-BQRL composes the step functions of `ipldt.ormir` and
+[ORMIR-XCT](https://github.com/ORMIRcommunity/ormir-xct). ipldt-UCSF composes the step functions of `ipldt.ormir` and
 adds the 3D Slicer interchange, the re-entry from corrected masks, reports with provenance, a preview figure and the
 command line. Its one numerical difference from `ipldt-pipeline`: the Laplace-Hamming segmentation is masked with the
 rendered periosteal contour, as in IPL's evaluation, rather than with the autocontour's raw raster (the default of the
@@ -26,7 +26,7 @@ onto the input AIM's grid (see "The pore map's grid").
 ## Install
 
 ```bash
-pip install "ipldt[bqrl] @ git+https://github.com/gkazakia/ipldt"          # add ,gpu for the CuPy back end
+pip install "ipldt[ucsf] @ git+https://github.com/gkazakia/ipldt"          # add ,gpu for the CuPy back end
 ```
 
 ORMIR-XCT needs Python 3.11 or later.
@@ -34,21 +34,21 @@ ORMIR-XCT needs Python 3.11 or later.
 ## Run
 
 ```bash
-ormir-bqrl run   <aim> <out_dir> [--site tibia|radius] [--periosteal FILE] [--no-bmd] [--no-porosity]
+ipldt-ucsf run   <aim> <out_dir> [--site tibia|radius] [--periosteal FILE] [--no-bmd] [--no-porosity]
                  [--backend auto|gpu|cpu] [--map-units voxels|mm] [--map-format nifti|aim] [--subfolder] [--no-preview]
                  [--params FILE] [--set STAGE.NAME=VALUE ...]
-ormir-bqrl redo  <aim> <run_dir> [--periosteal FILE] [--trab FILE] [--cort FILE] [--site tibia|radius] [--out DIR]
+ipldt-ucsf redo  <aim> <run_dir> [--periosteal FILE] [--trab FILE] [--cort FILE] [--site tibia|radius] [--out DIR]
                  [--no-bmd] [--no-porosity] [--backend ...] [--map-units ...] [--map-format ...]
                  [--params FILE] [--set STAGE.NAME=VALUE ...]
-ormir-bqrl slicer-export <run_dir>          # rebuild <base>_compartments.seg.nrrd and _labelmap.nii.gz
-ormir-bqrl batch <out_root> <aim>... [--site] [--no-bmd] [--no-porosity] [--backend] [--map-units] [--map-format]
+ipldt-ucsf slicer-export <run_dir>          # rebuild <base>_compartments.seg.nrrd and _labelmap.nii.gz
+ipldt-ucsf batch <out_root> <aim>... [--site] [--no-bmd] [--no-porosity] [--backend] [--map-units] [--map-format]
                  [--periosteal-dir DIR] [--params FILE] [--set STAGE.NAME=VALUE ...]
-ormir-bqrl params [--site tibia|radius] [--params FILE] [--set STAGE.NAME=VALUE ...] [--describe] [--out FILE]
-ormir-bqrl version
+ipldt-ucsf params [--site tibia|radius] [--params FILE] [--set STAGE.NAME=VALUE ...] [--describe] [--out FILE]
+ipldt-ucsf version
 ```
 
 - `run` is the automatic evaluation. `--periosteal FILE` replaces the autocontour by a mask from disk (a binary
-  NIfTI, an ORMIR-BQRL labelmap or `.seg.nrrd`, or an AIM mask, aligned by global position).
+  NIfTI, an ipldt-UCSF labelmap or `.seg.nrrd`, or an AIM mask, aligned by global position).
 - `--no-porosity` skips the pore cascade (no `<base>_PORE`, no Ct.Po); by default it runs.
 - `--map-format aim` writes the masks, SEG, the pore map and the maps as uncompressed char AIMs on the input AIM's
   header instead of NIfTI (the writer `ipldt-pipeline --map-format aim` uses). The maps are then integer sphere
@@ -69,7 +69,7 @@ ormir-bqrl version
 From Python:
 
 ```python
-from ormir_bqrl import run, run_from_masks
+from ipldt_ucsf import run, run_from_masks
 
 report = run("scan/SCAN.AIM", "out/SCAN", site="tibia")
 report["summary"]          # BV_TV, Tb_Th_mm, Tb_Sp_mm, Tb_N_per_mm, Ct_Th_mm (+ SDs), Ct_Po, Tb_BMD_mgHA_cm3, Ct_BMD_mgHA_cm3
@@ -83,10 +83,10 @@ eps = run("scan/SCAN.AIM", "out/eps05", parameters={"lh.laplace_eps": 0.5})     
 ## Outputs
 
 Everything is written into `<out_dir>/` on the input AIM's grid, as NIfTI with the AIM's element sizes and position,
-so every file overlays every other one in 3D Slicer and SimpleITK. With `--map-format aim` every mask, SEG, pore-map
+so every file overlays every other one in 3D Slicer and SimpleITK. With `--map-format aim` every mask, SEG, pore-map,
 and map file of the table is written instead as `<base>_<NAME>.AIM` (an uncompressed char AIM carrying the input
-AIM's header, maps as integer diameters in voxels), which `ipldt.io.read_aim`, `redo` and `slicer-export` read
-back; the greyscale in HU, the two Slicer files, the report and the preview are written in both formats.
+AIM's header, maps as integer diameters in voxels), which `ipldt.io.read_aim`, `redo`, and `slicer-export` read
+back; the grayscale in HU, the two Slicer files, the report, and the preview are written in both formats.
 
 The distance-transform maps are computed on the grids IPL uses (the bounding box of the segmentation, and of the
 cortical mask for Ct.Th) and pasted back onto the input AIM's grid. The transforms count the faces of the grid as
@@ -96,7 +96,7 @@ Tb.N in particular comes out slightly different.
 
 | File | Content |
 |---|---|
-| `<base>_HU.nii.gz` | the greyscale in HU (for 3D Slicer) |
+| `<base>_HU.nii.gz` | the grayscale in HU (for 3D Slicer) |
 | `<base>_PRX_MASK.nii.gz`, `<base>_PRX_GOBJ.nii.gz` | the periosteal mask and its rendered contour |
 | `<base>_CORT_MASK.nii.gz`, `<base>_TRAB_MASK.nii.gz`, `_CORT_GOBJ`, `_TRAB_GOBJ` | the compartment masks and their rendered contours |
 | `<base>_SEG.nii.gz`, `_CORT_SEG`, `_TRAB_SEG` | the segmentation (127 cortical / 126 trabecular) and its two compartments |
@@ -129,7 +129,7 @@ cascade ran on (`parameters.porosity.grids`: `render`, `cort_seg`, `cascade`, ea
 it did not run); `ipldt-pipeline` writes the same grids under `porosity_grids`.
 
 Validation: on the 137 scans of the paper the predicted grid is IPL's own render grid on 137 of 137. With IPL's
-configuration-A inputs (IPL's rendered cortical contour and cortical segmentation) held on each scan's greyscale-AIM
+configuration-A inputs (IPL's rendered cortical contour and cortical segmentation) held on each scan's grayscale-AIM
 grid, as the workflow holds its arrays, and run through the workflow's code, the pore map is identical to IPL's on all
 116 radius and tibia scans and all 21 patellae; run on the plain grid of the input AIM instead, as the code did before
 this rule, it differed from IPL's on 4 of the 137.
@@ -137,7 +137,7 @@ this rule, it differed from IPL's on 4 of the 137.
 ## Correcting masks in 3D Slicer
 
 Load `<base>_HU.nii.gz` and `<base>_compartments.seg.nrrd`, edit the trabecular (or the cortical) segment, save the
-segmentation, and run `ormir-bqrl redo <aim> <run_dir> --trab <saved .seg.nrrd>` (or `--cort`, or `--periosteal` for
+segmentation, and run `ipldt-ucsf redo <aim> <run_dir> --trab <saved .seg.nrrd>` (or `--cort`, or `--periosteal` for
 a corrected bone contour). What an edit recomputes:
 
 | Edited | Rule |
@@ -167,7 +167,7 @@ are ORMIR-XCT's, which were not compared with IPL. A run with no override is ide
 the parameters could be changed (checked on eleven real scans through both workflows, every volume voxel for voxel
 and every report value).
 
-| Stage | Parameters (104 in all; `ormir-bqrl params --describe` lists each with its IPL option) |
+| Stage | Parameters (104 in all; `ipldt-ucsf params --describe` lists each with its IPL option) |
 |---|---|
 | `autocontour` | ORMIR-XCT's `AutocontourKnee` periosteal parameters (`peri_s1_sigma` ... `peri_s4_close_radius`) and `component` (1 = the largest bone) |
 | `calibration` | `slope`, `intercept`, `mu_scaling`, `mu_water`: None = the AIM's own (processing log, else the header); `slope`, `intercept` and `mu_scaling` recalibrate the compartment separation, the autocontour and BMD (a `mu_scaling` that differs from the header's recomputes the HU image from the native data); `mu_water` is the HU scale; the report records the calibration used (`input_aim.calibration_effective`) |
@@ -183,28 +183,28 @@ and every report value).
 
 **Precedence**: the `--site` preset < a parameter file (`--params FILE`, JSON) < `--set STAGE.NAME=VALUE`
 (repeatable). A file may hold only the values to change, nested (`{"lh": {"laplace_eps": 0.5}}`) or dotted
-(`{"lh.laplace_eps": 0.5}`), or the complete set as `ormir-bqrl params` prints it, a run's `<base>_parameters.json`
+(`{"lh.laplace_eps": 0.5}`), or the complete set as `ipldt-ucsf params` prints it, a run's `<base>_parameters.json`
 or a run report. A complete set is its preset plus the values that differ from that preset's defaults: without
 `--site` its own preset is used, so `--params <run>/<base>_parameters.json` repeats the run exactly; with `--site` its
 changes apply to that site's preset; and a set written by `ipldt-pipeline` does not carry that workflow's own
-`seg.periosteal_mask` into ORMIR-BQRL (nor the reverse). An unknown name, or a value of the wrong type, out of range
+`seg.periosteal_mask` into ipldt-UCSF (nor the reverse). An unknown name, or a value of the wrong type, out of range
 or not among a parameter's choices, is a usage error (exit 2) that names the valid parameters; in Python the same
 checks run on every block, also one built directly.
 
 ```bash
-ormir-bqrl params                                   # the complete default set as JSON (--site radius for the radius preset)
-ormir-bqrl params --describe                        # a table: name, value, IPL option, what it does
-ormir-bqrl params --set lh.laplace_eps=0.5 --out my_params.json
-ormir-bqrl run  SCAN.AIM out/eps05 --set lh.laplace_eps=0.5 --set seg.cc_min_trab=100
-ormir-bqrl run  SCAN.AIM out/scripts_tbth --set morphometry.tbth_object=trab_seg
-ormir-bqrl run  SCAN.AIM out/custom --site radius --params my_params.json --set porosity.slice_fraction=0,10
-ormir-bqrl batch out/cohort *.AIM --params my_params.json
-ormir-bqrl redo SCAN.AIM out/eps05 --trab edited.seg.nrrd                     # keeps the run's parameters
-ormir-bqrl run  SCAN.AIM out/again --params out/eps05/SCAN_parameters.json    # repeats that run exactly
+ipldt-ucsf params                                   # the complete default set as JSON (--site radius for the radius preset)
+ipldt-ucsf params --describe                        # a table: name, value, IPL option, what it does
+ipldt-ucsf params --set lh.laplace_eps=0.5 --out my_params.json
+ipldt-ucsf run  SCAN.AIM out/eps05 --set lh.laplace_eps=0.5 --set seg.cc_min_trab=100
+ipldt-ucsf run  SCAN.AIM out/scripts_tbth --set morphometry.tbth_object=trab_seg
+ipldt-ucsf run  SCAN.AIM out/custom --site radius --params my_params.json --set porosity.slice_fraction=0,10
+ipldt-ucsf batch out/cohort *.AIM --params my_params.json
+ipldt-ucsf redo SCAN.AIM out/eps05 --trab edited.seg.nrrd                     # keeps the run's parameters
+ipldt-ucsf run  SCAN.AIM out/again --params out/eps05/SCAN_parameters.json    # repeats that run exactly
 ```
 
 ```python
-from ormir_bqrl import run
+from ipldt_ucsf import run
 from ipldt.params import Parameters
 run(aim, out, parameters={"lh.laplace_eps": 0.5, "step1": {"close2": 40}})          # overrides on the site preset
 P = Parameters.defaults("radius").override({"porosity.min_pore_voxels": 10})
@@ -236,7 +236,7 @@ size given with the AIM header's own value is the default's value (`equal_to_def
 observed setting is implemented): the `/seg_gauss` float32 arithmetic, the chamfer metric of the morphology,
 `-topology 6`, `-metric 11`, the contour trace and fill rules and `-curvature_smooth 1`, the power-of-two box and its
 mirror fill, the float-to-short truncation, the distance-transform engine's rules, the pore cascade's label encoding
-and `/hysteresis_threshold -unit 5`, and file-format facts. The preview figure's colour ranges are display settings.
+and `/hysteresis_threshold -unit 5`, and file-format facts. The preview figure's color ranges are display settings.
 
 ## Tb.Th
 
@@ -250,8 +250,8 @@ The paper's comparison with IPL uses the scripts' definition.
 
 ## Tests
 
-`pytest tests/test_ormir_bqrl_cli.py tests/test_ormir_bqrl_pipeline.py tests/test_ormir_bqrl_porosity.py
-tests/test_ormir_bqrl_slicer.py tests/test_porosity_grid.py tests/test_params.py` (synthetic AIMs and phantoms; the
+`pytest tests/test_ipldt_ucsf_cli.py tests/test_ipldt_ucsf_pipeline.py tests/test_ipldt_ucsf_porosity.py
+tests/test_ipldt_ucsf_slicer.py tests/test_porosity_grid.py tests/test_params.py` (synthetic AIMs and phantoms; the
 slow tests need non-public data and skip without it). `tests/test_porosity_grid.py` covers the pore cascade's grid:
 the rule on synthetic boxes and random rendered contours, and two phantoms on which the working grid changes the pore
 map while `pore_cascade_ipl_grid` gives the same map whatever grid the inputs are held on. `tests/test_params.py`

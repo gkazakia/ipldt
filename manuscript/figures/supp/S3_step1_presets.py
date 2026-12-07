@@ -1,4 +1,4 @@
-"""S3_step1_presets.py -- Supplementary Figure S3 of the ipldt / ORMIR-BQRL manuscript: each parameter of the
+"""S3_step1_presets.py -- Documentation figure D3 (docs/figures.md): each parameter of the
 compartment chain (STEP 1) on real data, with the tibia and radius presets compared.
 
 One ultradistal tibia and one ultradistal radius of the validation set, each run with its site's standard preset

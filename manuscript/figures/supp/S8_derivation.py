@@ -1,4 +1,5 @@
-"""S8_derivation.py -- Supplementary Figure S8: how one rule of the reimplementation was derived, shown as method.
+"""S8_derivation.py -- Documentation figure D8 (docs/figures.md): how one rule of the reimplementation was
+derived, shown as method.
 
 One worked example: the padding rule of IPL's Laplace-Hamming filter.  /fft_laplace_hamming pads each axis to
 the next power of two before the FFT, and two things had to be settled: where an odd pad places its extra voxel,

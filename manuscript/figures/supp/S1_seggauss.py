@@ -1,4 +1,4 @@
-"""S1_seggauss.py -- Supplementary Figure S1 of the ipldt / ORMIR-BQRL manuscript: IPL's /seg_gauss, which
+"""S1_seggauss.py -- Documentation figure D1 (docs/figures.md): IPL's /seg_gauss, which
 opens the compartment separation with a dense-bone estimate, and the effect of each of its parameters.
 
 Panels (every panel drawn from real data; the scan is the patella scan of Figure 2, XtremeCT II, 60.7 um):

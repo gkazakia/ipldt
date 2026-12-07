@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""fig6_porosity.py -- Figure 6 of the ipldt / ORMIR-BQRL manuscript: the cortical pore cascade (IPL's
+"""fig6_porosity.py -- Figure 5 of the ipldt / ipldt-UCSF manuscript: the cortical pore cascade (the IPL
 Burghardt, Bone 2010 block, which writes <base>_PORE.AIM) and cortical porosity Ct.Po, against IPL V5.42
 on the 137 scans of the validation set (21 patellae, 29 ultradistal radii, 29 ultradistal tibiae, 29
 diaphyseal radii, 29 diaphyseal tibiae).
@@ -14,18 +14,22 @@ Panels
   C  per-scan agreement over all 137 scans: differing pore voxels per scan on a symlog axis, scans grouped
      by site and ordered by decreasing count within a site (configuration B, bars), with the
      configuration-A count of every scan in the strip below.  Open circles mark identical maps.  The two
-     diaphyseal sites share the cohort color (as in Figures 3 and 5) but are bracketed separately.
+     diaphyseal sites share the cohort color (as in Supplementary Figure S1 and Figure 4) but are bracketed separately.
   D  Ct.Po, ipldt against IPL, configuration B: one marker per scan, identity line, OLS fit, slope, R^2,
      ICC(2,1) and the number of scans whose two values are equal ('identical' is kept for voxel maps).
   E  Bland-Altman of the same pairs: difference against mean, bias and 95 % limits of agreement.
   F  Ct.Po by site: IPL's value for every scan with ipldt's overlaid, so the reader sees the range the
      agreement holds over (the two diaphyseal sites in their own columns, their Ct.Po differs by 2.5x).
-Panel letters are bold capitals in the upper-left corner, as in Figures 2-5.  Every text is set in the
-figure's own font (no mathtext): powers of ten with Unicode superscripts.  The figure prints no scan
+2026-12-05 (fewer words on the page): titles without descriptions, one legend for A and B,
+one result line under A and under B, no summary block in C and no cohort legend under it, the statistics of D
+and E as in Figure 4's panels, no per-site footer.  Every number dropped from the page stays in the sidecar.
+Panel letters are bold capitals in the upper-left corner, as in Figures 2-4 and Supplementary Figure S1.  Every text
+is set in the figure's own font (no mathtext): powers of ten with Unicode superscripts.  The figure prints no scan
 identifier: the two displayed scans are named by their site only ('a diaphyseal tibia', 'an ultradistal
 tibia'); the record ids stay in the sidecar (A.id, B.id) for provenance, next to the printed label
 (printed_labels).  Slice numbers are printed
-1-based, as in Figure 3 (index z is "slice z + 1 of N"); the cache and the sidecar keep the 0-based index.
+1-based, as in the Laplace-Hamming figure (fig3_lh, Supplementary Figure S1): index z is "slice z + 1 of N"; the
+cache and the sidecar keep the 0-based index.
 
 CONFIGURATIONS.  A: IPL's cortical segmentation and IPL's rendered cortical contour are the input, so only
 the cascade itself is tested.  B: IPL's periosteal contour is the only input -- ipldt's compartment
@@ -126,7 +130,7 @@ EXPECT_SITES = {"patella": 21, "ultradistal radius": 29, "ultradistal tibia": 29
 
 #: The scan of panel A.  A diaphysis is chosen because the hysteresis step of the cascade is a no-op on a
 #: patella -- the weak-evidence label it grows into is empty on every patella of the cohort
-#: (ipldt/porosity.py) -- and this is the scan Supplementary Figure S9 follows stage by stage, so the two
+#: (ipldt/porosity.py) -- and this is the scan documentation figure D9 follows stage by stage, so the two
 #: figures show the same measurement.  The panel-B scan is not fixed here: it is whichever scan the records make worst.
 SCAN_A = "Diaphyseal/CKD/251016"
 ZOOM = 44                       # panel B: the window drawn, in voxels
@@ -143,7 +147,7 @@ def fmt(n):
 
 
 # ------------------------------------------------------------------------------------------------ style
-# Okabe-Ito (color-blind safe), the palette and the cohort assignment of Figures 3 and 5
+# Okabe-Ito (color-blind safe), the palette and the cohort assignment of Supplementary Figure S1 and Figure 4
 COHORTS = ["patella", "ultradistal radius", "ultradistal tibia", "diaphyseal"]
 COHORT_SHORT = {"patella": "patella", "ultradistal radius": "UD radius", "ultradistal tibia": "UD tibia",
                 "diaphyseal": "diaphyseal"}
@@ -153,7 +157,8 @@ COHORT_MARKER = {"patella": "o", "ultradistal radius": "^", "ultradistal tibia":
 COHORT_LEGEND = {"patella": "patella", "ultradistal radius": "ultradistal radius",
                  "ultradistal tibia": "ultradistal tibia", "diaphyseal": "diaphyseal radius / tibia"}
 # Panels C and F group by site: the two diaphyseal sites are 29 scans each at n = 137, and their Ct.Po differs
-# by a factor of 2.5, so they get their own bracket / column -- in the one cohort color, as in Figure 3.
+# by a factor of 2.5, so they get their own bracket / column -- in the one cohort color, as in the Laplace-Hamming
+# figure (fig3_lh, Supplementary Figure S1).
 SITES = ["patella", "ultradistal radius", "ultradistal tibia", "diaphyseal radius", "diaphyseal tibia"]
 SITE_COHORT = {"patella": "patella", "ultradistal radius": "ultradistal radius",
                "ultradistal tibia": "ultradistal tibia", "diaphyseal radius": "diaphyseal",
@@ -162,7 +167,7 @@ SITE_SHORT = {"patella": "patella", "ultradistal radius": "UD radius", "ultradis
               "diaphyseal radius": "D radius", "diaphyseal tibia": "D tibia"}
 SITE_TICK = {"patella": "patella", "ultradistal radius": "UD\nradius", "ultradistal tibia": "UD\ntibia",
              "diaphyseal radius": "D\nradius", "diaphyseal tibia": "D\ntibia"}
-C_BLUE, C_VERM = "#0072B2", "#D55E00"     # Okabe-Ito blue and vermilion, as in Figures 2-5
+C_BLUE, C_VERM = "#0072B2", "#D55E00"     # Okabe-Ito blue and vermilion, as in Figures 2-4 and Supplementary Figure S1
 INK, INK2, INK3, GRID, AXIS = "#1a1a1a", "#4d4d4d", "#8c8c8c", "#e3e3e3", "#c3c2b7"
 C_COMPART = "#e9e8e3"           # the cortical compartment
 C_BONE = "#b9b8b3"              # cortical bone (CORT_SEG)
@@ -302,9 +307,9 @@ def block(rows, cfg):
                ctpo_mean=float(val.mean()), ctpo_sd=float(val.std(ddof=1)),
                bias=float(d.mean()), sd_diff=float(d.std(ddof=1)), max_abs=float(np.abs(d).max()),
                identical_ctpo=int((d == 0).sum()), max_abs_rel_pct=float(np.abs(100 * d / ref).max()),
-               # porosity_AB_stats.py counts an exactly zero difference; Figure 5 and build_facts.py call a
-               # pair identical when it agrees to 12 significant digits.  Both are reported; the figure
-               # prints the exact one.
+               # porosity_AB_stats.py counts an exactly zero difference; Figure 4 (fig5_agreement) and
+               # build_facts.py call a pair identical when it agrees to 12 significant digits.  Both are
+               # reported; the figure prints the exact one.
                identical_ctpo_12sf=int((np.abs(d) <= 1e-12 * np.maximum(1.0, np.abs(ref))).sum()))
     out["loa"] = [out["bias"] - 1.96 * out["sd_diff"], out["bias"] + 1.96 * out["sd_diff"]]
     sl, ic, rr, _, _ = sstats.linregress(ref, val)
@@ -698,7 +703,7 @@ def pore_image(ax, compartment, cort_seg, ipl, ours, el, bar, lw=0.45, grid_line
 
 
 def draw(rows, stats, prop, N, A, sheets, check):
-    """The whole page, laid out in millimeters from its top-left corner (the geometry of S1-S9)."""
+    """The whole page, laid out in millimeters from its top-left corner (the geometry of D1-D9, supp/S1-S9)."""
     global FIG_H
     checks = []
     B_, A_ = stats["B"], stats["A"]
@@ -706,44 +711,33 @@ def draw(rows, stats, prop, N, A, sheets, check):
     w = b["window"]
 
     # ------------------------------------------------------------------ the columns, in millimeters
+    # 2026-12-05: A and B side by side at 54 mm with one legend for both on their right (it was one per panel)
     x0 = 3.0
-    gap = 5.0
-    col_w = (FIG_W - 2 * x0 - gap) / 2                      # A and B
-    img = 46.0
-    leg_w = col_w - img - 2.0
+    gap = 7.0
+    img = 54.0
+    col_w = img                                             # A and B: the image and the result line under it
+    xb = x0 + img + gap
+    x_leg = xb + img + 3.0
+    leg_w = FIG_W - x0 - x_leg
     w3 = (FIG_W - 2 * x0 - 2 * 6.0) / 3                     # D, E, F
     xs3 = [x0 + k * (w3 + 6.0) for k in range(3)]
-    xb = x0 + col_w + gap
     c_left = 20.5                                           # left margin of the panel-C axes (room for the 7-pt strip label)
     c_w = FIG_W - c_left - 3.0
     NOTE_DY, DESC_FS, NOTE_FS = 3.0, 7.0, 7.0
 
-    # ------------------------------------------------------------------ every description, wrapped first
+    # ------------------------------------------------------------------ the panel titles (2026-12-05: no descriptions)
     # the scans are named by their site only: the figure prints no scan identifier
     lab_a, lab_b = neutral_label(a["site_phrase"]), neutral_label(b["site_phrase"])
     D_ = {
-        "A": ("The pore map on one slice",
-              f"{lab_a} ({a['el'] * 1000:.1f} µm voxels), slice {a['slice'] + 1} of "
-              f"{a['slices']}: the slice with the most pore voxels in IPL's map"),
-        "B": ("What a difference looks like",
-              f"the largest cluster of differing voxels of the worst scan of configuration B "
-              f"({lab_b}), {w['win']} × {w['win']} voxels of slice {w['z'] + 1} of "
-              f"{b['slices']}; same colors as A, one square per voxel"),
-        "C": ("Differing pore voxels per scan, both configurations",
-              "every scan, grouped by site and ordered by decreasing configuration-B count within a "
-              "site; the strip below gives the configuration-A count of the same scan"),
-        "D": ("Ct.Po, ipldt against IPL",
-              "configuration B, one marker per scan; IPL's Ct.Po is its own pore map over its own rendered "
-              "cortical contour"),
-        "E": ("Bland–Altman of Ct.Po",
-              "the same pairs: difference against mean, with the bias and the 95% limits of agreement, "
-              "bias ± 1.96 SD"),
-        "F": ("Ct.Po by site",
-              "IPL's value for every scan (filled) with ipldt's overlaid (open ring): the range over which "
-              "the agreement holds; UD ultradistal, D diaphyseal"),
+        "A": ("The pore map on one slice", ""),
+        "B": ("The largest difference", ""),
+        "C": ("Differing pore voxels per scan", ""),
+        "D": ("Ct.Po, ipldt against IPL", ""),
+        "E": ("Bland–Altman of Ct.Po", ""),
+        "F": ("Ct.Po by site", ""),
     }
     WID = dict(A=col_w, B=col_w, C=FIG_W - 2 * x0, D=w3, E=w3, F=w3)
-    DESC = {k: wrap_mm(v[1], WID[k] - 3.6, DESC_FS) for k, v in D_.items()}
+    DESC = {k: (wrap_mm(v[1], WID[k] - 3.6, DESC_FS) if v[1] else []) for k, v in D_.items()}
 
     def desc_h(n):
         return 4.3 + n * DESC_FS / 72.0 * 25.4 * 1.15 + 0.7
@@ -752,49 +746,33 @@ def draw(rows, stats, prop, N, A, sheets, check):
     h2 = desc_h(len(DESC["C"]))
     h3 = desc_h(max(len(DESC[k]) for k in "DEF"))
 
-    # ------------------------------------------------------------------ every note, wrapped first
+    # ------------------------------------------------------------------ the result line under A and B, wrapped first
+    # (2026-12-05: one line each; the whole-volume and window counts and the Ct.Po values stay in the sidecar)
+    a_exact = a["A"]["mismatch"] == 0 and a["B"]["mismatch"] == 0
     NT = {
-        "A": [(f"whole volume: {fmt(a['A']['ipl'])} pore voxels in IPL's map, {fmt(a['B']['ours'])} in "
-               f"ipldt's, Ct.Po {a['ct_po_B']:.4f} against IPL's {a['ct_po_ipl']:.4f}", False, INK2),
-              (f"{a['A']['mismatch']} differing voxels in configuration A and {a['B']['mismatch']} in "
-               f"configuration B, of {fmt(a['A']['compared_voxels'])} compared "
-               f"(Dice {a['B']['dice']:.6f})", True, INK if a["B"]["mismatch"] == 0 else C_VERM)],
-        "B": [(f"this window: {fmt(b['ipl_pore_in_window'])} of IPL's pore voxels, {b['diff_in_window']} differing "
-               f"({b['ours_only_in_window']} ipldt only, {b['ipl_only_in_window']} IPL only)", False, INK2),
-              (f"whole volume: {fmt(b['B']['mismatch'])} differing voxels of "
-               f"{fmt(b['B']['compared_voxels'])} compared, on {w['slices_with_a_difference']} of "
-               f"{b['slices']} slices, in {fmt(w['clusters'])} clusters of which this is the largest "
-               f"({fmt(w['cluster_voxels'])} voxels, slices {w['cluster_z_range'][0] + 1}–"
-               f"{w['cluster_z_range'][1] + 1}); Dice {b['B']['dice']:.6f}; Ct.Po {b['ct_po_B']:.4f} against "
-               f"IPL's {b['ct_po_ipl']:.4f}", True, INK)],
+        "A": [("0 differing voxels in configurations A and B" if a_exact else
+               f"differing voxels: {fmt(a['A']['mismatch'])} in configuration A, {fmt(a['B']['mismatch'])} in B",
+               True, INK if a_exact else C_VERM)],
+        "B": [(f"{fmt(b['B']['mismatch'])} differing voxels in the whole scan; Dice {b['B']['dice']:.4f}", True, INK)],
     }
     NT = {k: [(ln, bold, col) for s, bold, col in v for ln in wrap_mm(s, col_w, NOTE_FS,
                                                                      "bold" if bold else "normal")]
           for k, v in NT.items()}
-    coh_lines = []
-    for c in SITES:
-        v = B_["by_site"].get(c)
-        if not v:
-            continue
-        coh_lines.append(f"{c} (n = {v['n']}): IPL Ct.Po {v['ctpo_ipl_mean']:.4f} ± "
-                         f"{v['ctpo_ipl_sd']:.4f}, range {v['ctpo_ipl_min']:.4f}–{v['ctpo_ipl_max']:.4f}"
-                         f"; configuration-B pore map identical to IPL's on {v['identical']}/{v['n']} scans")
+    # (2026-12-05: the per-site footer was removed; its values stay in the sidecar, F.by_site)
 
     # ------------------------------------------------------------------ the rows, in millimeters
     y_r1 = 1.0
     y_img1 = y_r1 + h1
     y_note1 = y_img1 + img + 1.8
     y_r2 = y_note1 + max(len(NT["A"]), len(NT["B"])) * NOTE_DY + 3.4
-    bar_h, strip_h = 33.0, 4.0
+    bar_h, strip_h = 24.0, 4.0                              # 2026-12-05: 33 -> 24 mm without the summary block
     y_bars = y_r2 + h2
     y_strip = y_bars + bar_h + 1.4
     y_brack = y_strip + strip_h + 1.2
-    y_legC = y_brack + 4.6
-    y_r3 = y_legC + 5.0 + 2.6
+    y_r3 = y_brack + 9.0                                    # (the cohort legend row under C was removed 2026-12-05)
     ax3 = 38.0
     y_ax3 = y_r3 + h3
-    y_note3 = y_ax3 + ax3 + 9.2
-    FIG_H = y_note3 + len(coh_lines) * NOTE_DY + 2.4
+    FIG_H = y_ax3 + ax3 + 10.0                              # room for the two-line site ticks of F and the x labels
     say(f"layout: rows at {y_r1:.1f} / {y_r2:.1f} / {y_r3:.1f} mm, figure {FIG_W:.0f} × {FIG_H:.1f} mm")
 
     fig = plt.figure(figsize=(FIG_W / 25.4, FIG_H / 25.4))
@@ -802,9 +780,11 @@ def draw(rows, stats, prop, N, A, sheets, check):
     def head(key, x, yt, wd):
         panel_letter(fig, x, yt, key)
         t1 = ftext(fig, x + 3.6, yt + 0.2, D_[key][0], fontsize=7.5, fontweight="bold", ha="left")
-        t2 = ftext(fig, x, yt + 4.3, "\n".join(DESC[key]), fontsize=DESC_FS, color=INK2, ha="left",
-                   linespacing=1.15)
-        checks.extend([(t1, x + 3.6, x + wd, D_[key][0]), (t2, x, x + wd, " ".join(DESC[key]))])
+        checks.append((t1, x + 3.6, x + wd, D_[key][0]))
+        if DESC[key]:
+            t2 = ftext(fig, x, yt + 4.3, "\n".join(DESC[key]), fontsize=DESC_FS, color=INK2, ha="left",
+                       linespacing=1.15)
+            checks.append((t2, x, x + wd, " ".join(DESC[key])))
 
     def notes(x, yt, wd, lines, fs=NOTE_FS):
         for i, (s, bold, col) in enumerate(lines):
@@ -828,13 +808,6 @@ def draw(rows, stats, prop, N, A, sheets, check):
     ax = ax_mm(fig, x0, y_img1 + (img - img_a) / 2, img, img_a)
     d_slice = pore_image(ax, A["A_compartment"], A["A_cort_seg"], A["A_ipl"], A["A_ours_B"], a["el"],
                          (5.0, "5 mm"), lw=0.2)
-    legend_at(x0 + img + 2.0, y_img1 + 2.0, leg_w, 24.0,
-              [patches.Patch(fc=C_COMPART, ec=AXIS, lw=0.4, label="cortical compartment"),
-               patches.Patch(fc=C_BONE, ec="none", label="cortical bone (CORT_SEG)"),
-               patches.Patch(fc=C_PORE, ec="none", label="IPL's PORE.AIM"),
-               Line2D([], [], color=C_BLUE, lw=0.9, label="ipldt's pore map (outline)"),
-               patches.Patch(fc=C_VERM, ec="none", label="differing voxels")],
-              loc="upper left", ncol=1, fontsize=7, handlelength=1.1, labelspacing=0.5)
     notes(x0, y_note1, col_w, NT["A"])
 
     # ============================================================================== B: the zoom
@@ -842,14 +815,17 @@ def draw(rows, stats, prop, N, A, sheets, check):
     ax = ax_mm(fig, xb, y_img1, img, img)
     d_zoom = pore_image(ax, A["B_compartment"], A["B_cort_seg"], A["B_ipl"], A["B_ours_B"], b["el"],
                         (0.5, "0.5 mm"), lw=0.45, grid_lines=True)
-    legend_at(xb + img + 2.0, y_img1 + 2.0, leg_w, 24.0,
-              [patches.Patch(fc=C_PORE, ec="none", label="in both pore maps"),
-               patches.Patch(fc=C_VERM, ec="none", label="in one map only"),
-               patches.Patch(fc=C_BONE, ec="none", label="cortical bone"),
-               patches.Patch(fc=C_COMPART, ec=AXIS, lw=0.4, label="rest of the compartment"),
-               Line2D([], [], color=C_BLUE, lw=0.9, label="ipldt's pore map")],
-              loc="upper left", ncol=1, fontsize=7, handlelength=1.1, labelspacing=0.5)
     notes(xb, y_note1, col_w, NT["B"])
+    # one legend for A and B, in the words of the figure legend (2026-12-05).  The fill is exactly the IPL pore map
+    # in both panels: A has no differing voxel and every differing voxel of the window of B is ipldt-only.
+    assert a_exact and b["ipl_only_in_window"] == 0, "the fill is no longer the whole IPL pore map: relabel it"
+    legend_at(x_leg, y_img1 + 2.0, leg_w, 24.0,
+              [patches.Patch(fc=C_COMPART, ec=AXIS, lw=0.4, label="cortical compartment"),
+               patches.Patch(fc=C_BONE, ec="none", label="cortical segmentation"),
+               patches.Patch(fc=C_PORE, ec="none", label="IPL pore map"),
+               Line2D([], [], color=C_BLUE, lw=0.9, label="ipldt pore map (outline)"),
+               patches.Patch(fc=C_VERM, ec="none", label="in one map only")],
+              loc="upper left", ncol=1, fontsize=7, handlelength=1.1, labelspacing=0.5)
 
     # ============================================================================== C: per-scan agreement
     head("C", x0, y_r2, FIG_W - 2 * x0)
@@ -883,11 +859,9 @@ def draw(rows, stats, prop, N, A, sheets, check):
     # symlog: a bar of value v sits at (linscale + log10 v) / (linscale + log10 top) of the axes height.
     # Solve that for the top which puts the tallest bar at 0.55, and round it up to a power of ten.
     vmax = max(float(mb.max()), 10.0)
-    top = 10.0 ** np.ceil((0.45 + np.log10(vmax)) / 0.55 - 0.45)
-    axc.set_ylim(-0.5, top)
-    # the axis runs well above the tallest bar so the summary has a clear band, but a tick is drawn only up
-    # to one decade above it: the empty band carries no labels that mean nothing
     tick_top = 10.0 ** np.ceil(np.log10(vmax))
+    top = tick_top                                          # 2026-12-05: no summary band above the bars
+    axc.set_ylim(-0.5, top)
     ticks = [t for t in (0, 1, 10, 100, 1e3, 1e4, 1e5, 1e6) if t <= tick_top]
     axc.yaxis.set_major_locator(FixedLocator(ticks))
     axc.yaxis.set_major_formatter(FixedFormatter([fmt(t) for t in ticks]))
@@ -899,21 +873,10 @@ def draw(rows, stats, prop, N, A, sheets, check):
     for sp in ("top", "right"):
         axc.spines[sp].set_visible(False)
     axc.set_ylabel("differing voxels per scan", labelpad=2, fontsize=7)
-    summary = (f"configuration B (bars): {fmt(B_['mismatch_total'])} differing voxels "
-               f"({fmt(B_['ours_only'])} ipldt only, {fmt(B_['ipl_only'])} IPL only) of "
-               f"{fmt(B_['compared_voxels'])} compared, over {fmt(B_['ipl_pore_voxels'])} pore voxels in "
-               f"IPL's maps; identical on {B_['identical']}/{B_['n']} scans, median "
-               f"{B_['median_mismatch']:.0f} per scan, worst {fmt(B_['max_mismatch'])}, "
-               f"smallest Dice {B_['dice_min']:.6f}\n"
-               f"configuration A (strip): {fmt(A_['mismatch_total'])} differing voxels of "
-               f"{fmt(A_['compared_voxels'])} compared; identical on {A_['identical']}/{A_['n']} scans\n"
-               + prop["sentence"])
-    lines = []
-    for para in summary.split("\n"):
-        lines += wrap_mm(para, c_w - 2.0, NOTE_FS)
-    t = axc.text(0.004, 0.98, "\n".join(lines), transform=axc.transAxes, fontsize=NOTE_FS, va="top",
-                 ha="left", color=INK, linespacing=1.3)
-    checks.append((t, c_left, FIG_W - 3.0, " ".join(lines)))
+    # 2026-12-05: the summary block was removed (its numbers stay in the sidecar, C.configuration_A / _B)
+    t = axc.text(0.004, 0.98, "configuration B", transform=axc.transAxes, fontsize=NOTE_FS, va="top",
+                 ha="left", color=INK2)
+    checks.append((t, c_left, FIG_W - 3.0, "configuration B"))
 
     axs = ax_mm(fig, c_left, y_strip, c_w, strip_h)
     axs.set_xlim(*xlim)
@@ -940,13 +903,7 @@ def draw(rows, stats, prop, N, A, sheets, check):
         lab = f"{c} ({n_})"
         t = ftext(fig, (xa_mm + xb_mm) / 2, y_brack + 1.0, lab, fontsize=NOTE_FS, ha="center", color=INK)
         checks.append((t, xa_mm - 0.5, xb_mm + 0.5, lab))
-    legend_at(x0, y_legC, FIG_W - 2 * x0, 5.0,
-              [patches.Patch(fc=COHORT_COLOR[c], ec="none",
-                             label=f"{COHORT_LEGEND[c]} (n = {B_['by_cohort'][c]['n']})") for c in present]
-              + [Line2D([], [], marker="o", ms=3.0, mfc="white", mec=INK2, mew=0.6, ls="none",
-                        label="0 differing voxels (identical)")],
-              loc="upper center", ncol=len(present) + 1, fontsize=7, handlelength=1.1, handleheight=0.8,
-              columnspacing=1.0)
+    # (2026-12-05: the cohort legend row was removed; the bracket labels name the sites)
 
     # ============================================================================== D: Ct.Po regression
     head("D", xs3[0], y_r3, w3)
@@ -977,10 +934,10 @@ def draw(rows, stats, prop, N, A, sheets, check):
     # R^2 and ICC to 7 decimals, as the facts sheet quotes them (6 would round 0.9999988 up to 0.999999)
     # scalars are 'equal', never 'identical' (the paper keeps that word for voxel maps with 0 differing voxels)
     # R² as a Unicode glyph, not mathtext: a mathtext superscript prints at 0.7 x the note size (< 6 pt)
+    # 2026-12-05: the statistics of Figure 4's regression panels (configuration A stays in the sidecar)
     txt = (f"slope {B_['slope']:.6f}\nR² {B_['r2']:.7f}\nICC {B_['icc']:.7f}\n"
-           f"equal {B_['identical_ctpo']}/{B_['n']}\n"
-           + (f"configuration A: equal\non {A_['identical_ctpo']}/{A_['n']} scans" if a_identity else
-              f"configuration A (×): equal\non {A_['identical_ctpo']}/{A_['n']}"))
+           f"equal {B_['identical_ctpo']}/{B_['n']}"
+           + ("" if a_identity else f"\nconfiguration A (×): equal on {A_['identical_ctpo']}/{A_['n']}"))
     axd.text(0.98, 0.03, txt, transform=axd.transAxes, ha="right", va="bottom", fontsize=NOTE_FS,
              color=INK, linespacing=1.15)
 
@@ -1014,8 +971,7 @@ def draw(rows, stats, prop, N, A, sheets, check):
     for sp in ("top", "right"):
         axe.spines[sp].set_visible(False)
     axe.text(0.035, 0.97, f"bias {sci(B_['bias'])}\nLoA {sci(B_['loa'][0])} to {sci(B_['loa'][1])}\n"
-                          f"largest |difference| {sci(B_['max_abs'])}\n"
-                          f"({B_['max_abs_rel_pct']:.4f}% of IPL's value)",
+                          f"max |rel.| {B_['max_abs_rel_pct']:.3f}%",
              transform=axe.transAxes, ha="left", va="top", fontsize=NOTE_FS, color=INK, linespacing=1.3,
              fontfamily=FONT_SUP)
 
@@ -1051,10 +1007,6 @@ def draw(rows, stats, prop, N, A, sheets, check):
                loc="upper right", frameon=False, fontsize=7, handlelength=1.0, labelspacing=0.32,
                handletextpad=0.5, borderaxespad=0.15)
 
-    for i, ln in enumerate(coh_lines):
-        t = ftext(fig, x0, y_note3 + i * NOTE_DY, ln, fontsize=NOTE_FS, ha="left", color=INK2)
-        checks.append((t, x0, FIG_W - x0, ln))
-
     bad = check_text_widths(fig, checks)
     printed_slices = dict(A_slice=a["slice"] + 1, B_slice=w["z"] + 1,
                           B_cluster_slices=[w["cluster_z_range"][0] + 1, w["cluster_z_range"][1] + 1],
@@ -1081,7 +1033,7 @@ def draw(rows, stats, prop, N, A, sheets, check):
 
 
 def check_text_widths(fig, items):
-    """Two checks, as in S1-S9: every registered text inside the span it was given, and every text of the
+    """Two checks, as in D1-D9 (supp/S1-S9): every registered text inside the span it was given, and every text of the
     figure -- axes texts, tick labels and legends included -- inside the page."""
     fig.canvas.draw()
     r = fig.canvas.get_renderer()

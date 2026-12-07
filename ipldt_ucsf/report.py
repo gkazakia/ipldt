@@ -1,4 +1,4 @@
-"""ormir_bqrl.report -- the ORMIR-BQRL report (schema "ormir-bqrl/1"): one dict, written as
+"""ipldt_ucsf.report -- the ipldt-UCSF report (schema "ipldt-ucsf/1"): one dict, written as
 <base>_report.json (nested), <base>_report.csv (Parameter,Value; ipldt.ormir.write_report's flattening) and
 <base>_report.md (headline table, provenance with the manual masks marked, the edit block of a redo, the
 parameter set, the file table, timings).  summary_row() is the one-line dict `batch` collects into
@@ -33,7 +33,7 @@ from ipldt import params as _pm
 
 from . import PRODUCT, __version__
 
-SCHEMA = "ormir-bqrl/1"
+SCHEMA = "ipldt-ucsf/1"
 
 SUMMARY_KEYS = ("BV_TV", "Tb_Th_mm", "Tb_Th_sd_mm", "Tb_Sp_mm", "Tb_Sp_sd_mm", "Tb_N_per_mm", "Ct_Th_mm", "Ct_Th_sd_mm")
 BMD_KEYS = ("Tb_BMD_mgHA_cm3", "Ct_BMD_mgHA_cm3")
@@ -87,7 +87,7 @@ def _version_of(module_name):
 
 
 def product_info():
-    """The product block: ORMIR-BQRL, ipldt, ORMIR-XCT, SimpleITK, itk, CuPy (None when absent), Python, platform."""
+    """The product block: ipldt-UCSF, ipldt, ORMIR-XCT, SimpleITK, itk, CuPy (None when absent), Python, platform."""
     return {"name": PRODUCT, "version": __version__, "ipldt_version": ipldt_version,
             "ormir_xct_version": _version_of("ormir_xct"), "simpleitk": _version_of("SimpleITK"),
             "itk": _version_of("itk"), "cupy": _version_of("cupy"),
@@ -145,14 +145,14 @@ def build_report(*, kind, loaded, masks, segmentation, morph, bmd, site, step1_p
                  map_units, compute_bmd, outputs, timing, started, duration_s, command=None, out_dir=None,
                  derived_from=None, edits=None, calibration_source=None, porosity=None, map_format="nifti",
                  resolved=None):
-    """The report dict (schema ormir-bqrl/1; ormir_bqrl/README.md, "Outputs").  `masks.provenance` carries a Prov per mask;
+    """The report dict (schema ipldt-ucsf/1; ipldt_ucsf/README.md, "Outputs").  `masks.provenance` carries a Prov per mask;
     `edits` is None for a run and the edit block of a redo; `porosity` is stage 5c's stages.Porosity (None when
     the pore cascade was not run); `resolved` is the run's ipldt.params.Resolved (the complete parameter set; None =
     the defaults of `site` with step1_params / dt_params)."""
     grid = loaded.grid
     R = resolved or _pm.resolve(site if site in _pm.SITES else "tibia", None,
                                 step1_params=None if site in _pm.SITES and step1_params == _pm.SITES[site] else step1_params,
-                                dt_params=dt_params, workflow="ormir_bqrl")
+                                dt_params=dt_params, workflow="ipldt_ucsf")
     P = R.params
     vs = float(P.morphometry.voxel_size_mm) if P.morphometry.voxel_size_mm is not None else float(grid.el[0])
     metrics = dict(morph.metrics)

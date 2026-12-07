@@ -798,7 +798,6 @@ def _kept(rule, text):
 DATA_ONLY = OrderedDict([
     ("patient_field_label", _rx(r"patient_nam[e]|Patient Nam[e]|\bpat_n[o]\b|\bPat-N[o]|\bBor[n]\b|Meas-Dat[e]|Eval-Dat[e]|"
                                 r"Index Patien[t]|Original Creation-Dat[e]|Process I[D]\b|\bAge:")),
-    ("internal_folder_ref", _rx(r"data/ipl_prob[e]s")),
 ])
 # Per-file exceptions, each with its reason (the rule still runs everywhere else).  None since 2026-09-26: the two
 # staging scripts build the scanner's versioned file names in code instead of spelling a version out.
@@ -806,8 +805,11 @@ ALLOW = {}
 # Synthetic VMS dates are allowed only in the parser tests, and only in the year 2000.
 SYNTHETIC_DATE_FILES = {"tests/test_validate_dataset_variants.py": "2000"}
 WORDING = _rx(r"\breplic(?:a|as|ated|ation)\b|\bbit[- ]exact\b|\bbit for bi[t]\b", re.I)
+# (2026-12-06) The GPU fix's two statements that the stamping in bounded launches gives the earlier release's maps
+# exactly (ipldt/gpu.py, tests/test_gpu_stamp_schedule.py) compare ipldt with its own earlier output, not with IPL.
 WORDING_OK = _rx(r"edge\s+replication|face slice replicated|replicate[ds]? (?:the )?(?:face|edge|border)|"
-                 r"reproduces the run bit for bit|self-consistency", re.I)
+                 r"reproduces the run bit for bit|self-consistency|"
+                 r"the map is the same bit for bit|the maps equal, bit for bit, the GPU output", re.I)
 EMAIL = _rx(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[A-Za-z0-9.-]+")
 EMAIL_OK = set()                    # no personal address is published (GitHub noreply addresses pass, see scan_text)
 TEXT_EXT = (".py", ".md", ".json", ".csv", ".svg", ".txt", ".toml", ".cfg", ".cff", ".yml", ".yaml", ".ini", ".html",

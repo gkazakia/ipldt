@@ -23,34 +23,10 @@
   "ipl_support_volume": 5951078,
   "colour_scale_max": 5
  },
- "spacing": {
-  "crop": {
-   "centres": 160,
-   "kept": 81,
-   "removed": 79,
-   "d_min": 2,
-   "d_max": 8,
-   "s_max": 3.570714214271425,
-   "map_max": 8,
-   "ipl_max": 8
-  },
-  "differing_voxels_whole_grid": 0,
-  "voxels_compared": 42230160,
-  "n_centres_volume": 1451013,
-  "n_centres_inside_contour": 1004081,
-  "n_centres_removed": 446932,
-  "diameters_volume": [
-   1,
-   19
-  ],
-  "map_support_volume": 13760672,
-  "ipl_support_volume": 13760672,
-  "colour_scale_max": 8
- },
  "figure": {
   "width_mm": 180.0,
-  "height_mm": 70.3,
-  "panel_mm": 23.46,
+  "height_mm": 40.7,
+  "panel_mm": 24.31,
   "crop_voxels": 48,
   "slice_index": 84,
   "window_origin_yx": [
@@ -78,16 +54,6 @@
    "voxel_size_mm": 0.06069973483681679,
    "Th_skew": 0.21459720910307425,
    "Th_kurtosis": -0.23034709907630635
-  },
-  "spacing": {
-   "Sp_mm": 0.4380003975404191,
-   "Sp_sd_mm": 0.17024678981328653,
-   "Sp_max_mm": 1.153294961899519,
-   "Sp_n_voxels": 13760672,
-   "valid_fraction": 0.9662921648135853,
-   "voxel_size_mm": 0.06069973483681679,
-   "Sp_skew": 0.6303471482060232,
-   "Sp_kurtosis": 0.290002365862124
   }
  }
 }

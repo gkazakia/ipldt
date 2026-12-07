@@ -289,7 +289,7 @@ for cfg in ("A", "B"):
         if k in b:
             put("pore.%s.%s" % (cfg, k), b[k], SRC_SUM)
     put("pore.%s.identical_ctpo_12sf" % cfg, BLK[cfg]["identical_ctpo_12sf"], SRC_REC,
-        "pairs identical to 12 significant digits (Figure 5 / build_facts convention); identical_ctpo counts exactly equal floats")
+        "pairs identical to 12 significant digits (Figure 4 (fig5_agreement) / build_facts convention); identical_ctpo counts exactly equal floats")
     for c, v in b.get("by_cohort", {}).items():
         put("pore.%s.by_cohort.%s" % (cfg, c.replace(" ", "_")), v, SRC_SUM)
     for sname in ("diaphyseal radius", "diaphyseal tibia"):

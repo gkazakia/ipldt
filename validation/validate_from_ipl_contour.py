@@ -40,7 +40,7 @@ and 34 all write TRAB_SEG as IPL_FNAME5 and then run /dt_thickness on it, croppe
 dt_thickness(TRAB_SEG) -- and for this cohort that is IPL's file <base>_TRAB_TH_old, NOT <base>_TRAB_TH.
 The filenames are the reverse of the intuitive reading: TRAB_TH_old holds the Script-32 (TRAB_SEG) map and
 TRAB_TH holds the whole-SEG one.  Reading them the other way round is exactly what misled this project, so
-the tables here never say 'old' or 'new': they say 'Tb.Th (whole SEG, as ORMIR-BQRL ships)' -- the Tb.Th
+the tables here never say 'old' or 'new': they say 'Tb.Th (whole SEG, as ipldt-UCSF ships)' -- the Tb.Th
 reported first here, because it is compared with IPL's delivered <base>_TRAB_TH and is what the shipped
 pipeline computes -- and 'Tb.Th (TRAB_SEG, Scripts 32/33/34)', the scripts' own definition, reported beside
 it and compared with IPL's <base>_TRAB_TH_old.  Both values are computed and stored under the historical
@@ -166,12 +166,12 @@ MASKS = ("cort", "trab")
 SEGS = ("SEG", "TRAB_SEG", "CORT_SEG")
 MAPS = ("TRAB_TH", "TRAB_SP", "TRAB_1N", "CORT_TH", "TRAB_TH_old")
 # The Tb.Th reported first here is the whole-SEG one, compared with IPL's delivered file <base>_TRAB_TH -- what the
-# shipped ORMIR-BQRL pipeline computes.  The definition Scripts 32 / 33 / 34 compute (/dt_thickness on TRAB_SEG, which
+# shipped ipldt-UCSF pipeline computes.  The definition Scripts 32 / 33 / 34 compute (/dt_thickness on TRAB_SEG, which
 # for this cohort is IPL's file <base>_TRAB_TH_old -- the filenames are the REVERSE of the intuitive reading, see the
 # module docstring) is reported beside it.  The dict KEYS 'TbTh' / 'TbTh_old' are historical identifiers kept so that the
 # stored records, sample_means.csv and the downstream scripts keep working; only the labels say what each one is.
 METRICS = (("BVTV", "BV/TV", "-", None),
-           ("TbTh", "Tb.Th (whole SEG, as ORMIR-BQRL ships)", "mm", "TRAB_TH"),
+           ("TbTh", "Tb.Th (whole SEG, as ipldt-UCSF ships)", "mm", "TRAB_TH"),
            ("TbSp", "Tb.Sp", "mm", "TRAB_SP"), ("TbN", "Tb.N", "1/mm", "TRAB_1N"), ("CtTh", "Ct.Th", "mm", "CORT_TH"),
            ("TbTh_old", "Tb.Th (TRAB_SEG, Scripts 32/33/34)", "mm", "TRAB_TH_old"))
 LOG_KEYS = {"bvtv": "BVTV", "bv_tv": "BVTV", "bv/tv": "BVTV", "tbth": "TbTh", "tbth_mm": "TbTh", "tb_th_mm": "TbTh", "tb.th": "TbTh",
@@ -179,7 +179,7 @@ LOG_KEYS = {"bvtv": "BVTV", "bv_tv": "BVTV", "bv/tv": "BVTV", "tbth": "TbTh", "t
             "tb.n": "TbN", "ctth": "CtTh", "ctth_mm": "CtTh", "ct_th_mm": "CtTh", "ct.th": "CtTh", "tbth_old": "TbTh_old", "tbth_old_mm": "TbTh_old",
             "tb_th_old_mm": "TbTh_old"}                     # names IPL's printed values may carry -> METRICS keys
 TBTH_LEGEND = (
-    "Tb.Th is reported under BOTH definitions.  **Tb.Th (whole SEG, as ORMIR-BQRL ships)** is dt_thickness of the whole SEG "
+    "Tb.Th is reported under BOTH definitions.  **Tb.Th (whole SEG, as ipldt-UCSF ships)** is dt_thickness of the whole SEG "
     "cropped to the trabecular gobj, what the shipped pipeline computes, compared with IPL's delivered file "
     "`<base>_TRAB_TH`; it is the one reported first here.  **Tb.Th (TRAB_SEG, Scripts 32/33/34)** is what Scanco's "
     "evaluation scripts compute -- /dt_thickness on TRAB_SEG (IPL_FNAME5) cropped to the same gobj -- and it is compared "

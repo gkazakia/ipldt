@@ -1,21 +1,25 @@
-"""fig2_step1.py -- Figure 2 of the ipldt / ORMIR-BQRL manuscript: the cortical / trabecular compartment
-separation (the reimplementation of IPL Script 32 STEP 1) stage by stage on one patella scan, and the agreement
-of the final compartment masks on all 137 scans.
+"""fig2_step1.py -- Figure 2 of the ipldt / ipldt-UCSF manuscript: the cortical / trabecular compartment
+separation (the reimplementation of the compartment-separation part of IPL Script 32) stage by stage on one
+patella scan.
 
 Panels A-H: one mid-slice of a patella scan (XtremeCT II, 60.7 um).  Fill = the voxels IPL V5.42 exported for
-that stage of its own evaluation; blue outline = ipldt's result for the same stage, run end to end from the
+that stage of its own evaluation; blue outline = the ipldt result for the same stage, run end to end from the
 greyscale and the same periosteal contour with the standard tibia parameters; orange = voxels that differ (none).
 Under each panel: the number of differing voxels of the WHOLE stage volume (compared by global voxel position)
 and the voxel count of the stage.
-Panel I: the final cortical and trabecular masks of all 137 scans -- the size of IPL's masks and, per scan, the
-number of voxels in which ipldt's mask differs (0 on every scan).
+Panel I (the agreement per scan over the 137 scans: IPL's voxel counts and the differing voxels of ipldt's compartment
+masks on the 21 patellae, the only scans for which IPL exported the masks, and of its rendered compartment contours
+on the 116 radius / tibia scans) was removed on 2026-12-05 (the 0-voxel results are reported in the text); that
+agreement is still computed, asserted against facts.json, and written to the sidecars.
 
 Run from the repository root in the `ormir` environment (numpy, scipy, numba, matplotlib; no GPU needed):
 
     python manuscript/figures/fig2_step1.py [--recompute]
 
 Writes manuscript/figures/fig2_step1.png (300 dpi) and fig2_step1.svg, with the sidecars
-fig2_step1_numbers.json (every number drawn) and fig2_step1_scans.csv (the 137 rows of panel I).
+fig2_step1_numbers.json (every number drawn, and in its scans block the agreement over the 137 scans) and
+fig2_step1_scans.csv (one row per scan: the compartment masks of the 21 patellae and the rendered compartment
+contours of the 116 radius / tibia scans, as its column compared says).
 The slice crops and stage comparisons of panels A-H are cached in manuscript/figures/cache/ after the first run
 (about 2 min: 32 AIM exports read, the ipldt chain run once, the two renderings computed); --recompute redoes it.
 
@@ -26,7 +30,7 @@ Inputs (read only):
   * validation/results/oslh_auto_vN/records/<Group>_<Study>_<n>.json (62 radius / tibia scans, configuration B) and
     validation/results/oslh_noedit_vN/records/<Group>_<Study>_<n>.json (the 54 diaphyseal scans of the second set):
     116 radius / tibia scans, the list of manuscript/facts/facts.json (Diaphyseal_CKD_991161 is not part of it);
-  * manuscript/facts/facts.json: every pooled and per-site number of panel I is asserted against it.
+  * manuscript/facts/facts.json: every pooled and per-site 137-scan number is asserted against it.
 Nothing under ipldt/ is modified: every ipldt number comes from calling ipldt.step1 / ipldt.contour on IPL's files.
 """
 from __future__ import annotations
@@ -88,7 +92,9 @@ PANELS = [
     ("29_trabfinal", "H", "Trabecular mask", "periosteal region minus\ncortical mask"),
 ]
 
-# panel I: site groups in drawing order (the order of Figures 3, 5 and 6) and their labels; the n is filled in from the data
+# the 137 scans of the sidecars (no panel since panel I was removed; the patellae compared by their compartment masks,
+# the radius / tibia scans by their rendered contours): site groups in the order of fig3_lh, fig5_agreement, and
+# fig6_porosity, and their labels; the n is filled in from the data
 SITES = [("patella", "patella"), ("UD radius", "ultradistal radius"), ("UD tibia", "ultradistal tibia"),
          ("D radius", "diaphyseal radius"), ("D tibia", "diaphyseal tibia")]
 N_SITE = {"patella": 21, "UD radius": 29, "UD tibia": 29, "D radius": 29, "D tibia": 29}     # n = 137
@@ -99,7 +105,6 @@ N_SITE = {"patella": 21, "UD radius": 29, "UD tibia": 29, "D radius": 29, "D tib
 C_BLUE, C_ORANGE = "#0072B2", "#D55E00"
 C_INK, C_INK2, C_MUTED, C_GRID, C_AXIS = "#0b0b0b", "#52514e", "#898781", "#e1e0d9", "#c3c2b7"
 C_FILL = "#b9b8b3"           # IPL's export (panels A-H)
-C_CORT, C_TRAB = "#52514e", "#b9b8b3"   # IPL's cortical / trabecular mask (panel I)
 C_PERI = "#c3c2b7"           # periosteal outline reference
 plt.rcParams.update({
     "font.family": "sans-serif", "font.sans-serif": ["Arial", "Helvetica", "DejaVu Sans"],
@@ -204,7 +209,9 @@ def compute_stages():
 
 
 def load_scans():
-    """One row per scan (137): site, IPL's final mask sizes and the differing voxels of ipldt's masks."""
+    """One row per scan (137): site, IPL's voxel counts and the differing voxels of ipldt's -- the compartment masks
+    (STEP 1 rasters) of the 21 patellae, the only scans for which IPL exported them, and the rendered compartment
+    contours of the 116 radius / tibia scans (column compared)."""
     rows = []
     for f in sorted(glob.glob(os.path.join(PATELLA_RECORDS, "*.json"))):
         d = json.load(open(f))
@@ -237,7 +244,7 @@ def load_scans():
 
 
 def check_facts(scans):
-    """Every pooled / per-site number panel I draws must equal manuscript/facts/facts.json (the paper's numbers)."""
+    """Every pooled / per-site 137-scan number must equal manuscript/facts/facts.json (the paper's numbers)."""
     f = json.load(open(FACTS_JSON))["facts"]
     pat = [r for r in scans if r["site"] == "patella"]
     osl = [r for r in scans if r["site"] != "patella"]
@@ -259,7 +266,7 @@ def check_facts(scans):
                          f"B.site.{key}.rendering.{part}.mismatches": sum(r[f"{part}_diff"] for r in rs),
                          f"B.site.{key}.rendering.{part}.voxels_ipl": sum(r[f"{part}_ipl"] for r in rs)})
     bad = {k: (f[k]["value"], v) for k, v in want.items() if f[k]["value"] != v}
-    assert not bad, f"panel I disagrees with facts.json: {bad}"
+    assert not bad, f"the patella masks / radius-tibia rendered contours disagree with facts.json: {bad}"
     say(f"facts check: {len(want)} keys of facts.json reproduced exactly")
     return sorted(want)
 
@@ -291,7 +298,8 @@ def load_cache():
 
 
 # ------------------------------------------------------------------------------------------------ drawing
-FIG_W, FIG_H = 180.0, 128.0          # mm (2026-10-17: 133 -> 128 after the footnotes under panel I were removed)
+FIG_W, FIG_H = 180.0, 128.0          # mm; draw() resets FIG_H to the height of panels A-H and their legend
+                                     # (2026-12-05: panel I removed; 2026-10-17: 133 -> 128 without its footnotes)
 
 
 def ax_mm(fig, x, y_top, w, h):
@@ -315,18 +323,20 @@ def fmt(n):
 
 
 def draw(R, scans):
+    global FIG_H
     N, IPL, OURS = R["numbers"], R["ipl"], R["ours"]
     idx = {t: i for i, t in enumerate(TAGS32)}
     H, W = IPL[0].shape
-    fig = plt.figure(figsize=(FIG_W / 25.4, FIG_H / 25.4))
-    checks = []
-
     # ---------------------------------------------------------------- panels A-H: 2 rows x 4 columns
     ncol, x_left, gap, title_h, note_h = 4, 2.0, 3.6, 9.6, 6.6
     pw = (FIG_W - 2 * x_left - (ncol - 1) * gap) / ncol
     ph = pw * H / W
     row_h = title_h + ph + note_h
     y0 = 0.8
+    y_leg = y0 + 2 * row_h + 1.0 + 0.2                # the legend row under panels A-H
+    FIG_H = y_leg + 3.0 + 0.8                         # the page ends under the legend (panel I removed 2026-12-05)
+    fig = plt.figure(figsize=(FIG_W / 25.4, FIG_H / 25.4))
+    checks = []
     peri = IPL[idx["00_all"]]
     for k, (tag, letter, title, what) in enumerate(PANELS):
         r, c = divmod(k, ncol)
@@ -380,10 +390,9 @@ def draw(R, scans):
             ya = 1 - (yt + title_h + ph / 2) / FIG_H
             fig.add_artist(patches.FancyArrowPatch((xa0, ya), (xa1, ya), transform=fig.transFigure, arrowstyle="-|>",
                                                    mutation_scale=7, lw=0.7, color=C_INK2))
-    # legend of panels A-H
-    y_leg = y0 + 2 * row_h + 1.0 + 0.2
-    handles = [patches.Patch(fc=C_FILL, ec="none", label="IPL's result for the stage (fill)"),
-               Line2D([], [], color=C_BLUE, lw=1.0, label="ipldt's result for the stage (outline)"),
+    # legend of panels A-H (its row y_leg is fixed above)
+    handles = [patches.Patch(fc=C_FILL, ec="none", label="IPL result for the stage (fill)"),
+               Line2D([], [], color=C_BLUE, lw=1.0, label="ipldt result for the stage (outline)"),
                patches.Patch(fc=C_ORANGE, ec="none", label="voxels that differ (none in any panel)"),
                Line2D([], [], color=C_PERI, lw=0.8, label="periosteal contour")]
     axl = ax_mm(fig, x_left, y_leg, FIG_W - 2 * x_left, 3.0)
@@ -391,81 +400,8 @@ def draw(R, scans):
     axl.legend(handles=handles, loc="center", ncol=4, frameon=False, fontsize=7, handlelength=1.6,
                columnspacing=1.6, handletextpad=0.6, borderaxespad=0)
 
-    # ---------------------------------------------------------------- panel I: the 137 scans
-    yI = y_leg + 9.0                                   # 2026-10-17: more white space between the A-H legend and panel I
-    xl, xr = 15.0, FIG_W - 2.0
-    n = len(scans)
-    ftext(fig, x_left, yI, "I", fontsize=9, fontweight="bold", ha="left")
-    ftext(fig, x_left + 3.4, yI + 0.25, f"Final compartment masks, all {n} scans", fontsize=7.5, fontweight="bold", ha="left")
-    axh = ax_mm(fig, xr - 60.0, yI - 0.2, 60.0, 3.4)
-    axh.axis("off")
-    axh.legend(handles=[patches.Patch(fc=C_CORT, label="IPL cortical mask"), patches.Patch(fc=C_TRAB, label="IPL trabecular mask")],
-               loc="center right", ncol=2, frameon=False, fontsize=7, handlelength=1.2, columnspacing=1.2,
-               handletextpad=0.5, borderaxespad=0)
-    lane_top, lane_h = yI + 4.6, 7.0                       # the site labels and their brackets, above the bars
-    bar_top, bar_h = lane_top + lane_h, 24.0
-    axb = ax_mm(fig, xl, bar_top, xr - xl, bar_h)
-    xs = np.arange(n)
-    cort = np.array([r["cort_ipl"] for r in scans]) / 1e6
-    trab = np.array([r["trab_ipl"] for r in scans]) / 1e6
-    axb.bar(xs, cort, width=0.8, color=C_CORT, lw=0)
-    axb.bar(xs, trab, bottom=cort + 0.3, width=0.8, color=C_TRAB, lw=0)      # 0.3 M gap = the surface gap
-    axb.set_xlim(-0.7, n - 0.3)
-    ymax = 60.0
-    assert (cort + trab).max() < ymax, (cort + trab).max()
-    axb.set_ylim(0, ymax)
-    axb.set_yticks(np.arange(0, 61, 10))
-    axb.set_ylabel("mask voxels (millions)", fontsize=7, labelpad=3)
-    axb.set_xticks([])
-    axb.tick_params(axis="y", length=2, pad=1.5, labelsize=7)
-    axb.grid(True, axis="y", color=C_GRID, lw=0.4)
-    axb.set_axisbelow(True)
-    for s in ("top", "right"):
-        axb.spines[s].set_visible(False)
-    axb.spines["bottom"].set_color(C_AXIS)
-    axb.spines["left"].set_color(C_AXIS)
-    # site groups: separators + labels along the top of the bar axes
-    bounds, i0 = [], 0
-    for s, lab in SITES:
-        k = sum(r["site"] == s for r in scans)
-        bounds.append((s, f"{lab}\n(n = {k})", i0, i0 + k - 1))
-        i0 += k
-    axg = ax_mm(fig, xl, lane_top, xr - xl, lane_h)          # the label lane shares the bar axes' x scale
-    axg.set_xlim(-0.7, n - 0.3)
-    axg.set_ylim(0, 1)
-    axg.axis("off")
-    for j, (s, lab, a, b) in enumerate(bounds):
-        if j:
-            axb.axvline(a - 0.5, color=C_AXIS, lw=0.5, ls=(0, (2, 2)))
-        axg.plot([a - 0.35, a - 0.35, b + 0.35, b + 0.35], [0.22, 0.08, 0.08, 0.22], color=C_AXIS, lw=0.6)
-        tg = axg.text((a + b) / 2, 0.3, lab, ha="center", va="bottom", fontsize=7, color=C_INK2, linespacing=1.1)
-        checks.append((tg, xl, xr, "site label " + s))
-    # the strip: differing voxels per scan, two rows, with its header in the gap under the bars
-    strip_top, cell_h = bar_top + bar_h + 4.4, 3.2
-    n_exact_c = sum(r["cort_diff"] == 0 for r in scans)
-    n_exact_t = sum(r["trab_diff"] == 0 for r in scans)
-    hd = ftext(fig, xl, strip_top - 0.9, "Differing voxels per scan, ipldt vs IPL (white cell = 0)", fontsize=7,
-               fontweight="bold", ha="left", va="bottom")
-    ftext(fig, xr, strip_top - 0.9, f"0 in {n_exact_c} of {n} cortical and {n_exact_t} of {n} trabecular masks",
-          fontsize=7, color=C_INK2, ha="right", va="bottom")
-    axs = ax_mm(fig, xl, strip_top, xr - xl, 2 * cell_h)
-    axs.set_xlim(-0.7, n - 0.3)
-    axs.set_ylim(0, 2)
-    axs.axis("off")
-    # 137 cells of 1.2 mm are too narrow for a 7-pt numeral: a cell is white for 0 and vermilion otherwise, with its
-    # count printed above the strip (the convention of Figure 5F)
-    for row, key in ((1, "cort_diff"), (0, "trab_diff")):
-        for i, r in enumerate(scans):
-            d = r[key]
-            axs.add_patch(patches.Rectangle((i - 0.5, row + 0.06), 1.0, 0.88, fc="white" if d == 0 else C_ORANGE,
-                                            ec=C_AXIS, lw=0.3))
-            if d:
-                axs.text(i, 2.05, f"{d}", ha="center", va="bottom", fontsize=7, color=C_ORANGE)
-    for row, lab in ((1, "cortical"), (0, "trabecular")):
-        ftext(fig, xl - 0.9, strip_top + (2 - row - 0.5) * cell_h, lab, fontsize=7, color=C_INK2, ha="right", va="center")
-    # (2026-10-17: the two footnote lines under the strip were removed at the authors' request; the pooled totals
-    # stay in fig2_step1_numbers.json)
-    checks += [(hd, xl, xr, "strip header")]
+    # (2026-12-05: panel I removed, the voxel counts and differing voxels per scan of the patella masks and of the
+    # radius / tibia rendered contours)
     check_text_widths(fig, checks)
     return fig
 
@@ -504,7 +440,16 @@ def main():
                all_stages=N["stages"], slice_differing=N["slice_differing"], thresholds=N["thresholds"],
                params=N["params"], largest_component_stage17=N["largest_17"], n_components_stage17=N["n_components_17"],
                ipldt_seconds_step1_this_scan=N["ipldt_seconds_step1"],
-               scans=dict(n=len(scans), n_exact_cort=sum(r["cort_diff"] == 0 for r in scans),
+               # what each scan's row compares (column compared of the CSV): IPL exported the compartment masks of the
+               # patellae only, so the radius / tibia scans are compared by their rendered contours; the counts and
+               # totals of this block pool the two
+               scans=dict(n=len(scans),
+                          compared={c: sum(r["compared"] == c for r in scans)
+                                    for c in sorted({r["compared"] for r in scans})},
+                          note="patellae: the compartment masks (STEP 1 rasters); radius / tibia: the rendered "
+                               "compartment contours (IPL exported no masks for these scans); the counts and totals "
+                               "below pool the two",
+                          n_exact_cort=sum(r["cort_diff"] == 0 for r in scans),
                           n_exact_trab=sum(r["trab_diff"] == 0 for r in scans),
                           differing_cort_total=sum(r["cort_diff"] for r in scans),
                           differing_trab_total=sum(r["trab_diff"] for r in scans),

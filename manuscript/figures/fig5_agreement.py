@@ -1,17 +1,17 @@
-"""fig5_agreement.py -- Figure 5 of the ipldt / ORMIR-BQRL manuscript: end-to-end agreement with IPL V5.42, n = 137.
+"""fig5_agreement.py -- Figure 4 of the ipldt / ipldt-UCSF manuscript: end-to-end agreement with IPL V5.42, n = 137.
 
 Twelve panels (A-L), 180 mm wide (two-column), 300 dpi PNG + SVG:
   A-E  regression of ipldt on IPL in configuration B (the whole chain from IPL's periosteal contour): BV/TV, Tb.Th,
        Tb.Sp, Tb.N, Ct.Th
   F    configuration A (IPL's segmentation and contours in; ipldt's distance-transform engine out): differing voxels
-       per scan and map (4 maps x 137 scans) -- 0 everywhere but one cell
+       per scan and map (4 maps x 137 scans) -- 0 in every cell
   G-K  Bland-Altman of the same five metrics (difference ipldt - IPL against the mean of the two; bias, 95 % limits
        of agreement)
   L    configuration B, Laplace-Hamming segmentation: differing voxels per scan, by cohort
 
 The validation set: n = 137 (patella 21; ultradistal and diaphyseal radius and tibia 29 each).
 The figure pools the two diaphyseal sites as one cohort (n = 58), with the same Okabe-Ito color
-as Figures 3 and 6.
+as Supplementary Figure S1 and Figure 5.
 
 Every number is regenerated here from the validation records (never from figure sidecars):
   patella, configuration A voxel counts   validation/results/records.json (105 = 21 subjects x 5 maps)
@@ -25,10 +25,11 @@ difference is below 1e-12 relative is 'equal', printed "equal N/137"; 'identical
 voxels) and are cross-checked against facts.json at the end of the run; every
 number the figure prints is also checked against facts.json (fig5_agreement_numbers.json, 'checks').
 
-Tables 2 and 3 (manuscript/tables/table2_modules.*, table3_metrics.*) are written from facts.json and, for the cortical
+Table 2 (manuscript/tables/table3_metrics.*) and the repository table table2_modules.* (not in the paper) are
+written from facts.json and, for the cortical
 pore map and Ct.Po rows, from manuscript/facts/FACTS_BMD_CTPO.json (keys named in the last column).
-With IPLDT_TABLE3_PROPOSAL=1 a proposal for per-site rows of Table 3 is also written to manuscript/drafts/ (not part of
-Table 3).
+With IPLDT_TABLE3_PROPOSAL=1 a proposal for per-site rows of Table 2 is also written to manuscript/drafts/ (not part of
+Table 2).
 
 Run from the repository root with the ormir python:
     set PYTHONUTF8=1
@@ -425,7 +426,7 @@ def draw_seg_strip(ax, scans, letter, seed=7):
     ax.set_xticklabels(["patella", "UD\nradius", "UD\ntibia", "diaph."])
     ax.set_xlim(-0.6, len(COHORTS) - 0.4)
     ax.set_yticks([0, 1, 10, 100, 1000, 10000, 100000])
-    # plain numbers with comma thousands separators, as Figures 3C and 6C print them
+    # plain numbers with comma thousands separators, as Supplementary Figure S1C and Figure 5C print them
     ax.set_yticklabels([fmt_int(t) for t in (0, 1, 10, 100, 1000, 10000, 100000)])
     ax.yaxis.set_minor_locator(matplotlib.ticker.NullLocator())
     ax.set_ylim(-0.6, 2e6)
@@ -572,18 +573,19 @@ def table2_modules(facts):
             f"{F(f'B.pooled.map.{mk}.exact_scans')}/{F(f'B.pooled.map.{mk}.n_scans')}", "— (value map)", f"B.pooled.map.{mk}.*")
     row("Metrics (BV/TV, Tb.Th, Tb.Sp, Tb.N, Ct.Th, Ct.Po)", "IPL evaluation statistics (mean of each map inside its contour; Tb.N = 1 / mean of the 1/Tb.N map; "
         "Ct.Po = pore-map voxels / rendered cortical contour voxels)",
-        "Table 3 and Figures 5 and 6", F("metrics.B.pooled.BVTV.n"), "—", "—", "—", "—", "metrics.B.pooled.*")
+        "the paper's Table 2 and Figures 4 and 5", F("metrics.B.pooled.BVTV.n"), "—", "—", "—", "—", "metrics.B.pooled.*")
     row("Outputs", "report JSON / CSV, masks and maps as NIfTI or AIM, 3D Slicer segmentation and labelmap, manual-correction re-entry",
         "—", "—", "—", "—", "—", "—", "software.outputs")
     notes = [
         "Voxels are compared by global position over the union of the two grids; a scan is identical when 0 voxels differ. "
         "Dice is given for binary masks and segmentations only. Configuration A: IPL's segmentation and contours in; ipldt's distance-transform "
         "engine and cortical pore cascade out. Configuration B: IPL's periosteal contour in; ipldt's compartment separation, contour rendering, "
-        "Laplace–Hamming segmentation, cortical pore cascade and distance transforms out. Radius / tibia compartment masks are compared through their rendered contours "
+        "Laplace–Hamming segmentation, cortical pore cascade, and distance transforms out. Radius / tibia compartment masks are compared through their rendered contours "
         f"(the same files verify STEP 1 and the contour rendering for those {N_OSLH} scans).",
     ]
     write_table(rows, list(rows[0].keys()), os.path.join(TABLES_DIR, "table2_modules"),
-                f"Table 2. Modules of ipldt, the IPL commands each reimplements and the voxel-level agreement with IPL V5.42 (n = {N}).",
+                f"Modules of ipldt, the IPL commands each reimplements, and the voxel-level agreement with IPL V5.42 (n = {N}); "
+                "a repository table, not in the paper.",
                 notes)
     return rows
 
@@ -632,7 +634,7 @@ def table3_metrics(facts):
             ("Largest relative difference (%)", f"{F(q + '.max_abs_rel_pct'):.4f}"),
             ("Equal (12 s.f.)", f"{F(q + '.identical_ctpo')}/{n}"),
             ("facts key", f"FACTS_BMD_CTPO: {q}.*")]))
-    # compartmental BMD is not part of the paper's validation (ORMIR-BQRL computes it with ORMIR-XCT bmd_masked)
+    # compartmental BMD is not part of the paper's validation (ipldt-UCSF computes it with ORMIR-XCT bmd_masked)
     pb = "A.patella.BVTV.printed"
     n_pr, n_ok = F(pb + ".n_with_value"), F(pb + ".agree_after_rounding")
     notes = [
@@ -651,12 +653,12 @@ def table3_metrics(facts):
         f"{F('ctpo.printed.reproduced_3dp')} of those).",
     ]
     write_table(rows, list(rows[0].keys()), os.path.join(TABLES_DIR, "table3_metrics"),
-                "Table 3. Scalar bone morphometry metrics of ipldt against IPL V5.42.", notes)
+                "Table 2. Scalar bone morphometry metrics of ipldt against IPL V5.42.", notes)
     return rows
 
 
 def table3_per_site_proposal(facts):
-    """A PROPOSAL, not part of Table 3: configuration-B rows for each of the four radius / tibia sites, from the
+    """A PROPOSAL, not part of Table 2: configuration-B rows for each of the four radius / tibia sites, from the
     facts.json metrics.B.site.* keys, written to manuscript/drafts/ for the authors to decide on."""
     F = lambda k: fval(facts, k)  # noqa: E731
     rows = []
@@ -669,8 +671,8 @@ def table3_per_site_proposal(facts):
     cols = list(rows[0].keys())
     stem = os.path.join(DRAFTS_DIR, "table3_per_site_proposal_n137")
     os.makedirs(DRAFTS_DIR, exist_ok=True)
-    lines = ["# Proposal: per-site rows for Table 3 (configuration B), n = 137", "",
-             "Generated by manuscript/figures/fig5_agreement.py from facts.json (metrics.B.site.*). NOT part of Table 3 as "
+    lines = ["# Proposal: per-site rows for Table 2 (configuration B), n = 137", "",
+             "Generated by manuscript/figures/fig5_agreement.py from facts.json (metrics.B.site.*). NOT part of Table 2 as "
              "generated: the table keeps its pooled / patella / radius-tibia rows. These 20 rows would replace (or follow) the "
              "'radius / tibia' block if the authors choose to split it by site.", "",
              "| " + " | ".join(cols) + " |", "|" + "|".join("---" for _ in cols) + "|"]
@@ -811,7 +813,7 @@ def main():
                                total=int(v.sum()))
 
     numbers = OrderedDict(
-        figure="Figure 5", script="manuscript/figures/fig5_agreement.py", n=n, cohorts=counts, sites=sites, sources=sources,
+        figure="Figure 4", script="manuscript/figures/fig5_agreement.py", n=n, cohorts=counts, sites=sites, sources=sources,
         facts=dict(facts_json=os.path.relpath(FACTS_JSON, REPO).replace(os.sep, "/"),
                    bmd_ctpo_json=os.path.relpath(FACTS_BMD_JSON, REPO).replace(os.sep, "/"),
                    built=facts["meta"].get("built"), set=facts["meta"].get("set")),

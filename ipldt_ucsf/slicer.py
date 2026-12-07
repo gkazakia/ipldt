@@ -1,4 +1,4 @@
-"""ormir_bqrl.slicer -- the 3D Slicer interchange of ORMIR-BQRL.
+"""ipldt_ucsf.slicer -- the 3D Slicer interchange of ipldt-UCSF.
 
 Writes the compartment labelmap as a NIfTI and as a Slicer segmentation (.seg.nrrd, own NRRD codec: no
 pynrrd, no nibabel), reads back whatever Slicer saves (.seg.nrrd single- or multi-layer, .nrrd labelmaps,
@@ -13,9 +13,9 @@ Label table (one Slicer layer: the two labels partition the rendered periosteal 
     label 2  Trabecular  the trabecular compartment (IPL TRAB_MASK)  colour 0.20 0.45 0.90
     periosteal contour == label > 0
 
-Geometry convention (stated once here, tested in tests/test_ormir_bqrl_slicer.py)
+Geometry convention (stated once here, tested in tests/test_ipldt_ucsf_slicer.py)
 
-* Every ORMIR-BQRL volume lives on the input AIM's lattice: (x, y, z) dimension `dim`, global voxel position
+* Every ipldt-UCSF volume lives on the input AIM's lattice: (x, y, z) dimension `dim`, global voxel position
   `pos` (the AIM header's pos) and per-axis element size `el` (the header's VAX floats == ITK's spacing).
   ITK/SimpleITK work in LPS; our images have identity direction, spacing `el` and origin `pos * el` (LPS).
 * NIfTI (ipldt.io.write_nifti / SimpleITK): stored as sform = qform = diag(-sx, -sy, sz) with offset
@@ -81,7 +81,7 @@ SEG_NRRD_SUFFIX = "_compartments.seg.nrrd"
 # ------------------------------------------------------------------------------------------ the grid
 class GridSpec(NamedTuple):
     """The AIM lattice: (x, y, z) dimension, global voxel position and element size in mm.  Any object with
-    `dim`, `pos` and `el` (or `el_size_mm`) attributes -- ormir_bqrl.stages.Grid included -- or a read_aim-style
+    `dim`, `pos` and `el` (or `el_size_mm`) attributes -- ipldt_ucsf.stages.Grid included -- or a read_aim-style
     dict (dim, pos, el_size_mm) is accepted wherever a grid is expected (see as_grid)."""
     dim: tuple
     pos: tuple
@@ -652,7 +652,7 @@ def _select_segments(v, wanted, path):
 
 
 def _select_values(v, wanted):
-    """bool mask from a plain image: an ORMIR-BQRL labelmap ({1, 2}) honours `wanted`, anything else is
+    """bool mask from a plain image: an ipldt-UCSF labelmap ({1, 2}) honours `wanted`, anything else is
     non-zero = inside."""
     arr = v["arr"]
     values = np.unique(arr)
@@ -669,7 +669,7 @@ def read_mask(path, grid, select=None):
     """Read a mask / labelmap / segmentation and put it on the AIM `grid` by global position.
 
     select   'periosteal' (or None): every non-zero voxel -- the union of all segments of a .seg.nrrd, labels
-             1 + 2 of an ORMIR-BQRL labelmap, non-zero of a binary mask
+             1 + 2 of an ipldt-UCSF labelmap, non-zero of a binary mask
              'cort' / 'trab': the Cortical / Trabecular segment of a .seg.nrrd (by name, case-insensitive, else
              by label value 1 / 2; a single-segment file selects that segment whatever its name), label 1 / 2
              of a labelmap whose non-zero values are exactly {1, 2}; any other file is non-zero = inside
@@ -729,7 +729,7 @@ def _run_mask_path(run_dir, base, suffix):
 
 def export_run(run_dir, base=None, out_dir=None, grid=None):
     """Rebuild <base>_compartments.seg.nrrd and <base>_compartments_labelmap.nii.gz from a run folder's
-    <base>_CORT_MASK / <base>_TRAB_MASK (.nii.gz, or the .AIM of an AIM-format run; ORMIR-BQRL and ipldt-pipeline
+    <base>_CORT_MASK / <base>_TRAB_MASK (.nii.gz, or the .AIM of an AIM-format run; ipldt-UCSF and ipldt-pipeline
     output alike).  The grid comes from <base>_report.json when present (the AIM's exact el / pos), else from the
     CORT_MASK header.  Returns dict(base, run_dir, seg_nrrd, labelmap, grid, cortical_voxels, trabecular_voxels,
     sources)."""

@@ -438,6 +438,11 @@
  "ipldt_seconds_step1_this_scan": 13.968664407730103,
  "scans": {
   "n": 137,
+  "compared": {
+   "STEP 1 rasters": 21,
+   "rendered contours": 116
+  },
+  "note": "patellae: the compartment masks (STEP 1 rasters); radius / tibia: the rendered compartment contours (IPL exported no masks for these scans); the counts and totals below pool the two",
   "n_exact_cort": 137,
   "n_exact_trab": 137,
   "differing_cort_total": 0,
