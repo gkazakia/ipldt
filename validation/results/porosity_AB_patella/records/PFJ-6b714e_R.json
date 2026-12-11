@@ -6,13 +6,13 @@
  "dataset": "patella",
  "corr": false,
  "timings": {
-  "read": 0.7966620922088623,
-  "render_B": 3.5244505405426025,
-  "step1": 12.39210820198059,
-  "lh": 3.8426876068115234,
-  "seg": 3.2173502445220947,
-  "porosity": 4.86301851272583,
-  "total": 25.5729718208313
+  "read": 0.6628508567810059,
+  "render_B": 2.693634033203125,
+  "step1": 9.447569370269775,
+  "lh": 4.232858180999756,
+  "seg": 2.216473340988159,
+  "porosity": 4.1134865283966064,
+  "total": 21.02026915550232
  },
  "notes": [
   "extra file not used: X2663245_CORT_SP_decompressed.AIM"
@@ -296,7 +296,13 @@
   },
   "lh_pad_offset": "ceil",
   "lh_dtype": "float32",
-  "lp_cut_off_freq": 0.3
+  "lh_engine": "ipl",
+  "lp_cut_off_freq": 0.3,
+  "supdim": [
+   1,
+   1,
+   1
+  ]
  },
  "periosteal": {
   "voxels": 16030419,
@@ -880,7 +886,7 @@
      ]
     ]
    },
-   "time_s": 7.028541088104248
+   "time_s": 5.240111351013184
   },
   "preset_trials": {
    "tibia": {
@@ -990,7 +996,7 @@
     59,
     60
    ],
-   "time_s": 1.665250301361084
+   "time_s": 1.3434405326843262
   },
   "renderings": {
    "cort": {
@@ -1217,7 +1223,7 @@
    }
   },
   "seg": {
-   "lh_voxels": 10652103,
+   "lh_voxels": 10652102,
    "overlap": 16,
    "seg_box": [
     [
@@ -1233,6 +1239,11 @@
    ],
    "variant": "periosteal_first",
    "trab_seg_mask": "gobj",
+   "supdim": [
+    1,
+    1,
+    1
+   ],
    "grid": [
     [
      616,
@@ -1251,10 +1262,10 @@
    "SEG": {
     "voxels_ours": 8680277,
     "voxels_ipl": 8680277,
-    "mismatches": 2,
-    "ours_only": 1,
-    "ipl_only": 1,
-    "dice": 0.9999998847963032,
+    "mismatches": 0,
+    "ours_only": 0,
+    "ipl_only": 0,
+    "dice": 1.0,
     "grid_ours": [
      [
       616,
@@ -1281,20 +1292,6 @@
     ],
     "grids_equal": true,
     "union_voxels": 28666176,
-    "where": [
-     [
-      1290,
-      46,
-      3,
-      -1
-     ],
-     [
-      1278,
-      197,
-      115,
-      1
-     ]
-    ],
     "label_mismatches": 0
    },
    "TRAB_SEG": {
@@ -1334,10 +1331,10 @@
    "CORT_SEG": {
     "voxels_ours": 4931692,
     "voxels_ipl": 4931692,
-    "mismatches": 2,
-    "ours_only": 1,
-    "ipl_only": 1,
-    "dice": 0.9999997972298351,
+    "mismatches": 0,
+    "ours_only": 0,
+    "ipl_only": 0,
+    "dice": 1.0,
     "grid_ours": [
      [
       616,
@@ -1363,26 +1360,12 @@
      ]
     ],
     "grids_equal": true,
-    "union_voxels": 28666176,
-    "where": [
-     [
-      1290,
-      46,
-      3,
-      -1
-     ],
-     [
-      1278,
-      197,
-      115,
-      1
-     ]
-    ]
+    "union_voxels": 28666176
    }
   },
   "seg_alternatives": {
    "variant=gobj_first,border=duplicate": {
-    "lh_voxels": 10652103,
+    "lh_voxels": 10652102,
     "overlap": 16,
     "seg_box": [
      [
@@ -1398,6 +1381,11 @@
     ],
     "variant": "gobj_first",
     "trab_seg_mask": "gobj",
+    "supdim": [
+     4,
+     4,
+     1
+    ],
     "grid": [
      [
       616,
@@ -1410,16 +1398,16 @@
       0
      ]
     ],
-    "voxels": 8681368,
-    "trab_seg_voxels": 3749097,
-    "cort_seg_voxels": 4932287,
+    "voxels": 8680871,
+    "trab_seg_voxels": 3748601,
+    "cort_seg_voxels": 4932286,
     "SEG": {
-     "voxels_ours": 8681368,
+     "voxels_ours": 8680871,
      "voxels_ipl": 8680277,
-     "mismatches": 1093,
-     "ours_only": 1092,
-     "ipl_only": 1,
-     "dice": 0.999937045135988,
+     "mismatches": 594,
+     "ours_only": 594,
+     "ipl_only": 0,
+     "dice": 0.9999657856726986,
      "grid_ours": [
       [
        616,
@@ -1511,12 +1499,12 @@
      "label_mismatches": 0
     },
     "TRAB_SEG": {
-     "voxels_ours": 3749097,
+     "voxels_ours": 3748601,
      "voxels_ipl": 3748601,
-     "mismatches": 496,
-     "ours_only": 496,
+     "mismatches": 0,
+     "ours_only": 0,
      "ipl_only": 0,
-     "dice": 0.99993384636191,
+     "dice": 1.0,
      "grid_ours": [
       [
        585,
@@ -1542,26 +1530,15 @@
       ]
      ],
      "grids_equal": false,
-     "union_voxels": 28666176,
-     "slices": [
-      0,
-      1,
-      2,
-      3,
-      4,
-      164,
-      165,
-      166,
-      167
-     ]
+     "union_voxels": 28666176
     },
     "CORT_SEG": {
-     "voxels_ours": 4932287,
+     "voxels_ours": 4932286,
      "voxels_ipl": 4931692,
-     "mismatches": 597,
-     "ours_only": 596,
-     "ipl_only": 1,
-     "dice": 0.9999394767567936,
+     "mismatches": 594,
+     "ours_only": 594,
+     "ipl_only": 0,
+     "dice": 0.9999397808875892,
      "grid_ours": [
       [
        616,
@@ -1672,10 +1649,15 @@
  "seg_variant_used": {
   "value": "periosteal_first",
   "proclog": "periosteal_first",
-  "rule": "best",
+  "rule": "auto",
+  "supdim": [
+   1,
+   1,
+   1
+  ],
   "mismatches_B": {
-   "periosteal_first": 2,
-   "gobj_first": 1093
+   "periosteal_first": 0,
+   "gobj_first": 594
   },
   "mismatches_C": null
  },
@@ -1788,8 +1770,8 @@
   }
  },
  "memory": {
-  "rss_gb": 0.606425088,
-  "peak_rss_gb": 8.4333568,
+  "rss_gb": 0.61362176,
+  "peak_rss_gb": 6.872047616,
   "gpu_pool_used_gb": 0.0,
   "gpu_pool_total_gb": 0.0
  },

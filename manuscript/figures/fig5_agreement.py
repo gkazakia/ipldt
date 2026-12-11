@@ -7,7 +7,8 @@ Twelve panels (A-L), 180 mm wide (two-column), 300 dpi PNG + SVG:
        per scan and map (4 maps x 137 scans) -- 0 in every cell
   G-K  Bland-Altman of the same five metrics (difference ipldt - IPL against the mean of the two; bias, 95 % limits
        of agreement)
-  L    configuration B, Laplace-Hamming segmentation: differing voxels per scan, by cohort
+  L    configuration B (IPL's periosteal contour in): differing voxels per scan and stage -- the Laplace-Hamming
+       segmentation (SEG) and the four maps (5 x 137 comparisons; drawn like F)
 
 The validation set: n = 137 (patella 21; ultradistal and diaphyseal radius and tibia 29 each).
 The figure pools the two diaphyseal sites as one cohort (n = 58), with the same Okabe-Ito color
@@ -93,6 +94,8 @@ COHORT_MARKER = {"patella": "o", "UD radius": "^", "UD tibia": "s", "diaphyseal"
 INK, INK2, INK3, GRID = "#1a1a1a", "#4d4d4d", "#8c8c8c", "#e3e3e3"
 METRICS = [("BVTV", "BV/TV", ""), ("TbTh", "Tb.Th", "mm"), ("TbSp", "Tb.Sp", "mm"), ("TbN", "Tb.N", "1/mm"), ("CtTh", "Ct.Th", "mm")]
 MAPS_A = [("TbTh", "Tb.Th"), ("TbSp", "Tb.Sp"), ("TbN", "1/Tb.N"), ("CtTh", "Ct.Th")]
+# panel L: configuration B, the segmentation and the same four maps (row labels as printed)
+ROWS_B = [("SEG", "SEG"), ("TbTh", "Tb.Th map"), ("TbSp", "Tb.Sp map"), ("TbN", "1/Tb.N map"), ("CtTh", "Ct.Th map")]
 FACTS_METRIC_KEY = {"BVTV": "BVTV", "TbTh": "TbTh_trabseg", "TbSp": "TbSp", "TbN": "TbN", "CtTh": "CtTh"}
 FACTS_MAP_KEY = {"TbTh": "TbTh_trabseg", "TbSp": "TbSp", "TbN": "TbN", "CtTh": "CtTh"}
 
@@ -207,8 +210,12 @@ def load_scans(oslh_dirs=OSLH_DIRS):
         nvox_a = dict(TbTh=int(a["TbTh_old"]["n_voxels"]), TbSp=int(a["TbSp"]["n_voxels"]), TbN=int(a["TbN"]["n_voxels"]),
                       CtTh=int(a["CtTh"]["n_voxels"]))
         seg = s["seg"]["SEG"]
+        vox_b = dict(SEG=int(seg["mismatches"]), TbTh=int(mp["TRAB_TH_old"]["mismatches"]), TbSp=int(mp["TRAB_SP"]["mismatches"]),
+                     TbN=int(mp["TRAB_1N"]["mismatches"]), CtTh=int(mp["CORT_TH"]["mismatches"]))
+        nvox_b = dict(SEG=int(seg["union_voxels"]), TbTh=int(mp["TRAB_TH_old"]["n_voxels"]), TbSp=int(mp["TRAB_SP"]["n_voxels"]),
+                      TbN=int(mp["TRAB_1N"]["n_voxels"]), CtTh=int(mp["CORT_TH"]["n_voxels"]))
         scans.append(dict(id=sid, cohort="patella", site="patella", source="patella", metrics=metrics, vox_a=vox_a,
-                          nvox_a=nvox_a, seg_mism=int(seg["mismatches"]), seg_dice=float(seg["dice"]),
+                          nvox_a=nvox_a, vox_b=vox_b, nvox_b=nvox_b, seg_mism=int(seg["mismatches"]), seg_dice=float(seg["dice"]),
                           seg_union=int(seg["union_voxels"])))
     # --- radius / tibia (every directory of the set; a record id may appear in only one of them)
     paths = []
@@ -235,9 +242,14 @@ def load_scans(oslh_dirs=OSLH_DIRS):
         nvox_a = dict(TbTh=int(am["TRAB_TH_tseg"]["n_voxels"]), TbSp=int(am["TRAB_SP"]["n_voxels"]),
                       TbN=int(am["TRAB_1N"]["n_voxels"]), CtTh=int(am["CORT_TH"]["n_voxels"]))
         seg = B["seg"]["SEG"]
+        bm = B["maps"]
+        vox_b = dict(SEG=int(seg["mismatches"]), TbTh=int(bm["TRAB_TH_tseg"]["mismatches"]), TbSp=int(bm["TRAB_SP"]["mismatches"]),
+                     TbN=int(bm["TRAB_1N"]["mismatches"]), CtTh=int(bm["CORT_TH"]["mismatches"]))
+        nvox_b = dict(SEG=int(seg["union_voxels"]), TbTh=int(bm["TRAB_TH_tseg"]["n_voxels"]), TbSp=int(bm["TRAB_SP"]["n_voxels"]),
+                      TbN=int(bm["TRAB_1N"]["n_voxels"]), CtTh=int(bm["CORT_TH"]["n_voxels"]))
         scans.append(dict(id=name[:-5], cohort=site_of(r["meta"]["bone_key"]), site=fine_site_of(r["meta"]["bone_key"]),
                           source=os.path.basename(os.path.dirname(os.path.dirname(p))), metrics=metrics, vox_a=vox_a,
-                          nvox_a=nvox_a, seg_mism=int(seg["mismatches"]), seg_dice=float(seg["dice"]),
+                          nvox_a=nvox_a, vox_b=vox_b, nvox_b=nvox_b, seg_mism=int(seg["mismatches"]), seg_dice=float(seg["dice"]),
                           seg_union=int(seg["union_voxels"])))
     order = {c: i for i, c in enumerate(COHORTS)}
     scans.sort(key=lambda s: (order[s["cohort"]], s["id"]))
@@ -345,13 +357,25 @@ def draw_bland_altman(ax, scans, key, label, unit, st, letter):
 
 
 def draw_config_a_matrix(ax, scans, letter):
-    """4 maps x 137 scans, configuration A: the number of differing voxels per (scan, map); a cell is white for 0 and
+    """Panel F: configuration A, the four maps (draw_diff_matrix)."""
+    return draw_diff_matrix(ax, scans, letter, [(k, lab + " map") for k, lab in MAPS_A], "vox_a", "nvox_a",
+                            "configuration A (distance transforms):\ndiffering voxels per scan and map", "maps identical")
+
+
+def draw_config_b_matrix(ax, scans, letter):
+    """Panel L: configuration B, the segmentation and the four maps (draw_diff_matrix)."""
+    return draw_diff_matrix(ax, scans, letter, ROWS_B, "vox_b", "nvox_b",
+                            "configuration B (SEG and maps):\ndiffering voxels per scan and stage", "comparisons identical")
+
+
+def draw_diff_matrix(ax, scans, letter, rows, vox, nvox, title, identical_word):
+    """rows x 137 scans: the number of differing voxels per (scan, row); a cell is white for 0 and
     filled with its cohort color for anything else. At 137 columns in a one-third-width panel a cell is ~0.33 mm wide,
     so cells carry no outline: each map row is one outlined strip, cohorts are separated by vertical rules, and every
     non-zero cell is ringed and called out."""
     n = len(scans)
-    M = np.array([[s["vox_a"][k] for s in scans] for k, _ in MAPS_A], dtype=np.int64)   # (4, n)
-    total_vox = sum(sum(s["nvox_a"].values()) for s in scans)
+    M = np.array([[s[vox][k] for s in scans] for k, _ in rows], dtype=np.int64)   # (rows, n)
+    total_vox = sum(s[nvox][k] for s in scans for k, _ in rows)
     total_mism = int(M.sum())
     n_nonzero = int((M > 0).sum())
     starts = {}
@@ -367,16 +391,28 @@ def draw_config_a_matrix(ax, scans, letter):
     for c, (i0, i1) in starts.items():
         if i0 > 0:
             ax.plot([i0, i0], [0.08, M.shape[0] - 0.08], lw=0.5, color=GRID, zorder=2.5)
+    # vertical layout in points: one strip is U points high in every panel (F has 4 rows, L 5, on a shorter row of
+    # the grid), the cohort band and its two label tiers take TOP points above the strips, and the rest of the axes
+    # lies below them (summary text and, if any cell differs, the callouts)
+    nrow = M.shape[0]
+    U, TOP = 8.5, 24.0
+    pt = lambda x: x / U                                                     # noqa: E731  points -> data units
+    h_pt = ax.get_position().height * ax.figure.get_figheight() * 72.0      # fixed gridspec: final already
+    y_top = nrow + pt(TOP)
+    y_bottom = y_top - h_pt / U
+    n_lines = 1 if total_mism == 0 else 3
+    need = 6.0 + 8.4 * n_lines + 3.0 + (16.0 if n_nonzero else 0.0)
+    assert -y_bottom * U >= need, f"panel {letter}: {-y_bottom * U:.1f} pt below the strips, {need:.1f} pt needed"
     # cohort bands along the top
     for c, (i0, i1) in starts.items():
-        ax.add_patch(Rectangle((i0, M.shape[0] + 0.25), i1 - i0 + 1, 0.45, facecolor=COHORT_COLOR[c], edgecolor="white",
+        ax.add_patch(Rectangle((i0, nrow + pt(2.0)), i1 - i0 + 1, pt(4.0), facecolor=COHORT_COLOR[c], edgecolor="white",
                                linewidth=0.6, zorder=2))
         short = {"patella": "patella", "UD radius": "UD rad.", "UD tibia": "UD tib.", "diaphyseal": "diaphyseal"}[c]
         if c == "patella":   # 21 of 137 columns: too narrow for its label -> one tier higher, left-aligned on the band
-            ax.text(i0, M.shape[0] + 1.75, short, ha="left", va="bottom", fontsize=7, color=INK)
-            ax.plot([i0 + 0.5, i0 + 0.5], [M.shape[0] + 0.75, M.shape[0] + 1.7], lw=0.5, color=INK3, zorder=1)
+            ax.text(i0, nrow + pt(16.0), short, ha="left", va="bottom", fontsize=7, color=INK)
+            ax.plot([i0 + 0.5, i0 + 0.5], [nrow + pt(6.5), nrow + pt(15.5)], lw=0.5, color=INK3, zorder=1)
         else:
-            ax.text((i0 + i1 + 1) / 2, M.shape[0] + 0.85, short, ha="center", va="bottom", fontsize=7, color=INK)
+            ax.text((i0 + i1 + 1) / 2, nrow + pt(7.5), short, ha="center", va="bottom", fontsize=7, color=INK)
     # callouts for the non-zero cells: an open ring on the cell and a label below the strip
     for r, c in zip(*np.nonzero(M)):
         v = int(M[r, c])
@@ -385,9 +421,9 @@ def draw_config_a_matrix(ax, scans, letter):
                     fontsize=7, color=INK, ha="center", va="center",
                     arrowprops=dict(arrowstyle="-", lw=0.6, color=INK, shrinkA=0, shrinkB=3.2), zorder=4)
     ax.set_xlim(0, n)
-    ax.set_ylim(-4.6, M.shape[0] + 2.9)
+    ax.set_ylim(y_bottom, y_top)
     ax.set_yticks(np.arange(M.shape[0]) + 0.5)
-    ax.set_yticklabels([lab + " map" for _, lab in MAPS_A])
+    ax.set_yticklabels([lab for _, lab in rows])
     # ticks at the first scan of each cohort and at the last scan
     firsts = sorted(i0 for i0, _ in starts.values())
     ticks = [i0 + 1 for i0 in firsts] + [n]
@@ -398,11 +434,14 @@ def draw_config_a_matrix(ax, scans, letter):
     for sp in ("top", "right", "left"):
         ax.spines[sp].set_visible(False)
     ax.spines["bottom"].set_bounds(0, n)
-    ax.set_title("configuration A (distance transforms):\ndiffering voxels per scan and map", pad=3)
+    ax.set_title(title, pad=3)
     verb = "differs" if total_mism == 1 else "differ"
-    ax.text(n, -1.9, f"{fmt_int(total_vox)} voxels compared\n{fmt_int(total_mism)} {verb}; {M.size - n_nonzero} of {M.size}\n"
-                     f"maps identical",
-            ha="right", va="top", fontsize=7, color=INK, linespacing=1.25)
+    if total_mism == 0:      # one line: nothing differs, so every comparison is identical
+        summary = f"0 of {fmt_int(total_vox)} voxels differ"
+    else:
+        summary = (f"{fmt_int(total_vox)} voxels compared\n{fmt_int(total_mism)} {verb}; {M.size - n_nonzero} of {M.size}\n"
+                   f"{identical_word}")
+    ax.text(n, -pt(6.0 + (16.0 if n_nonzero else 0.0)), summary, ha="right", va="top", fontsize=7, color=INK, linespacing=1.25)
     panel_letter(ax, letter)
     return dict(total_vox=total_vox, total_mism=total_mism, n_cells=int(M.size), n_nonzero=n_nonzero, M=M)
 
@@ -503,6 +542,11 @@ def write_table(rows, cols, stem, title, notes=()):
     log(f"wrote {os.path.relpath(stem, REPO)}.csv / .md ({len(rows)} rows)")
 
 
+def split_count(total, ours, ipl):
+    """'n (a ipldt only, b IPL only)', or plain '0' when nothing differs."""
+    return "0" if total == 0 else f"{total:,} ({ours:,} ipldt only, {ipl:,} IPL only)"
+
+
 def table2_modules(facts):
     F = lambda k: fval(facts, k)  # noqa: E731
     N = F("cohort.n_total")
@@ -544,9 +588,10 @@ def table2_modules(facts):
         "/fft_laplace_hamming (ε 0.45, cutoff 0.3, amplitude 1), /norm_max 200000, /threshold 475–1,000‰, /cl_nr_extract (35 / 70), "
         "/gobj_maskaimpeel_ow, SEG assembly (labels 127 / 126)",
         "SEG (configuration B)", F("B.pooled.SEG.n_scans"), f"{F('B.pooled.SEG.voxels_compared'):,}",
-        f"{F('B.pooled.SEG.mismatches'):,} ({F('B.pooled.SEG.ours_only'):,} ipldt only, {F('B.pooled.SEG.ipl_only'):,} IPL only)",
+        split_count(F('B.pooled.SEG.mismatches'), F('B.pooled.SEG.ours_only'), F('B.pooled.SEG.ipl_only')),
         f"{F('B.pooled.SEG.exact_scans')}/{F('B.pooled.SEG.n_scans')}",
-        f"min {F('B.pooled.SEG.dice.min'):.6f}, median {F('B.pooled.SEG.dice.median'):.8f}", "B.pooled.SEG.*")
+        ("1.0000" if F('B.pooled.SEG.dice.min') == 1 else
+         f"min {F('B.pooled.SEG.dice.min'):.6f}, median {F('B.pooled.SEG.dice.median'):.8f}"), "B.pooled.SEG.*")
     # cortical pore extraction, configuration A (FACTS_BMD_CTPO.json pore.A.*)
     pore_cmd = ("/cl_slicewise_extractow (0–5%), /cl_rank_extract, /gobj_maskaimpeel_ow, /hysteresis_threshold, /cl_nr_extract (20), "
                 "/set_value, /add_aims, /subtract_aims (the Burghardt pore cascade)")
@@ -565,8 +610,9 @@ def table2_modules(facts):
     # cortical pore map, whole chain (configuration B)
     row("Whole chain: cortical pore map", "the pore cascade, from ipldt's own cortical segmentation and contour",
         "configuration B (IPL's periosteal contour in)", F("pore.B.n"), f"{F('pore.B.compared_voxels'):,}",
-        f"{F('pore.B.mismatch_total'):,} ({F('pore.B.ours_only'):,} ipldt only, {F('pore.B.ipl_only'):,} IPL only)",
-        f"{F('pore.B.identical')}/{F('pore.B.n')}", f"{F('pore.B.dice_min'):.4f}–1.0000", "FACTS_BMD_CTPO: pore.B.*")
+        split_count(F('pore.B.mismatch_total'), F('pore.B.ours_only'), F('pore.B.ipl_only')),
+        f"{F('pore.B.identical')}/{F('pore.B.n')}",
+        ("1.0000" if F('pore.B.dice_min') == 1 else f"{F('pore.B.dice_min'):.4f}–1.0000"), "FACTS_BMD_CTPO: pore.B.*")
     for lab, cmd, mk in dt_rows:
         row(f"Whole chain: {lab}", cmd, "configuration B (IPL's periosteal contour in)",
             F(f"B.pooled.map.{mk}.n_scans"), f"{F(f'B.pooled.map.{mk}.voxels_compared'):,}", f"{F(f'B.pooled.map.{mk}.mismatches'):,}",
@@ -745,14 +791,18 @@ def main():
         draw_regression(axes[letters[i]], scans, key, label, unit, stats[key], letters[i])
         draw_bland_altman(axes[letters[6 + i]], scans, key, label, unit, stats[key], letters[6 + i])
     info_a = draw_config_a_matrix(axes["F"], scans, "F")
-    info_l = draw_seg_strip(axes["L"], scans, "L")
+    info_l = draw_config_b_matrix(axes["L"], scans, "L")
 
     # row-group captions (left margin) and a shared legend at the bottom
     handles = [Line2D([], [], ls="", marker=COHORT_MARKER[c], mfc=COHORT_COLOR[c], mec="white", mew=0.35, ms=5,
                       label=f"{COHORT_LABEL[c]} (n = {counts[c]})") for c in COHORTS]
-    handles += [Line2D([], [], ls="--", lw=0.7, color=INK3, label="identity (A–E)"),
-                Line2D([], [], ls="-", lw=0.7, color=INK, label="OLS fit (A–D); bias (G–K); median (L)"),
-                Line2D([], [], ls="--", lw=0.7, color=INK, label="95% limits of agreement (G–K)")]
+    if any(stats[k]["identical"] < stats[k]["n"] for k, _, _ in METRICS):
+        handles += [Line2D([], [], ls="--", lw=0.7, color=INK3, label="identity (A–E)"),
+                    Line2D([], [], ls="-", lw=0.7, color=INK, label="OLS fit (A–D); bias (G–K)"),
+                    Line2D([], [], ls="--", lw=0.7, color=INK, label="95% limits of agreement (G–K)")]
+    else:      # every pair equal: no fit is drawn, and the bias and both limits lie on the zero line
+        handles += [Line2D([], [], ls="--", lw=0.7, color=INK3, label="identity (A–E)"),
+                    Line2D([], [], ls="-", lw=0.8, color=INK, label="bias and 95% limits of agreement, all 0 (G–K)")]
     fig.legend(handles=handles, loc="lower center", ncol=4, frameon=False, bbox_to_anchor=(0.5, 0.0), handletextpad=0.5,
                columnspacing=1.4, borderaxespad=0.2)
 
@@ -790,13 +840,16 @@ def main():
     facts_nz = [(dict(MAPS_A)[k], e["id"], int(e["mismatches"])) for k, fk in FACTS_MAP_KEY.items()
                 for e in (facts["facts"].get(f"A.oslh.map.{fk}.nonexact_scans", {}) or {}).get("value", [])]
     check_printed(checks, "F non-zero cells (map, scan, voxels)", nz, facts_nz, "A.oslh.map.*.nonexact_scans")
-    check_printed(checks, "L identical", f"{info_l['n_exact']}/{n}", f"{F('B.pooled.SEG.exact_scans')}/{F('B.pooled.SEG.n_scans')}",
-                  "B.pooled.SEG.exact_scans, n_scans")
-    check_printed(checks, "L median", f"{int(info_l['median'])}", f"{int(F('B.pooled.SEG.per_scan.median'))}", "B.pooled.SEG.per_scan.median")
-    check_printed(checks, "L min Dice", f"{info_l['dice_min']:.4f}", f"{F('B.pooled.SEG.dice.min'):.4f}", "B.pooled.SEG.dice.min")
-    check_printed(checks, "L differing voxels (legend)", f"{info_l['total']:,}", f"{F('B.pooled.SEG.mismatches'):,}", "B.pooled.SEG.mismatches")
-    check_printed(checks, "L voxels compared (legend)", f"{info_l['union']:,}", f"{F('B.pooled.SEG.voxels_compared'):,}",
-                  "B.pooled.SEG.voxels_compared")
+    FK_B = {"SEG": "B.pooled.SEG", "TbTh": "B.pooled.map.TbTh_trabseg", "TbSp": "B.pooled.map.TbSp", "TbN": "B.pooled.map.TbN",
+            "CtTh": "B.pooled.map.CtTh"}
+    check_printed(checks, "L voxels compared", fmt_int(info_l["total_vox"]), fmt_int(sum(F(FK_B[k] + ".voxels_compared") for k, _ in ROWS_B)),
+                  "B.pooled.SEG.voxels_compared + B.pooled.map.*.voxels_compared")
+    check_printed(checks, "L differing voxels", fmt_int(info_l["total_mism"]), fmt_int(sum(F(FK_B[k] + ".mismatches") for k, _ in ROWS_B)),
+                  "B.pooled.SEG.mismatches + B.pooled.map.*.mismatches")
+    check_printed(checks, "L identical comparisons", f"{info_l['n_cells'] - info_l['n_nonzero']} of {info_l['n_cells']}",
+                  f"{sum(F(FK_B[k] + '.exact_scans') for k, _ in ROWS_B)} of {len(ROWS_B) * F('cohort.n_total')}",
+                  "B.pooled.SEG.exact_scans + B.pooled.map.*.exact_scans, 5 x cohort.n_total")
+    nz_l = [(ROWS_B[r][1], scans[c]["id"], int(info_l["M"][r, c])) for r, c in zip(*np.nonzero(info_l["M"]))]
     check_printed(checks, "legend n patella", counts["patella"], F("cohort.patella.n"), "cohort.patella.n")
     check_printed(checks, "legend n UD radius", counts["UD radius"], F("cohort.site.UD_radius.n"), "cohort.site.UD_radius.n")
     check_printed(checks, "legend n UD tibia", counts["UD tibia"], F("cohort.site.UD_tibia.n"), "cohort.site.UD_tibia.n")
@@ -824,8 +877,11 @@ def main():
                                                                      "max_rel_pct")) for key, label, _ in METRICS},
         panel_F=dict(voxels_compared=info_a["total_vox"], differing=info_a["total_mism"], comparisons=info_a["n_cells"],
                      nonidentical_comparisons=info_a["n_nonzero"], nonzero_cells=nz),
-        panel_L=dict(n=n, identical=info_l["n_exact"], median=info_l["median"], dice_min=info_l["dice_min"],
-                     differing=info_l["total"], voxels_compared=info_l["union"], per_cohort=per_cohort_l),
+        panel_L=dict(voxels_compared=info_l["total_vox"], differing=info_l["total_mism"], comparisons=info_l["n_cells"],
+                     nonidentical_comparisons=info_l["n_nonzero"], nonzero_cells=nz_l,
+                     seg=dict(n=n, identical=int(sum(s["seg_mism"] == 0 for s in scans)), dice_min=min(s["seg_dice"] for s in scans),
+                              differing=int(sum(s["seg_mism"] for s in scans)), voxels_compared=int(sum(s["seg_union"] for s in scans)),
+                              per_cohort=per_cohort_l)),
         checks=checks, disagreements=bad)
     with open(OUT_STEM + "_numbers.json", "w", encoding="utf-8") as fh:
         json.dump(numbers, fh, indent=1, ensure_ascii=False, default=lambda o: o.item() if hasattr(o, "item") else str(o))
@@ -842,15 +898,17 @@ def main():
         w.writerow([])
         w.writerow(["configuration A, four maps: voxels compared", info_a["total_vox"], "differing", info_a["total_mism"],
                     "scan-map comparisons", info_a["n_cells"], "non-identical comparisons", info_a["n_nonzero"]])
-        w.writerow(["configuration B, SEG: scans", n, "identical scans", info_l["n_exact"], "differing voxels", info_l["total"],
-                    "voxels compared", info_l["union"], "median per scan", info_l["median"], "min Dice", repr(info_l["dice_min"])])
+        w.writerow(["configuration B, SEG and four maps: voxels compared", info_l["total_vox"], "differing", info_l["total_mism"],
+                    "scan-stage comparisons", info_l["n_cells"], "non-identical comparisons", info_l["n_nonzero"]])
     with open(OUT_STEM + "_pairs.csv", "w", newline="", encoding="utf-8") as fh:
         w = csv.writer(fh)
         w.writerow(["scan", "cohort", "site", "source"] + [f"{k}_{side}" for k, _, _ in METRICS for side in ("ipl", "ipldt")]
-                   + [f"A_{k}_differing_voxels" for k, _ in MAPS_A] + ["B_SEG_differing_voxels", "B_SEG_dice"])
+                   + [f"A_{k}_differing_voxels" for k, _ in MAPS_A] + ["B_SEG_differing_voxels", "B_SEG_dice"]
+                   + [f"B_{k}_differing_voxels" for k, _ in ROWS_B if k != "SEG"])
         for s in scans:
             w.writerow([s["id"], s["cohort"], s["site"], s["source"]] + [repr(s["metrics"][k][i]) for k, _, _ in METRICS for i in (0, 1)]
-                       + [s["vox_a"][k] for k, _ in MAPS_A] + [s["seg_mism"], repr(s["seg_dice"])])
+                       + [s["vox_a"][k] for k, _ in MAPS_A] + [s["seg_mism"], repr(s["seg_dice"])]
+                       + [s["vox_b"][k] for k, _ in ROWS_B if k != "SEG"])
     log(f"wrote {os.path.relpath(OUT_STEM, REPO)}_stats.csv / _pairs.csv")
 
     # ---- tables from facts.json (+ FACTS_BMD_CTPO.json)
@@ -867,8 +925,8 @@ def main():
             f"LoA [{st['loa_low']:+.3e}, {st['loa_high']:+.3e}]  max|rel| {st['max_rel_pct']:.4f} %  equal {st['identical']}/{st['n']}")
     log(f"config A: {info_a['total_vox']:,} voxels compared, {info_a['total_mism']} differ; "
         f"{info_a['n_cells'] - info_a['n_nonzero']}/{info_a['n_cells']} scan-map comparisons identical; non-zero {nz}")
-    log(f"config B SEG: identical {info_l['n_exact']}/{n}, {info_l['total']:,} differing voxels in {info_l['union']:,}, "
-        f"median {info_l['median']:.0f}, min Dice {info_l['dice_min']:.8f}")
+    log(f"config B: {info_l['total_vox']:,} voxels compared (SEG and four maps), {info_l['total_mism']} differ; "
+        f"{info_l['n_cells'] - info_l['n_nonzero']}/{info_l['n_cells']} scan-stage comparisons identical; non-zero {nz_l}")
     for c, d in per_cohort_l.items():
         log(f"  L {c:10s} {d}")
     if bad:

@@ -4,13 +4,17 @@ Panels
   (a) the transfer function H(|k|) of IPL's /fft_laplace_hamming as ipldt implements it: the Laplacian factor
       (2 pi)^2 [(1 - eps) + eps |k|^2], eps = 0.45, multiplied by the radial Hann window (amp 1) cut at 0.3 / el_z.
   (b) one slice of a real scan (patella, 60.7 um): native greyscale, the normalised filter response (int16), the
-      SEG ipldt assembles from it (cortical 127 / trabecular 126), IPL's SEG of the same slice with the voxel that
-      differs marked, and a voxel-level zoom of the neighbourhood.  Everything is computed here with the shipped
-      engine (ipldt.ormir.lh_filter_core -> threshold -> ipl_seg_assembly); the differing voxels found are asserted
-      to be exactly the ones the validation record lists.
+      SEG ipldt assembles from it (cortical 127 / trabecular 126), IPL's SEG of the same slice with one voxel
+      marked, and a voxel-level zoom of its neighbourhood.  The marked voxel is the differing voxel nearest the
+      middle of the stack when one differs; when none does (the shipped engine, IPL's own arithmetic, since
+      2026-12-10), the voxel of the middle slice whose response lies nearest the threshold.  Everything is computed
+      here with the shipped engine (ipldt.ormir.lh_filter_core -> threshold -> ipl_seg_assembly); the differing
+      voxels found are asserted to be exactly the ones the validation record lists.
   (c) per-scan agreement of the SEG over all 137 scans (configuration B: IPL's periosteal contour in): differing
       voxels per scan (symlog) and Dice (log 1 - Dice), one colour per cohort (the assignment of Figure 4), sites
-      bracketed.  Every number is read from the validation records and cross-checked against manuscript/facts/facts.json.
+      bracketed.  Drawn only when a scan differs: when the SEG is identical on every scan, Figure 4L already shows
+      it per scan, and the figure ends after (b).  Every number is read from the validation records and
+      cross-checked against manuscript/facts/facts.json either way (fig3_lh_numbers.json).
 Panel letters are printed as capitals (A, B, C) in the upper-left corner, journal style.
 
 Run from the repository root in the `ormir` environment:
@@ -141,6 +145,7 @@ plt.rcParams.update({
     "savefig.dpi": 300, "figure.dpi": 100, "svg.fonttype": "none", "pdf.fonttype": 42,
 })
 FIG_W_MM, FIG_H_MM = 180.0, 156.0
+FIG_H_MM_NO_C = 90.0                  # panels A and B only (no scan differs: no panel C)
 
 
 def mm_axes(fig, x, y, w, h, **kw):
@@ -201,7 +206,7 @@ def load_slice_data():
     labels_differ = int(((seg != 0) & (seg_ipl != 0) & (seg != seg_ipl)).sum())
 
     rec = json.load(open(os.path.join(REC_PATELLA, "PFJ-0be66a_R.json")))["seg"]["SEG"]
-    recorded = sorted(tuple(int(v) for v in w) for w in rec["where"])
+    recorded = sorted(tuple(int(v) for v in w) for w in (rec.get("where") or []))
     assert rec["mismatches"] == len(found) == len(recorded) and found == recorded, \
         f"the engine's SEG differs from IPL's on {found}, the validation record says {recorded}"
     NUM["seg"] = dict(voxels_ours=int((seg != 0).sum()), voxels_ipl=int((seg_ipl != 0).sum()), mismatches=len(found),
@@ -231,14 +236,27 @@ def load_slice_data():
     for v in vox:
         say(f"  differing SEG voxel {v['global_xyz']} ({'ipldt only' if v['sign'] > 0 else 'IPL only'}): short ipldt {v['short_ipldt']}, "
             f"IPL {v['short_ipl']}, threshold {THR}; raw threshold decision differs: {v['raw_threshold_decision_differs']}")
-    del short_ipl, thr_ipl, raw_thr_mism
-
-    # the slice: the differing voxel nearest the middle of the stack
+    # the slice: the differing voxel nearest the middle of the stack; when no voxel differs, the voxel of the middle
+    # slice whose response lies nearest the threshold (7 voxels clear of the grid edge, for the 15 x 15 zoom;
+    # the first in row-major order on a tie)
     zc = gdim[2] // 2
-    pick = min(found, key=lambda w: abs((w[2] - gpos[2]) - zc))
+    if found:
+        pick = min(found, key=lambda w: abs((w[2] - gpos[2]) - zc))
+        pick_values = next(v for v in vox if v["global_xyz"] == list(pick[:3]))
+    else:
+        dist = np.abs(short[zc].astype(np.int32) - THR)[7:-7, 7:-7]
+        yy_, xx_ = (int(v) + 7 for v in np.unravel_index(int(np.argmin(dist)), dist.shape))
+        pick = (xx_ + gpos[0], yy_ + gpos[1], zc + gpos[2], 0)
+        i = (zc, yy_, xx_)
+        pick_values = dict(global_xyz=list(pick[:3]), sign=0, short_ipldt=int(short[i]), short_ipl=int(short_ipl[i]),
+                           threshold_ipldt=bool(bm[i]), threshold_ipl=bool(thr_ipl[i]),
+                           raw_threshold_decision_differs=bool(raw_thr_mism[i]), rule="response nearest the threshold")
+        say(f"  no SEG voxel differs; marked voxel {pick_values['global_xyz']}: response ipldt {pick_values['short_ipldt']}, "
+            f"IPL {pick_values['short_ipl']}, threshold {THR}")
+    del short_ipl, thr_ipl, raw_thr_mism
     x_l, y_l, z_l = pick[0] - gpos[0], pick[1] - gpos[1], pick[2] - gpos[2]
     return dict(native=native, short=short, seg=seg, seg_ipl=seg_ipl, mism=mism, el=el, gdim=gdim, gpos=gpos,
-                pick=pick, pick_local=(x_l, y_l, z_l), pick_values=next(v for v in vox if v["global_xyz"] == list(pick[:3])))
+                pick=pick, pick_local=(x_l, y_l, z_l), pick_values=pick_values)
 
 
 # ================================================================================================= (c) the cohort
@@ -284,7 +302,6 @@ def load_cohort():
               "B.pooled.SEG.exact_scans": summary["exact"], "B.pooled.SEG.n_scans": summary["n"],
               "B.patella.SEG.mismatches": sum(r["mism"] for r in rows if r["cohort"] == "patella"),
               "B.oslh.SEG.mismatches": sum(r["mism"] for r in rows if r["cohort"] != "patella"),
-              "B.oslh.SEG.top3_mismatches": sum(sorted((r["mism"] for r in rows if r["cohort"] != "patella"), reverse=True)[:3]),
               "B.pooled.SEG.voxels_ipl": summary["voxels_ipl"], "B.pooled.SEG.dice.ge_0_9999": summary["dice_ge_0_9999"],
               "B.pooled.SEG.per_scan.median": summary["median_per_scan"], "B.pooled.SEG.per_scan.le_10": summary["le_10"],
               "B.pooled.SEG.per_scan.le_100": summary["le_100"], "B.pooled.SEG.per_scan.le_1000": summary["le_1000"],
@@ -296,6 +313,8 @@ def load_cohort():
         checks.update({f"B.site.{fk}.SEG.n_scans": len(rs), f"B.site.{fk}.SEG.mismatches": sum(r["mism"] for r in rs),
                        f"B.site.{fk}.SEG.exact_scans": sum(r["mism"] == 0 for r in rs),
                        f"B.site.{fk}.SEG.per_scan.max": max(r["mism"] for r in rs)})
+    if sum(r["mism"] for r in rows if r["cohort"] != "patella") > 0:
+        checks["B.oslh.SEG.top3_mismatches"] = sum(sorted((r["mism"] for r in rows if r["cohort"] != "patella"), reverse=True)[:3])
     for k, v in checks.items():
         assert fact(k) == v, (k, fact(k), v)
     for k, v in (("B.pooled.SEG.dice.min", summary["dice_min"]), ("B.pooled.SEG.dice.median", summary["dice_median"]),
@@ -315,6 +334,11 @@ def load_cohort():
     oslh = [r for r in rows if r["cohort"] != "patella"]
     top3o = sorted(oslh, key=lambda r: -r["mism"])[:3]
     rest = [r for r in oslh if r not in top3o]
+    if sum(r["mism"] for r in oslh) == 0:            # no radius/tibia scan differs: facts.json has no top-3 keys
+        summary["oslh"] = dict(n=len(oslh), mismatches=0)
+        NUM["cohort"] = dict(summary=summary, per_site=per_site, rows=rows)
+        say(f"  cohort: {summary['n']} scans, 0 differing voxels of {summary['voxels_compared']:,d}; identical on {summary['exact']}")
+        return rows, summary, per_site
     summary["oslh"] = dict(n=len(oslh), mismatches=sum(r["mism"] for r in oslh),
                            top3_mismatches=sum(r["mism"] for r in top3o),
                            top3_share_pct=100.0 * sum(r["mism"] for r in top3o) / sum(r["mism"] for r in oslh),
@@ -337,6 +361,10 @@ def load_cohort():
 
 # ================================================================================================= the figure
 def draw(sl, rows, summary, per_site):
+    global FIG_H_MM
+    any_diff = summary["mismatches"] > 0               # panel C only when a scan differs (see the docstring)
+    if not any_diff:
+        FIG_H_MM = FIG_H_MM_NO_C
     fig = plt.figure(figsize=(FIG_W_MM / 25.4, FIG_H_MM / 25.4))
 
     # ---------------------------------------------------------------------------------------- (a)
@@ -433,7 +461,7 @@ def draw(sl, rows, summary, per_site):
     rgb_ipl[ours_only] = mcolors.to_rgb(C_VERM)
     rgb_ipl[ipl_only] = mcolors.to_rgb(C_BLUE)
     axes_b["ipl"].imshow(rgb_ipl, interpolation="nearest", extent=ext)
-    mark_col = C_VERM if sl["pick"][3] > 0 else C_BLUE
+    mark_col = C_VERM if sl["pick"][3] > 0 else (C_BLUE if sl["pick"][3] < 0 else INK)
     for key in ("seg", "ipl"):
         axes_b[key].add_patch(Circle((x_l + 0.5, y_l + 0.5), 9, fill=False, ec=mark_col, lw=0.9))
     # 1 mm scale bar
@@ -442,7 +470,7 @@ def draw(sl, rows, summary, per_site):
     axes_b["nat"].add_patch(Rectangle((x0 + 14, y1 - 10), bar, 2.2, fc="white", ec="none"))
     axes_b["nat"].text(x0 + 14 + bar / 2, y1 - 12, "1 mm", color="white", fontsize=7, ha="center", va="bottom")
     titles = {"nat": "native grayscale (int16)", "sho": "filter response, normalized int16", "seg": "SEG, ipldt",
-              "ipl": "SEG, IPL (differing voxel circled)"}
+              "ipl": "SEG, IPL (differing voxel circled)" if sl["pick"][3] else "SEG, IPL (marked voxel circled)"}
     for key, t in titles.items():
         px, py = pos[key]
         fig.text((px) / FIG_W_MM, 1.0 - (py - 0.8) / FIG_H_MM, t, fontsize=7.2, ha="left", va="bottom", color=INK)
@@ -458,8 +486,10 @@ def draw(sl, rows, summary, per_site):
     cb.ax.text(1.35, -20000, "\u221220,000", transform=cb.ax.get_yaxis_transform(), fontsize=7, color=INK2, ha="left", va="bottom")
     # legend of the SEG colours (two rows, under the 2 x 2 block)
     ly = by + 2 * S + gap + 1.5 + 1.0
-    handles = [Patch(fc=C_CORT, ec="none", label="cortical (127)"), Patch(fc=C_VERM, ec="none", label="ipldt only"),
-               Patch(fc=C_TRAB, ec="none", label="trabecular (126)"), Patch(fc=C_BLUE, ec="none", label="IPL only")]
+    handles = ([Patch(fc=C_CORT, ec="none", label="cortical (127)"), Patch(fc=C_VERM, ec="none", label="ipldt only"),
+                Patch(fc=C_TRAB, ec="none", label="trabecular (126)"), Patch(fc=C_BLUE, ec="none", label="IPL only")]
+               if NUM["seg"]["mismatches"] else
+               [Patch(fc=C_CORT, ec="none", label="cortical (127)"), Patch(fc=C_TRAB, ec="none", label="trabecular (126)")])
     lax = mm_axes(fig, bx, ly, 2 * S + gap, 7)
     lax.axis("off")
     lax.legend(handles=handles, loc="upper left", ncol=2, frameon=False, handlelength=1.0, handleheight=0.8, columnspacing=1.5,
@@ -488,26 +518,31 @@ def draw(sl, rows, summary, per_site):
         sp.set_color(INK2)
     zax.add_patch(Rectangle((x_l, y_l), 1, 1, fill=False, ec=INK, lw=0.9))
     fig.text(ZX / FIG_W_MM, 1.0 - (by - 0.8) / FIG_H_MM, f"zoom ({2 * R + 1} \u00d7 {2 * R + 1} voxels)", fontsize=7.2, ha="left", va="bottom")
-    zh = [Patch(fc=C_BOTH, ec="none", label="set in both SEGs"), Patch(fc="white", ec=INK2, lw=0.5, label="set in neither"),
-          Patch(fc=mark_col, ec="none", label="ipldt only" if sl["pick"][3] > 0 else "IPL only")]
+    zh = [Patch(fc=C_BOTH, ec="none", label="set in both SEGs"), Patch(fc="white", ec=INK2, lw=0.5, label="set in neither")]
+    if sl["pick"][3]:
+        zh.append(Patch(fc=mark_col, ec="none", label="ipldt only" if sl["pick"][3] > 0 else "IPL only"))
     zlax = mm_axes(fig, ZX, by + S + 1.2, 33, 10)
     zlax.axis("off")
     zlax.legend(handles=zh, loc="upper left", ncol=1, frameon=False, handlelength=1.0, handleheight=0.8, borderaxespad=0, fontsize=7,
                 labelspacing=0.25)
     pv = sl["pick_values"]
-    side = "ipldt only" if pv["sign"] > 0 else "IPL only"
+    side = "ipldt only" if pv["sign"] > 0 else ("IPL only" if pv["sign"] < 0 else "nearest the threshold")
     mvox = NUM["scan"]["voxels"] / 1e6
-    txt = (f"marked voxel ({side}):\n"
+    head = f"marked voxel ({side}):" if pv["sign"] else "marked voxel (nearest\nthe threshold):"   # 35 mm column
+    txt = (f"{head}\n"
            f"ipldt response  {fmt_int(pv['short_ipldt'])}\n"
            f"IPL response    {fmt_int(pv['short_ipl'])}\n"
            f"threshold          {fmt_int(THR)}\n\n"
            f"this scan ({mvox:.1f} M voxels):\n"
+           + ("" if pv["sign"] else f"responses differ  {NUM['threshold_level']['short_differs']}\n") +
            f"threshold decisions differ  {NUM['threshold_level']['raw_threshold_decisions_differ']}\n"
            f"SEG voxels differ  {NUM['seg']['mismatches']} "
            f"(+{NUM['seg']['ours_only']} / \u2212{NUM['seg']['ipl_only']})\n"
            f"Dice {NUM['seg']['record_dice']:.7f}")
     fig.text(ZX / FIG_W_MM, 1.0 - (by + S + 12.0) / FIG_H_MM, txt, fontsize=7, ha="left", va="top", color=INK, linespacing=1.25)
     panel_letter(fig, 65, 4, "B")
+    if not any_diff:
+        return fig
 
     # ---------------------------------------------------------------------------------------- (c)
     order = []
@@ -720,6 +755,10 @@ def main():
     NUM["verify_census"] = {}
     for cohort in ("oslh", "patella"):
         p = os.path.join(HERE, f"fig3_lh_verify_{cohort}.json")
+        n_diff = summary["oslh"]["mismatches"] if cohort == "oslh" else summary["mismatches"] - summary["oslh"]["mismatches"]
+        if n_diff == 0:                     # no differing voxel in this cohort: nothing to census
+            assert not os.path.exists(p), f"{p} describes differing voxels the records no longer have: move it aside"
+            continue
         if os.path.exists(p):
             vs = json.load(open(p))["scans"]
             c = dict(all=census(vs))

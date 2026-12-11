@@ -157,24 +157,27 @@ is reported as not applied (a warning, and `parameter_set.not_applied` in the re
 Every tunable value of every stage is one parameter of `ipldt.params.Parameters`, named `STAGE.NAME`, and **the
 defaults of the IPL-derived stages are the configuration validated against IPL**: the Script 32 (tibia) / Script 33
 (radius) presets of the compartment separation, the contour rendering, the Laplace-Hamming variant with IPL's
-padding, the SEG assembly, the distance-transform parameters and IPL's render-grid rule of the pore cascade. One
+padding and arithmetic, the SEG assembly, the distance-transform parameters and IPL's render-grid rule of the pore cascade. One
 default departs from IPL's evaluation on purpose: the workflow reports Tb.Th on the whole segmentation
 (`morphometry.tbth_object=seg`, see "Tb.Th"), whereas the Tb.Th compared with IPL is IPL's own definition on TRAB_SEG
 (`trab_seg`); `ipldt-pipeline` also departs in `seg.periosteal_mask` (`raw`, where this workflow's `rendered` is
 IPL's rule). A run that sets IPL's value is reported as using IPL's own choice, not as a departure from the
 validated configuration. The periosteal autocontour and BMD are ORMIR-XCT's; their defaults
-are ORMIR-XCT's, which were not compared with IPL. A run with no override is identical to a run of the code before
-the parameters could be changed (checked on eleven real scans through both workflows, every volume voxel for voxel
-and every report value).
+are ORMIR-XCT's, which were not compared with IPL. With `lh.engine=fft` and no other override, a run gives the
+volumes and measured values of a run of the code before the parameters could be changed (checked on eleven real scans
+through both workflows, every volume voxel for voxel and every measured value), and its report lists `lh.engine` as a
+non-default value; the default since 2026-12-10, `lh.engine=ipl`, IPL's own arithmetic of the Laplace-Hamming filter,
+moves a few voxels across the threshold on some scans relative to that run. A run folder or parameter set written
+before `lh.engine` existed is read with `lh.engine=fft`, so a redo or `--params` repeats that run.
 
-| Stage | Parameters (104 in all; `ipldt-ucsf params --describe` lists each with its IPL option) |
+| Stage | Parameters (106 in all; `ipldt-ucsf params --describe` lists each with its IPL option) |
 |---|---|
 | `autocontour` | ORMIR-XCT's `AutocontourKnee` periosteal parameters (`peri_s1_sigma` ... `peri_s4_close_radius`) and `component` (1 = the largest bone) |
 | `calibration` | `slope`, `intercept`, `mu_scaling`, `mu_water`: None = the AIM's own (processing log, else the header); `slope`, `intercept` and `mu_scaling` recalibrate the compartment separation, the autocontour and BMD (a `mu_scaling` that differs from the header's recomputes the HU image from the native data); `mu_water` is the HU scale; the report records the calibration used (`input_aim.calibration_effective`) |
 | `step1` | the sixteen values of the site presets and the script's remaining literals: `rank_first` / `rank_last` / `rank_connect_boundary`, `continuous_x/y/z` (alias `step1.continuous_at_boundary=1,1,1`), `mask_peel`, `corner_min_max_number` / `corner_max_min_number`, `bbc_border_x/y/z` (alias `step1.bbc_border`) |
 | `render` | `min_vertices` (IPL's rule: 4) |
-| `lh` | `laplace_eps`, `lp_cut_off_freq`, `hamming_amp`, `norm_max`, `lower_permille` / `upper_permille` (475 / 1000), `el_size_mm` (None = the header's per-axis sizes), `pad_offset` (`ceil` / `floor`), `dtype` (`float32` / `float64`), `border` (`duplicate` / `none` / `zero`) |
-| `seg` | `cc_min_cort` / `cc_min_trab` (35 / 70), `cc_max_*`, `periosteal_mask` (`rendered` here, `raw` in `ipldt-pipeline`), `peel_periosteal` / `peel_cort` / `peel_trab`, `order`, `trab_seg_mask`, `value_cort` / `value_trab` (127 / 126), `overlap` |
+| `lh` | `laplace_eps`, `lp_cut_off_freq`, `hamming_amp`, `norm_max`, `lower_permille` / `upper_permille` (475 / 1000), `el_size_mm` (None = the header's per-axis sizes), `pad_offset` (`ceil` / `floor`), `engine` (`ipl` = IPL's own arithmetic, `ipldt.laplace_hamming` / `fft` = SciPy's FFT, the arithmetic before 2026-12-10), `dtype` (`float32` / `float64`, `fft` only), `border` (`duplicate` / `none` / `zero`) |
+| `seg` | `cc_min_cort` / `cc_min_trab` (35 / 70), `cc_max_*`, `periosteal_mask` (`rendered` here, `raw` in `ipldt-pipeline`), `peel_periosteal` / `peel_cort` / `peel_trab`, `order`, `supdim` (`1 1 1` = no `/sup`, Script 32 / `4 4 1` = an earlier version of the evaluation script), `trab_seg_mask`, `value_cort` / `value_trab` (127 / 126), `overlap` |
 | `dt` | `ridge_epsilon`, `assign_epsilon`, `peel_iter`, `version`, `suppress_boundary` |
 | `morphometry` | `tbth_object` (`seg` = the whole segmentation / `trab_seg` = the scripts' definition), `tbth_grid`, `ctth_object`, `bvtv_object`, `maps`, `grid_border`, `voxel_size_mm` |
 | `porosity` | `slice_lo` / `slice_up` (0 / 5 %, alias `porosity.slice_fraction`), `min_pore_voxels` / `max_pore_voxels`, `low_thresh` / `high_thresh` / `mode` / `grow_axes`, `marrow_rank_first` / `_last` / `marrow_connect_boundary`, `gobj_peel`, `render_grid_margin` / `render_grid_clip_low`, `grid` (`ipl` / `aim`), `ct_po` (`contour` / `pore_plus_bone`) |
@@ -224,7 +227,8 @@ warned about at run time) and the `sources` of the values (the site preset, for 
 NOT the validated IPL defaults.**" with the names, for a non-default run) and lists the whole set, non-default values
 in bold; the run log, the preview's text panel and `batch_summary.csv` (a last column `non_default_parameters`, only
 for a non-default batch) flag a non-default run too. **Non-default values other than IPL's own choices are not
-validated against IPL.**
+validated against IPL**; `seg.order=gobj_first` with `seg.supdim=4,4,1`, the SEG assembly of an earlier version of the
+evaluation script, is named as that (it was compared with IPL on the 54 validation scans evaluated with it).
 
 **A value of a step that does not run is not applied**: `autocontour.*` when the periosteal contour is given, `bmd.*`
 with `--no-bmd`, `porosity.*` with `--no-porosity`, and in a compartment redo `step1.*` (and `--site`) and

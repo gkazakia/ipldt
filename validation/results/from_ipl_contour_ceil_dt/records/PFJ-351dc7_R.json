@@ -2,12 +2,12 @@
  "subject": "PFJ-351dc7_R",
  "base": "X9463122",
  "timings": {
-  "read": 0.7266640663146973,
-  "step1": 19.082608461380005,
-  "render": 8.22572922706604,
-  "seg": 12.026071786880493,
-  "dt": 84.69662141799927,
-  "total": 124.80206942558289
+  "read": 0.6188795566558838,
+  "step1": 16.340080499649048,
+  "render": 7.340536832809448,
+  "seg": 12.028602361679077,
+  "dt": 72.36050820350647,
+  "total": 108.7209894657135
  },
  "grey": {
   "grid": [
@@ -591,7 +591,7 @@
   }
  },
  "seg": {
-  "lh_voxels": 28475881,
+  "lh_voxels": 28475882,
   "overlap": 18,
   "seg_box": [
    [
@@ -612,13 +612,14 @@
   ],
   "lh_pad_offset": "ceil",
   "lh_dtype": "float32",
+  "lh_engine": "ipl",
   "SEG": {
-   "voxels_ours": 22931628,
+   "voxels_ours": 22931631,
    "voxels_ipl": 22931631,
-   "mismatches": 3,
+   "mismatches": 0,
    "ours_only": 0,
-   "ipl_only": 3,
-   "dice": 0.9999999345881635,
+   "ipl_only": 0,
+   "dice": 1.0,
    "grid_ours": [
     [
      737,
@@ -645,35 +646,15 @@
    ],
    "grids_equal": true,
    "union_voxels": 105656320,
-   "where": [
-    [
-     1349,
-     211,
-     239,
-     -1
-    ],
-    [
-     1137,
-     104,
-     306,
-     -1
-    ],
-    [
-     1367,
-     237,
-     378,
-     -1
-    ]
-   ],
    "label_mismatches": 0
   },
   "TRAB_SEG": {
-   "voxels_ours": 7027550,
+   "voxels_ours": 7027552,
    "voxels_ipl": 7027552,
-   "mismatches": 2,
+   "mismatches": 0,
    "ours_only": 0,
-   "ipl_only": 2,
-   "dice": 0.9999998577029181,
+   "ipl_only": 0,
+   "dice": 1.0,
    "grid_ours": [
     [
      737,
@@ -699,29 +680,15 @@
     ]
    ],
    "grids_equal": false,
-   "union_voxels": 105892160,
-   "where": [
-    [
-     1349,
-     211,
-     239,
-     -1
-    ],
-    [
-     1367,
-     237,
-     378,
-     -1
-    ]
-   ]
+   "union_voxels": 105892160
   },
   "CORT_SEG": {
-   "voxels_ours": 15904096,
+   "voxels_ours": 15904097,
    "voxels_ipl": 15904097,
-   "mismatches": 1,
+   "mismatches": 0,
    "ours_only": 0,
-   "ipl_only": 1,
-   "dice": 0.9999999685615589,
+   "ipl_only": 0,
+   "dice": 1.0,
    "grid_ours": [
     [
      737,
@@ -747,35 +714,27 @@
     ]
    ],
    "grids_equal": false,
-   "union_voxels": 105892160,
-   "where": [
-    [
-     1137,
-     104,
-     306,
-     -1
-    ]
-   ]
+   "union_voxels": 105892160
   }
  },
  "maps": {
   "TRAB_TH": {
    "n_voxels": 105656320,
-   "mismatches": 3,
+   "mismatches": 0,
    "ours_only": 0,
-   "ipl_only": 2,
-   "both_nonzero_differ": 1,
-   "support_ours": 6873180,
+   "ipl_only": 0,
+   "both_nonzero_differ": 0,
+   "support_ours": 6873182,
    "support_ipl": 6873182,
    "nonzero_either": 6873182,
-   "exact_fraction_nonzero": 0.9999995635209427,
+   "exact_fraction_nonzero": 1.0,
    "max_ours": 9,
    "max_ipl": 9,
-   "mean_ours_vox": 3.9086664396974906,
+   "mean_ours_vox": 3.9086664662742816,
    "mean_ipl_vox": 3.9086664662742816,
-   "sd_ours_vox": 0.9892467837038466,
+   "sd_ours_vox": 0.989246641002204,
    "sd_ipl_vox": 0.989246641002204,
-   "mean_ours_mm": 0.23725605288963766,
+   "mean_ours_mm": 0.2372560545028489,
    "mean_ipl_mm": 0.2372560545028489,
    "grid_ours": [
     [
@@ -801,46 +760,25 @@
      168
     ]
    ],
-   "grids_equal": true,
-   "value_pairs": [
-    [
-     0,
-     3,
-     1
-    ],
-    [
-     0,
-     4,
-     1
-    ],
-    [
-     3,
-     4,
-     1
-    ]
-   ],
-   "slices": [
-    71,
-    210
-   ]
+   "grids_equal": true
   },
   "TRAB_SP": {
    "n_voxels": 105656320,
-   "mismatches": 3,
-   "ours_only": 1,
+   "mismatches": 0,
+   "ours_only": 0,
    "ipl_only": 0,
-   "both_nonzero_differ": 2,
-   "support_ours": 9317956,
+   "both_nonzero_differ": 0,
+   "support_ours": 9317955,
    "support_ipl": 9317955,
-   "nonzero_either": 9317956,
-   "exact_fraction_nonzero": 0.9999996780409781,
+   "nonzero_either": 9317955,
+   "exact_fraction_nonzero": 1.0,
    "max_ours": 15,
    "max_ipl": 15,
-   "mean_ours_vox": 5.06999936466753,
+   "mean_ours_vox": 5.069999801458581,
    "mean_ipl_vox": 5.069999801458581,
-   "sd_ours_vox": 1.6213850942648507,
+   "sd_ours_vox": 1.6213846992418928,
    "sd_ipl_vox": 1.6213846992418928,
-   "mean_ours_mm": 0.30774896143531905,
+   "mean_ours_mm": 0.3077489879485359,
    "mean_ipl_mm": 0.3077489879485359,
    "grid_ours": [
     [
@@ -866,42 +804,25 @@
      168
     ]
    ],
-   "grids_equal": true,
-   "value_pairs": [
-    [
-     2,
-     3,
-     2
-    ],
-    [
-     3,
-     0,
-     1
-    ]
-   ],
-   "slices": [
-    69,
-    70,
-    71
-   ]
+   "grids_equal": true
   },
   "TRAB_1N": {
    "n_voxels": 105656320,
-   "mismatches": 19,
-   "ours_only": 5,
-   "ipl_only": 8,
-   "both_nonzero_differ": 6,
-   "support_ours": 15161217,
+   "mismatches": 0,
+   "ours_only": 0,
+   "ipl_only": 0,
+   "both_nonzero_differ": 0,
+   "support_ours": 15161220,
    "support_ipl": 15161220,
-   "nonzero_either": 15161225,
-   "exact_fraction_nonzero": 0.9999987468031112,
+   "nonzero_either": 15161220,
+   "exact_fraction_nonzero": 1.0,
    "max_ours": 16,
    "max_ipl": 16,
-   "mean_ours_vox": 6.4304021900088895,
+   "mean_ours_vox": 6.430401841012794,
    "mean_ipl_vox": 6.430401841012794,
-   "sd_ours_vox": 1.641183600608024,
+   "sd_ours_vox": 1.6411835587812391,
    "sd_ipl_vox": 1.6411835587812391,
-   "mean_ours_mm": 0.39032541293353956,
+   "mean_ours_mm": 0.3903253917494766,
    "mean_ipl_mm": 0.3903253917494766,
    "grid_ours": [
     [
@@ -927,41 +848,7 @@
      168
     ]
    ],
-   "grids_equal": true,
-   "value_pairs": [
-    [
-     0,
-     4,
-     6
-    ],
-    [
-     3,
-     4,
-     5
-    ],
-    [
-     4,
-     0,
-     5
-    ],
-    [
-     0,
-     3,
-     2
-    ],
-    [
-     4,
-     3,
-     1
-    ]
-   ],
-   "slices": [
-    69,
-    71,
-    72,
-    73,
-    74
-   ]
+   "grids_equal": true
   },
   "CORT_TH": {
    "n_voxels": 105656320,
@@ -1009,21 +896,21 @@
   },
   "TRAB_TH_old": {
    "n_voxels": 105892160,
-   "mismatches": 3,
+   "mismatches": 0,
    "ours_only": 0,
-   "ipl_only": 2,
-   "both_nonzero_differ": 1,
-   "support_ours": 6908172,
+   "ipl_only": 0,
+   "both_nonzero_differ": 0,
+   "support_ours": 6908174,
    "support_ipl": 6908174,
    "nonzero_either": 6908174,
-   "exact_fraction_nonzero": 0.9999995657318417,
+   "exact_fraction_nonzero": 1.0,
    "max_ours": 8,
    "max_ipl": 8,
-   "mean_ours_vox": 3.8499407658060627,
+   "mean_ours_vox": 3.8499408092500276,
    "mean_ipl_vox": 3.8499408092500276,
-   "sd_ours_vox": 0.9926576761658563,
+   "sd_ours_vox": 0.9926575357563324,
    "sd_ipl_vox": 0.9926575357563324,
-   "mean_ours_mm": 0.233691404484428,
+   "mean_ours_mm": 0.23369140712147665,
    "mean_ipl_mm": 0.23369140712147665,
    "grid_ours": [
     [
@@ -1049,73 +936,52 @@
      168
     ]
    ],
-   "grids_equal": false,
-   "value_pairs": [
-    [
-     0,
-     3,
-     1
-    ],
-    [
-     0,
-     4,
-     1
-    ],
-    [
-     3,
-     4,
-     1
-    ]
-   ],
-   "slices": [
-    71,
-    210
-   ]
+   "grids_equal": false
   }
  },
  "morphometry": {
-  "BV_TV": 0.42286274264867907,
-  "BV_voxels": 7027550,
+  "BV_TV": 0.42286286299296477,
+  "BV_voxels": 7027552,
   "TV_voxels": 16618986,
-  "BV_mm3": 1571.7013183596496,
+  "BV_mm3": 1571.7017656567357,
   "TV_mm3": 3716.8120050373973,
-  "Tb_Th_mm": 0.2372560528896377,
-  "Tb_Th_sd_mm": 0.06004727977082348,
+  "Tb_Th_mm": 0.2372560545028489,
+  "Tb_Th_sd_mm": 0.060047271108833775,
   "Tb_Th_max_mm": 0.5463,
-  "Tb_Th_skew": 0.12898470852193117,
-  "Tb_Th_kurtosis": -0.138446447015808,
-  "Tb_Th_mean_voxels": 3.908666439697491,
+  "Tb_Th_skew": 0.12898464644035296,
+  "Tb_Th_kurtosis": -0.13844564237900014,
+  "Tb_Th_mean_voxels": 3.908666466274282,
   "Tb_Th_max_voxels": 9,
-  "Tb_Th_n_voxels": 6873180,
-  "Tb_Th_valid_fraction": 0.9780335963458104,
-  "Tb_Sp_mm": 0.3077489614353191,
-  "Tb_Sp_sd_mm": 0.09841807522187643,
+  "Tb_Th_n_voxels": 6873182,
+  "Tb_Th_valid_fraction": 0.9780336025973198,
+  "Tb_Sp_mm": 0.3077489879485359,
+  "Tb_Sp_sd_mm": 0.09841805124398288,
   "Tb_Sp_max_mm": 0.9105,
-  "Tb_Sp_skew": 0.6194146025145248,
-  "Tb_Sp_kurtosis": 1.094870985786276,
-  "Tb_Sp_mean_voxels": 5.069999364667531,
+  "Tb_Sp_skew": 0.6194155472378009,
+  "Tb_Sp_kurtosis": 1.0948722746900943,
+  "Tb_Sp_mean_voxels": 5.069999801458581,
   "Tb_Sp_max_voxels": 15,
-  "Tb_Sp_n_voxels": 9317956,
-  "Tb_Sp_valid_fraction": 0.9714870640850859,
-  "Tb_1N_mm": 0.3903254129335395,
-  "Tb_1N_sd_mm": 0.09961984455690706,
+  "Tb_Sp_n_voxels": 9317955,
+  "Tb_Sp_valid_fraction": 0.9714871623992826,
+  "Tb_1N_mm": 0.3903253917494766,
+  "Tb_1N_sd_mm": 0.0996198420180212,
   "Tb_1N_max_mm": 0.9712,
-  "Tb_1N_skew": 0.06756936826320756,
-  "Tb_1N_kurtosis": 0.5137804466068912,
-  "Tb_1N_mean_voxels": 6.430402190008889,
+  "Tb_1N_skew": 0.06757013162937417,
+  "Tb_1N_kurtosis": 0.5137792351126484,
+  "Tb_1N_mean_voxels": 6.430401841012794,
   "Tb_1N_max_voxels": 16,
-  "Tb_1N_n_voxels": 15161217,
-  "Tb_1N_valid_fraction": 0.9758562547815371,
-  "Tb_N_per_mm": 2.5619648807500766,
-  "Tb_Th_old_mm": 0.233691404484428,
-  "Tb_Th_old_sd_mm": 0.06025432094326748,
+  "Tb_1N_n_voxels": 15161220,
+  "Tb_1N_valid_fraction": 0.9758563850661447,
+  "Tb_N_per_mm": 2.5619650197951565,
+  "Tb_Th_old_mm": 0.23369140712147668,
+  "Tb_Th_old_sd_mm": 0.060254312420409385,
   "Tb_Th_old_max_mm": 0.4856,
-  "Tb_Th_old_skew": 0.1264995227789859,
-  "Tb_Th_old_kurtosis": -0.2118477805196166,
-  "Tb_Th_old_mean_voxels": 3.8499407658060627,
+  "Tb_Th_old_skew": 0.12649940953938552,
+  "Tb_Th_old_kurtosis": -0.2118470322021735,
+  "Tb_Th_old_mean_voxels": 3.849940809250028,
   "Tb_Th_old_max_voxels": 8,
-  "Tb_Th_old_n_voxels": 6908172,
-  "Tb_Th_old_valid_fraction": 0.9830128565431765,
+  "Tb_Th_old_n_voxels": 6908174,
+  "Tb_Th_old_valid_fraction": 0.9830128613776177,
   "Ct_Th_mm": 4.35422483987642,
   "Ct_Th_sd_mm": 2.124940400235407,
   "Ct_Th_max_mm": 7.830299999999999,
@@ -1130,8 +996,8 @@
   "voxel_size_mm": 0.0607
  },
  "bvtv": {
-  "ours": 0.42286274264867907,
-  "bv_ours": 7027550,
+  "ours": 0.42286286299296477,
+  "bv_ours": 7027552,
   "tv_ours": 16618986,
   "ipl": 0.42286286299296477,
   "bv_ipl": 7027552,

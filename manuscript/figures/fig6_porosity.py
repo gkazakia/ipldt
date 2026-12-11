@@ -9,11 +9,14 @@ Panels
      cascade does nothing on a patella): the cortical compartment, IPL's PORE.AIM as a fill and ipldt's
      pore map as an outline, differing voxels in vermilion.  The counts under the panel are over the whole
      3-D volume, not the slice.
-  B  a voxel-level zoom on the largest real cluster of differing voxels of the worst scan of configuration
-     B, drawn the same way, so the reader sees what a difference looks like.
+  B  a voxel-level zoom, drawn the same way: on the largest real cluster of differing voxels of the worst scan
+     of configuration B when a scan differs (so the reader sees what a difference looks like); when no scan
+     differs (2026-12-10, IPL's own Laplace-Hamming arithmetic), on the densest window of IPL pore voxels of
+     the ultradistal scan with the largest IPL pore map, so the reader sees the two maps coincide voxel for voxel.
   C  per-scan agreement over all 137 scans: differing pore voxels per scan on a symlog axis, scans grouped
      by site and ordered by decreasing count within a site (configuration B, bars), with the
-     configuration-A count of every scan in the strip below.  Open circles mark identical maps.  The two
+     configuration-A count of every scan in the strip below.  Open circles mark identical maps.  When no
+     scan differs in configuration B either, B is drawn as a strip like A (no bars to draw).  The two
      diaphyseal sites share the cohort color (as in Supplementary Figure S1 and Figure 4) but are bracketed separately.
   D  Ct.Po, ipldt against IPL, configuration B: one marker per scan, identity line, OLS fit, slope, R^2,
      ICC(2,1) and the number of scans whose two values are equal ('identical' is kept for voxel maps).
@@ -131,7 +134,8 @@ EXPECT_SITES = {"patella": 21, "ultradistal radius": 29, "ultradistal tibia": 29
 #: The scan of panel A.  A diaphysis is chosen because the hysteresis step of the cascade is a no-op on a
 #: patella -- the weak-evidence label it grows into is empty on every patella of the cohort
 #: (ipldt/porosity.py) -- and this is the scan documentation figure D9 follows stage by stage, so the two
-#: figures show the same measurement.  The panel-B scan is not fixed here: it is whichever scan the records make worst.
+#: figures show the same measurement.  The panel-B scan is not fixed here: it is whichever scan the records make worst, or, when no
+#: scan differs, the ultradistal scan with the largest IPL pore map (panel_b_scan).
 SCAN_A = "Diaphyseal/CKD/251016"
 ZOOM = 44                       # panel B: the window drawn, in voxels
 T0 = time.time()
@@ -467,10 +471,11 @@ def rebuild_scan(row, rec):
     v = rec["variants"]
     bm = vd.laplace_hamming_threshold(I["grey"]["data"], el3, border=v["lh_border"], keep_border=True,
                                       pad_offset=v["lh_pad_offset"], dtype=v["lh_dtype"],
-                                      lp_cut_off_freq=v["lp_cut_off_freq"])
+                                      lp_cut_off_freq=v["lp_cut_off_freq"], engine=v.get("lh_engine"))
     variant = rec["seg_variant_used"]["value"]
     s = vd.assemble_seg(bm, (gdim, gpos), I["per"], I["g_cort"], I["g_trab"], variant,
-                        trab_masked=(rec["B"]["seg"]["trab_seg_mask"] == "gobj"))
+                        trab_masked=(rec["B"]["seg"]["trab_seg_mask"] == "gobj"),
+                        supdim=tuple(rec["seg_variant_used"].get("supdim") or vd.SUPDIM_NONE))
     del bm
     # ipldt's rendered cortical contour is IPL's on every scan of the set (the record carries the count);
     # assert it
@@ -541,6 +546,30 @@ def pick_cluster_B(S, win=ZOOM):
                 largest_clusters=[int(c) for c in np.sort(cnt)[::-1][:5]])
 
 
+def pick_window_B(S, win=ZOOM):
+    """No voxel differs: the transverse slice with the most IPL pore voxels and, on it, the `win` x `win` window that
+    holds the most of them (first in row-major order on a tie) -- where the two maps have the most to agree on."""
+    ipl = S["ipl"]
+    per_slice = ipl.reshape(ipl.shape[0], -1).sum(1)
+    z = int(np.argmax(per_slice))
+    cs = np.pad(np.cumsum(np.cumsum(ipl[z].astype(np.int64), 0), 1), ((1, 0), (1, 0)))
+    box = cs[win:, win:] - cs[:-win, win:] - cs[win:, :-win] + cs[:-win, :-win]     # box[y0, x0] = window sum
+    y0, x0 = (int(v) for v in np.unravel_index(int(np.argmax(box)), box.shape))
+    return dict(z=z, y0=y0, x0=x0, win=win, rule="densest IPL pore window (no differing voxel)", clusters=0,
+                cluster_voxels=0, cluster_in_slice=0, diff_in_slice=0, cluster_z_range=[z, z],
+                slices_with_a_difference=0, diff_z_range=None, largest_clusters=[],
+                ipl_pore_in_slice=int(per_slice[z]))
+
+
+def panel_b_scan(rows):
+    """The scan of panel B: the worst scan of configuration B; when no scan differs, the ultradistal scan with the
+    largest IPL pore map (a site other than panel A's diaphysis)."""
+    worst = max(rows, key=lambda s: (s["B"]["mismatch"], s["id"]))
+    if worst["B"]["mismatch"] > 0:
+        return worst["id"]
+    return max((s for s in rows if s["site"].startswith("ultradistal")), key=lambda s: (s["ipl_pore"], s["id"]))["id"]
+
+
 def compute_display(rows, recs_by_id, scan_a, scan_b):
     """The two crops the figure draws, plus every count printed beside them."""
     N, A = {}, {}
@@ -559,7 +588,7 @@ def compute_display(rows, recs_by_id, scan_a, scan_b):
                           compartment_voxels=int(S["compartment"].sum()),
                           cort_seg_voxels=int(S["cort_seg"].sum()), **S["counts"])
         else:
-            w = pick_cluster_B(S)
+            w = pick_cluster_B(S) if bool((S["ours_B"] != S["ipl"]).any()) else pick_window_B(S)
             sl = (w["z"], slice(w["y0"], w["y0"] + w["win"]), slice(w["x0"], w["x0"] + w["win"]))
             N["B"] = dict(id=sid, base=row["base"], cohort=row["cohort"], site_phrase=phrase,
                           el=S["el"], window=w,
@@ -709,6 +738,7 @@ def draw(rows, stats, prop, N, A, sheets, check):
     B_, A_ = stats["B"], stats["A"]
     a, b = N["A"], N["B"]
     w = b["window"]
+    b_any = any(s["B"]["mismatch"] for s in rows)       # no scan differs in B: C draws B as a strip like A
 
     # ------------------------------------------------------------------ the columns, in millimeters
     # 2026-12-05: A and B side by side at 54 mm with one legend for both on their right (it was one per panel)
@@ -730,8 +760,8 @@ def draw(rows, stats, prop, N, A, sheets, check):
     lab_a, lab_b = neutral_label(a["site_phrase"]), neutral_label(b["site_phrase"])
     D_ = {
         "A": ("The pore map on one slice", ""),
-        "B": ("The largest difference", ""),
-        "C": ("Differing pore voxels per scan", ""),
+        "B": ("The largest difference" if b["B"]["mismatch"] else "A voxel-level zoom", ""),
+        "C": ("Differing pore voxels per scan" if b_any else "Identical pore maps per scan", ""),
         "D": ("Ct.Po, ipldt against IPL", ""),
         "E": ("Bland–Altman of Ct.Po", ""),
         "F": ("Ct.Po by site", ""),
@@ -753,7 +783,8 @@ def draw(rows, stats, prop, N, A, sheets, check):
         "A": [("0 differing voxels in configurations A and B" if a_exact else
                f"differing voxels: {fmt(a['A']['mismatch'])} in configuration A, {fmt(a['B']['mismatch'])} in B",
                True, INK if a_exact else C_VERM)],
-        "B": [(f"{fmt(b['B']['mismatch'])} differing voxels in the whole scan; Dice {b['B']['dice']:.4f}", True, INK)],
+        "B": [("0 differing voxels in the whole scan; Dice 1" if b['B']['mismatch'] == 0 else
+               f"{fmt(b['B']['mismatch'])} differing voxels in the whole scan; Dice {b['B']['dice']:.4f}", True, INK)],
     }
     NT = {k: [(ln, bold, col) for s, bold, col in v for ln in wrap_mm(s, col_w, NOTE_FS,
                                                                      "bold" if bold else "normal")]
@@ -765,7 +796,8 @@ def draw(rows, stats, prop, N, A, sheets, check):
     y_img1 = y_r1 + h1
     y_note1 = y_img1 + img + 1.8
     y_r2 = y_note1 + max(len(NT["A"]), len(NT["B"])) * NOTE_DY + 3.4
-    bar_h, strip_h = 24.0, 4.0                              # 2026-12-05: 33 -> 24 mm without the summary block
+    strip_h = 4.0
+    bar_h = 24.0 if b_any else strip_h                      # 2026-12-05: 33 -> 24 mm without the summary block
     y_bars = y_r2 + h2
     y_strip = y_bars + bar_h + 1.4
     y_brack = y_strip + strip_h + 1.2
@@ -819,12 +851,13 @@ def draw(rows, stats, prop, N, A, sheets, check):
     # one legend for A and B, in the words of the figure legend (2026-12-05).  The fill is exactly the IPL pore map
     # in both panels: A has no differing voxel and every differing voxel of the window of B is ipldt-only.
     assert a_exact and b["ipl_only_in_window"] == 0, "the fill is no longer the whole IPL pore map: relabel it"
+    # (the vermilion key only when A or B draws a differing voxel)
     legend_at(x_leg, y_img1 + 2.0, leg_w, 24.0,
               [patches.Patch(fc=C_COMPART, ec=AXIS, lw=0.4, label="cortical compartment"),
                patches.Patch(fc=C_BONE, ec="none", label="cortical segmentation"),
                patches.Patch(fc=C_PORE, ec="none", label="IPL pore map"),
-               Line2D([], [], color=C_BLUE, lw=0.9, label="ipldt pore map (outline)"),
-               patches.Patch(fc=C_VERM, ec="none", label="in one map only")],
+               Line2D([], [], color=C_BLUE, lw=0.9, label="ipldt pore map (outline)")]
+              + ([patches.Patch(fc=C_VERM, ec="none", label="in one map only")] if (d_slice or d_zoom) else []),
               loc="upper left", ncol=1, fontsize=7, handlelength=1.1, labelspacing=0.5)
 
     # ============================================================================== C: per-scan agreement
@@ -851,33 +884,47 @@ def draw(rows, stats, prop, N, A, sheets, check):
     ms_zero = float(min(3.0, 0.80 * slot_mm / 0.3528))             # points; 0.80 of a slot, at most 3 pt
     say(f"panel C: {len(order)} scans, {slot_mm:.2f} mm per scan, identical-map marker {ms_zero:.2f} pt")
 
-    axc = ax_mm(fig, c_left, y_bars, c_w, bar_h)
-    axc.bar(xpos, mb, width=0.8, color=cols, lw=0)
-    zero = mb == 0
-    axc.plot(xpos[zero], np.zeros(int(zero.sum())), "o", ms=ms_zero, mfc="white", mec=INK2, mew=0.5, zorder=3)
-    axc.set_yscale("symlog", linthresh=1.0, linscale=0.45)
-    # symlog: a bar of value v sits at (linscale + log10 v) / (linscale + log10 top) of the axes height.
-    # Solve that for the top which puts the tallest bar at 0.55, and round it up to a power of ten.
-    vmax = max(float(mb.max()), 10.0)
-    tick_top = 10.0 ** np.ceil(np.log10(vmax))
-    top = tick_top                                          # 2026-12-05: no summary band above the bars
-    axc.set_ylim(-0.5, top)
-    ticks = [t for t in (0, 1, 10, 100, 1e3, 1e4, 1e5, 1e6) if t <= tick_top]
-    axc.yaxis.set_major_locator(FixedLocator(ticks))
-    axc.yaxis.set_major_formatter(FixedFormatter([fmt(t) for t in ticks]))
-    axc.yaxis.set_minor_locator(NullLocator())
-    axc.set_xlim(*xlim)
-    axc.xaxis.set_major_locator(NullLocator())
-    axc.grid(True, axis="y", color=GRID, lw=0.4)
-    axc.set_axisbelow(True)
-    for sp in ("top", "right"):
-        axc.spines[sp].set_visible(False)
-    axc.set_ylabel("differing voxels per scan", labelpad=2, fontsize=7)
-    # 2026-12-05: the summary block was removed (its numbers stay in the sidecar, C.configuration_A / _B)
-    t = axc.text(0.004, 0.98, "configuration B", transform=axc.transAxes, fontsize=NOTE_FS, va="top",
-                 ha="left", color=INK2)
-    checks.append((t, c_left, FIG_W - 3.0, "configuration B"))
+    if b_any:
+        axc = ax_mm(fig, c_left, y_bars, c_w, bar_h)
+        axc.bar(xpos, mb, width=0.8, color=cols, lw=0)
+        zero = mb == 0
+        axc.plot(xpos[zero], np.zeros(int(zero.sum())), "o", ms=ms_zero, mfc="white", mec=INK2, mew=0.5, zorder=3)
+        axc.set_yscale("symlog", linthresh=1.0, linscale=0.45)
+        # symlog: a bar of value v sits at (linscale + log10 v) / (linscale + log10 top) of the axes height.
+        # Solve that for the top which puts the tallest bar at 0.55, and round it up to a power of ten.
+        vmax = max(float(mb.max()), 10.0)
+        tick_top = 10.0 ** np.ceil(np.log10(vmax))
+        top = tick_top                                          # 2026-12-05: no summary band above the bars
+        axc.set_ylim(-0.5, top)
+        ticks = [t for t in (0, 1, 10, 100, 1e3, 1e4, 1e5, 1e6) if t <= tick_top]
+        axc.yaxis.set_major_locator(FixedLocator(ticks))
+        axc.yaxis.set_major_formatter(FixedFormatter([fmt(t) for t in ticks]))
+        axc.yaxis.set_minor_locator(NullLocator())
+        axc.set_xlim(*xlim)
+        axc.xaxis.set_major_locator(NullLocator())
+        axc.grid(True, axis="y", color=GRID, lw=0.4)
+        axc.set_axisbelow(True)
+        for sp in ("top", "right"):
+            axc.spines[sp].set_visible(False)
+        axc.set_ylabel("differing voxels per scan", labelpad=2, fontsize=7)
+        # 2026-12-05: the summary block was removed (its numbers stay in the sidecar, C.configuration_A / _B)
+        t = axc.text(0.004, 0.98, "configuration B", transform=axc.transAxes, fontsize=NOTE_FS, va="top",
+                     ha="left", color=INK2)
+        checks.append((t, c_left, FIG_W - 3.0, "configuration B"))
 
+    else:
+        # no scan differs in configuration B: a strip of identical-map markers, drawn like configuration A's
+        axc = ax_mm(fig, c_left, y_bars, c_w, strip_h)
+        axc.set_xlim(*xlim)
+        axc.set_ylim(0, 1)
+        axc.set_yticks([])
+        axc.xaxis.set_major_locator(NullLocator())
+        for sp in axc.spines.values():
+            sp.set_visible(False)
+        axc.plot(xpos, np.full(len(xpos), 0.5), "o", ls="none", ms=ms_zero, mfc="white", mec=INK2, mew=0.5)
+        t = ftext(fig, c_left - 1.2, y_bars + strip_h / 2 + 1.0, "configuration B", fontsize=NOTE_FS,
+                  ha="right", va="center", color=INK2)
+        checks.append((t, 0.5, c_left - 1.0, "configuration B"))
     axs = ax_mm(fig, c_left, y_strip, c_w, strip_h)
     axs.set_xlim(*xlim)
     axs.set_ylim(0, 1)
@@ -959,6 +1006,8 @@ def draw(rows, stats, prop, N, A, sheets, check):
                     edgecolors="white", linewidths=0.35, zorder=3)
     lo0 = min(float(d.min()) / f_, B_["loa"][0] / f_)
     hi0 = max(float(d.max()) / f_, B_["loa"][1] / f_)
+    if hi0 == lo0:                                       # every difference 0: a symmetric band around the zero line
+        lo0, hi0 = -1.0, 1.0
     pad = 0.12 * (hi0 - lo0)
     lo1, hi1 = lo0 - pad, hi0 + pad
     axe.set_ylim(lo1, lo1 + (hi1 - lo1) / 0.66)          # the data in the bottom two thirds, text above
@@ -970,8 +1019,10 @@ def draw(rows, stats, prop, N, A, sheets, check):
     axe.set_ylabel(f"ipldt \u2212 IPL Ct.Po (\u00d7{pow10(e)})", labelpad=2, fontfamily=FONT_SUP)
     for sp in ("top", "right"):
         axe.spines[sp].set_visible(False)
-    axe.text(0.035, 0.97, f"bias {sci(B_['bias'])}\nLoA {sci(B_['loa'][0])} to {sci(B_['loa'][1])}\n"
-                          f"max |rel.| {B_['max_abs_rel_pct']:.3f}%",
+    e_txt = (f"all {B_['n']} differences = 0" if B_["identical_ctpo"] == B_["n"] else
+             f"bias {sci(B_['bias'])}\nLoA {sci(B_['loa'][0])} to {sci(B_['loa'][1])}\n"
+             f"max |rel.| {B_['max_abs_rel_pct']:.3f}%")
+    axe.text(0.035, 0.97, e_txt,
              transform=axe.transAxes, ha="left", va="top", fontsize=NOTE_FS, color=INK, linespacing=1.3,
              fontfamily=FONT_SUP)
 
@@ -1009,7 +1060,7 @@ def draw(rows, stats, prop, N, A, sheets, check):
 
     bad = check_text_widths(fig, checks)
     printed_slices = dict(A_slice=a["slice"] + 1, B_slice=w["z"] + 1,
-                          B_cluster_slices=[w["cluster_z_range"][0] + 1, w["cluster_z_range"][1] + 1],
+                          B_cluster_slices=([w["cluster_z_range"][0] + 1, w["cluster_z_range"][1] + 1] if w["clusters"] else None),
                           note="1-based, as printed; 'slice', 'z' and '*_z_range' under A and B are 0-based indices")
     P = dict(A=a, B=b, printed_slices=printed_slices,
              printed_labels=dict(A=lab_a, B=lab_b, F_ctpo_ipl_min=neutral_label(B_["ctpo_ipl_min_site"]),
@@ -1106,7 +1157,7 @@ def main():
     prop = propagation(rows)
     say(f"  {prop['sentence']}")
 
-    scan_b = max(rows, key=lambda s: (s["B"]["mismatch"], s["id"]))["id"]
+    scan_b = panel_b_scan(rows)
     say(f"  panel A scan {SCAN_A}; panel B scan {scan_b} ({fmt(stats['B']['max_mismatch'])} differing voxels)")
     recs_by_id = {r["id"]: r for r in recs}
     if (not args.recompute and os.path.exists(CACHE + ".npz") and os.path.exists(CACHE + ".json")

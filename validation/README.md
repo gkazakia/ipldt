@@ -76,12 +76,18 @@ study, a pseudonymous participant code, region, bone, site, the pseudonymized me
 the inventory's classification of the measurement's delivered export, for example `manual-correction` for the first
 set; the record itself is the automatic run), `notes` and `warnings`.
 
-`seg_variant_used.rule` is the `--seg-variant` option of the run. Every published record uses the shipped engine's
-assembly order (`periosteal_first`, `seg_variant_used.value`), which is also the order IPL's processing log records for
-every one of them. Records whose rule is `best` (for example the 21 of `porosity_AB_patella`) were written with
-`--seg-variant best`, a diagnostic that picks the order whose SEG agrees better with IPL's; it picked
-`periosteal_first` on every scan, so those records equal a run with the fixed order. The harness defaults to
-`periosteal_first`.
+`seg_variant_used.rule` is the `--seg-variant` option of the run and `seg_variant_used.supdim` the `/sup` block
+numbers used. Every published record uses `--seg-variant auto`, the harness's default: each scan's SEG is assembled
+in the order its IPL processing log records (`seg_variant_used.value`, with the evidence in
+`seg_variant_used.proclog`). 54 radius and tibia scans were evaluated with an earlier version of the evaluation
+script, which restricts the thresholded image to the block of `/sup -supdim_numbers 4 4 1`, labels its
+components there before any contour is applied, without the periosteal mask (`gobj_first`, supdim 4 4 1), and
+computes Tb.Th on the trabecular segmentation's own bounding box (`trab_th_grid_rule` `tight`, read from the
+grid of IPL's TRAB_TH map); the other 83 with Script 32 (`periosteal_first`, no `/sup`, the SEG box: the
+package's defaults).
+`--seg-variant periosteal_first` or `gobj_first` forces one order and `--supdim` the block numbers; `--seg-variant
+best` is a diagnostic that picks the order whose SEG agrees better with IPL's. `variants.lh_engine` records the
+Laplace-Hamming engine: `ipl`, IPL's own arithmetic (`ipldt.laplace_hamming`), in every published record.
 
 ### Identifiers and de-identification
 

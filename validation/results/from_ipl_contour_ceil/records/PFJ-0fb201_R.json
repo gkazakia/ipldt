@@ -2,11 +2,11 @@
  "subject": "PFJ-0fb201_R",
  "base": "X5578364",
  "timings": {
-  "read": 0.4295918941497803,
-  "step1": 10.74838399887085,
-  "render": 5.621517896652222,
-  "seg": 6.9053239822387695,
-  "total": 23.711886167526245
+  "read": 0.25920605659484863,
+  "step1": 8.000325679779053,
+  "render": 3.759599208831787,
+  "seg": 5.740365505218506,
+  "total": 17.759496450424194
  },
  "grey": {
   "grid": [
@@ -610,13 +610,15 @@
    0.06069643050432205
   ],
   "lh_pad_offset": "ceil",
+  "lh_dtype": "float32",
+  "lh_engine": "ipl",
   "SEG": {
    "voxels_ours": 13513713,
    "voxels_ipl": 13513713,
-   "mismatches": 2,
-   "ours_only": 1,
-   "ipl_only": 1,
-   "dice": 0.9999999260010923,
+   "mismatches": 0,
+   "ours_only": 0,
+   "ipl_only": 0,
+   "dice": 1.0,
    "grid_ours": [
     [
      725,
@@ -643,29 +645,15 @@
    ],
    "grids_equal": true,
    "union_voxels": 42142800,
-   "where": [
-    [
-     1050,
-     235,
-     254,
-     1
-    ],
-    [
-     1333,
-     280,
-     272,
-     -1
-    ]
-   ],
    "label_mismatches": 0
   },
   "TRAB_SEG": {
-   "voxels_ours": 6361661,
+   "voxels_ours": 6361662,
    "voxels_ipl": 6361662,
-   "mismatches": 1,
+   "mismatches": 0,
    "ours_only": 0,
-   "ipl_only": 1,
-   "dice": 0.9999999214041804,
+   "ipl_only": 0,
+   "dice": 1.0,
    "grid_ours": [
     [
      725,
@@ -691,23 +679,15 @@
     ]
    ],
    "grids_equal": true,
-   "union_voxels": 42386400,
-   "where": [
-    [
-     1333,
-     280,
-     272,
-     -1
-    ]
-   ]
+   "union_voxels": 42386400
   },
   "CORT_SEG": {
-   "voxels_ours": 7152075,
+   "voxels_ours": 7152074,
    "voxels_ipl": 7152074,
-   "mismatches": 1,
-   "ours_only": 1,
+   "mismatches": 0,
+   "ours_only": 0,
    "ipl_only": 0,
-   "dice": 0.9999999300902137,
+   "dice": 1.0,
    "grid_ours": [
     [
      725,
@@ -733,15 +713,7 @@
     ]
    ],
    "grids_equal": true,
-   "union_voxels": 42386400,
-   "where": [
-    [
-     1050,
-     235,
-     254,
-     1
-    ]
-   ]
+   "union_voxels": 42386400
   }
  },
  "ipl_log": null

@@ -185,8 +185,10 @@ def build_report(*, kind, loaded, masks, segmentation, morph, bmd, site, step1_p
             "laplace_hamming": {"laplace_eps": P.lh.laplace_eps, "lp_cut_off_freq": P.lh.lp_cut_off_freq,
                                 "hamming_amp": P.lh.hamming_amp, "norm_max": P.lh.norm_max,
                                 "threshold": P.lh.threshold, "el_size_mm": list(segmentation.lh_el_size_mm),
-                                "pad_offset": getattr(segmentation, "lh_pad_offset", P.lh.pad_offset)},
-            "seg_assembly": {"cl_nr_extract_min_cort": P.seg.cc_min_cort,
+                                "pad_offset": getattr(segmentation, "lh_pad_offset", P.lh.pad_offset),
+                                "engine": P.lh.engine},
+            "seg_assembly": {"order": P.seg.order, "supdim": list(P.seg.supdim),
+                             "cl_nr_extract_min_cort": P.seg.cc_min_cort,
                              "cl_nr_extract_min_trab": P.seg.cc_min_trab,
                              "seg_values": {"cort": P.seg.value_cort, "trab": P.seg.value_trab},
                              "periosteal_mask": ("rendered contour (ALL)" if P.seg.periosteal_mask == "rendered"

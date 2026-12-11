@@ -15,7 +15,8 @@ Every stage takes the run's parameter set (ipldt.params.Parameters, `parameters=
 and reads its values from it, never from the engine's module constants: the autocontour, STEP 1 (with the renderer's
 minimum chain length and the calibration overrides), the Laplace-Hamming / SEG blocks (ipldt.ormir.lh_segment), the dt
 stage (ipldt.ormir.dt_stage), BMD, the pore cascade and the written mask value.  With the defaults every stage makes
-exactly the calls it made before the parameter model.
+exactly the calls it made before the parameter model; with lh.engine 'fft' they also compute what they computed then
+(the default since 2026-12-10, 'ipl', is IPL's own Laplace-Hamming arithmetic).
 
 `segment` is step4_render_and_segment with one addition: a gobj that is passed in is not rendered again (the
 redo passes the rendering of an edited compartment as its own gobj).  The SEG assembly is masked with the
@@ -333,7 +334,7 @@ def segment(loaded, ALL, cort, trab, G_cort=None, G_trab=None, log=None, paramet
     if P.lh.el_size_mm is None:
         src = "AIM header, per axis, IPL's rule"                   # this workflow's wording of the header case
     log(f"  Laplace-Hamming element sizes (x, y, z) = {lh_el[0]:.7f} / {lh_el[1]:.7f} / {lh_el[2]:.7f} mm ({src}); "
-        f"power-of-two padding offset '{P.lh.pad_offset}' (IPL's rule: 'ceil')")
+        f"power-of-two padding offset '{P.lh.pad_offset}' (IPL's rule: 'ceil'); arithmetic '{P.lh.engine}' (IPL's: 'ipl')")
     if P.seg.periosteal_mask == "raw":
         if prx_raw is None:
             raise ValueError("seg.periosteal_mask 'raw' needs the periosteal raster, and this evaluation has only the "

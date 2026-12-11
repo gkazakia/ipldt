@@ -6,8 +6,8 @@
  "facts_values": {
   "patella_mask_exact": 21,
   "render_exact": 137,
-  "seg_mismatch_ppm": 19.75704629502316,
-  "seg_dice_min": 0.9984336732755736,
+  "seg_mismatch_ppm": 0.0,
+  "seg_dice_min": 1.0,
   "dt_exact": {
    "TbSp": 137,
    "TbN": 137,
@@ -21,27 +21,27 @@
    "TbN": 137,
    "CtTh": 137
   },
-  "metrics_B_max_rel_pct_of_five": 0.05058609324448412,
-  "ctpo_B_max_abs_rel_pct": 0.9396271320904444,
+  "metrics_B_max_rel_pct_of_five": 0.0,
+  "ctpo_B_max_abs_rel_pct": 0.0,
   "stage_exact_scans": {
    "3": 21,
    "4": 137,
-   "5": 37,
+   "5": 137,
    "6": 137,
-   "7": 73
+   "7": 137
   }
  },
  "stage_class": {
   "3": "identical",
   "4": "identical",
-  "5": "differs",
+  "5": "identical",
   "6": "identical",
-  "7": "differs"
+  "7": "identical"
  },
  "step1": "masks identical on 21/21 patellae, the only scans with exported masks",
  "render": "identical on 137/137 scans",
- "seg": "19.8 voxels per million differ; Dice ≥ 0.998",
- "seg_median": 2.0,
+ "seg": "identical on 137/137 scans (0 of 4.6 × 10⁹ voxels differ)",
+ "seg_median": 0.0,
  "dt": "identical on 137/137 scans: all four maps (0 of 18.3 × 10⁹ voxels differ) and the pore map",
- "metrics": "BV/TV, Tb.Th, Tb.Sp, Tb.N, Ct.Th within 0.051%; Ct.Po within 0.94%"
+ "metrics": "BV/TV, Tb.Th, Tb.Sp, Tb.N, Ct.Th, and Ct.Po equal on 137/137 scans"
 }

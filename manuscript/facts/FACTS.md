@@ -1,8 +1,8 @@
 # FACTS -- the numbers of the ipldt / ipldt-UCSF manuscript (n = 137)
 
-Built by `manuscript/facts/build_facts.py` on 2026-12-10 (n = 137, public build) from the validation records only. `facts.json` holds every value at full precision under the key printed in the `key` column; this file rounds. Cite keys, not prose.
+Built by `manuscript/facts/build_facts.py` on 2026-12-11 (n = 137, public build) from the validation records only. `facts.json` holds every value at full precision under the key printed in the `key` column; this file rounds. Cite keys, not prose.
 
-**Sources.** Patella configuration A: `validation/results/records.json` (105 = 21 subjects x 5 maps), `validation/results/sample_means.csv` and, for BV/TV, `validation/results/patella_bvtv_A/records.json` (`validation/patella_bvtv_A.py`: the ratio on IPL's SEG and IPL's rendered trabecular contour, with IPL's printed sheet value beside it). Patella configuration B, every stage (STEP 1, contours, SEG, dt maps, metrics, BV/TV): `validation/results/from_ipl_contour_ceil_dt/records/*.json`, the dt-inclusive run of 2026-09-18 under the shipped engine (LH pad offset 'ceil', float32); its SEG stage is asserted identical to the SEG-only run `validation/results/from_ipl_contour_ceil/records/*.json`. Radius/tibia, A and B: `validation/results/oslh_auto_v4/records/*.json` (63 files, 62 counted) and `validation/results/oslh_noedit_v3/records/*.json` (54 files, 54 counted) matching `^[A-Za-z]+_[A-Za-z]+_\d+\.json$`; `Diaphyseal_CKD_991161` is not used; n = 116. Study names: `validation/results/cohort_studies.csv` and meta.study_label. Parameters: `ipldt/step1.py`, `ipldt/ormir.py`, `ipldt/core.py`.
+**Sources.** Patella configuration A: `validation/results/records.json` (105 = 21 subjects x 5 maps), `validation/results/sample_means.csv` and, for BV/TV, `validation/results/patella_bvtv_A/records.json` (`validation/patella_bvtv_A.py`: the ratio on IPL's SEG and IPL's rendered trabecular contour, with IPL's printed sheet value beside it). Patella configuration B, every stage (STEP 1, contours, SEG, dt maps, metrics, BV/TV): `validation/results/from_ipl_contour_ceil_dt/records/*.json`, the dt-inclusive run of 2026-12-10 under the shipped engine (IPL's own Laplace-Hamming arithmetic); its SEG stage is asserted identical to the SEG-only run `validation/results/from_ipl_contour_ceil/records/*.json`. Radius/tibia, A and B: `validation/results/oslh_auto_v5/records/*.json` (63 files, 62 counted) and `validation/results/oslh_noedit_v4/records/*.json` (54 files, 54 counted) matching `^[A-Za-z]+_[A-Za-z]+_\d+\.json$`; `Diaphyseal_CKD_991161` is not used; n = 116. Study names: `validation/results/cohort_studies.csv` and meta.study_label. Parameters: `ipldt/step1.py`, `ipldt/ormir.py`, `ipldt/core.py`.
 
 **Configurations.** A = IPL's own SEG and contour renderings in, ipldt's distance-transform engine and cortical pore cascade out (tests modules 6-7). B = IPL's periosteal contour in; ipldt's compartment separation, contour rendering, Laplace-Hamming segmentation, distance transforms and cortical pore cascade out (tests modules 3-7). The reference is IPL V5.42; the metric is voxels that differ by global position; 'exact' means 0 differing voxels. Cortical porosity is in `FACTS_BMD_CTPO.md` (`make_facts_bmd_ctpo.py`; the file name is historical).
 
@@ -44,9 +44,9 @@ Table 1 rows (`tables.cohort.table1`; every column read from the records):
 | A, radius/tibia, Tb.Th (TRAB_SEG) map | 3,405,028,872 | A.oslh.map.TbTh_trabseg.voxels_compared |
 | A, pooled 137, four reported maps | 18,348,991,192 | A.pooled.voxels_compared.four_maps |
 | B, patella, SEG (union grids) | 987,878,584 | B.patella.SEG.voxels_compared |
-| B, radius/tibia, SEG (union grids) | 3,656,692,200 | B.oslh.SEG.voxels_compared |
-| B, pooled 137, SEG | 4,644,570,784 | B.pooled.SEG.voxels_compared |
-| B, pooled 137, Tb.Th (TRAB_SEG) map | 4,395,715,712 | B.pooled.map.TbTh_trabseg.voxels_compared |
+| B, radius/tibia, SEG (union grids) | 3,653,958,840 | B.oslh.SEG.voxels_compared |
+| B, pooled 137, SEG | 4,641,837,424 | B.pooled.SEG.voxels_compared |
+| B, pooled 137, Tb.Th (TRAB_SEG) map | 4,395,114,440 | B.pooled.map.TbTh_trabseg.voxels_compared |
 
 ## 2. Agreement per module
 
@@ -73,20 +73,20 @@ Radius/tibia STEP-1 masks are validated through their renderings (IPL's raw mask
 
 | cohort | exact | mismatching voxels | ours only | IPL only | per scan min / median / max | min Dice | median Dice | Dice >= 0.9999 | per million | key |
 |---|---|---|---|---|---|---|---|---|---|---|
-| patella | 2/21 | 50 | 23 | 27 | 0 / 2 / 5 | 0.9999998 | 0.9999999 | 21/21 | 0.051 | B.patella.SEG.* |
-| radius/tibia (116) | 35/116 | 91,713 | 85,564 | 6,149 | 0 / 3 / 41,480 | 0.99843367 | 0.99999985 | 112/116 | 25.081 | B.oslh.SEG.* |
-| pooled (137) | 37/137 | 91,763 | 85,587 | 6,176 | 0 / 2 / 41,480 | 0.99843367 | 0.99999988 | 133/137 | 19.757 | B.pooled.SEG.* |
-|   UD radius | 0/29 | 7,187 | 3,163 | 4,024 | 1 / 132 / 2,232 | 0.99983811 | 0.99998731 | 28/29 | 6.862 | B.site.UD_radius.SEG.* |
-|   UD tibia | 0/29 | 84,487 | 82,381 | 2,106 | 1 / 42 / 41,480 | 0.99843367 | 0.9999985 | 26/29 | 53.006 | B.site.UD_tibia.SEG.* |
-|   D radius | 25/29 | 5 | 3 | 2 | 0 / 0 / 2 | 0.9999998 | 1 | 29/29 | 0.022 | B.site.D_radius.SEG.* |
-|   D tibia | 10/29 | 34 | 17 | 17 | 0 / 1 / 4 | 0.99999978 | 0.99999996 | 29/29 | 0.043 | B.site.D_tibia.SEG.* |
-|   diaphyseal | 35/58 | 39 | 20 | 19 | 0 / 0 / 4 | 0.99999978 | 1 | 58/58 | 0.038 | B.site.diaphyseal.SEG.* |
-|   ultradistal | 0/58 | 91,674 | 85,544 | 6,130 | 1 / 72 / 41,480 | 0.99843367 | 0.99999594 | 54/58 | 34.709 | B.site.ultradistal.SEG.* |
+| patella | 21/21 | 0 | 0 | 0 | 0 / 0 / 0 | 1 | 1 | 21/21 | 0 | B.patella.SEG.* |
+| radius/tibia (116) | 116/116 | 0 | 0 | 0 | 0 / 0 / 0 | 1 | 1 | 116/116 | 0 | B.oslh.SEG.* |
+| pooled (137) | 137/137 | 0 | 0 | 0 | 0 / 0 / 0 | 1 | 1 | 137/137 | 0 | B.pooled.SEG.* |
+|   UD radius | 29/29 | 0 | 0 | 0 | 0 / 0 / 0 | 1 | 1 | 29/29 | 0 | B.site.UD_radius.SEG.* |
+|   UD tibia | 29/29 | 0 | 0 | 0 | 0 / 0 / 0 | 1 | 1 | 29/29 | 0 | B.site.UD_tibia.SEG.* |
+|   D radius | 29/29 | 0 | 0 | 0 | 0 / 0 / 0 | 1 | 1 | 29/29 | 0 | B.site.D_radius.SEG.* |
+|   D tibia | 29/29 | 0 | 0 | 0 | 0 / 0 / 0 | 1 | 1 | 29/29 | 0 | B.site.D_tibia.SEG.* |
+|   diaphyseal | 58/58 | 0 | 0 | 0 | 0 / 0 / 0 | 1 | 1 | 58/58 | 0 | B.site.diaphyseal.SEG.* |
+|   ultradistal | 58/58 | 0 | 0 | 0 | 0 / 0 / 0 | 1 | 1 | 58/58 | 0 | B.site.ultradistal.SEG.* |
 
-- Radius/tibia: the three scans with the largest SEG residual carry 82,462 voxels = 89.9 % of the total (Distal_REPRO_322919 UD tibia 41,480, Distal_REPRO_444590 UD tibia 23,797, Distal_REPRO_612066 UD tibia 17,185); the other 113 scans total 9,251 voxels (median 2, max 2,232) (`B.oslh.SEG.top3_*`, `B.oslh.SEG.without_top3.*`).
-- Scans with <= 10 / <= 100 / <= 1,000 differing SEG voxels, pooled: 89 / 111 / 132 of 137 (`B.pooled.SEG.per_scan.le_*`).
+- Radius/tibia: no SEG voxel differs on any of the 116 scans (the `B.oslh.SEG.top3_*` keys are written only when one does).
+- Scans with <= 10 / <= 100 / <= 1,000 differing SEG voxels, pooled: 137 / 137 / 137 of 137 (`B.pooled.SEG.per_scan.le_*`).
 - Label mismatches (set in both, different label): patella 0, radius/tibia 0.
-- Patella TRAB_SEG: 33 voxels (13 ours only / 20 IPL only), exact 6/21, min Dice 0.99999973; CORT_SEG: 17 voxels (10 / 7), exact 9/21, min Dice 0.9999998 (`B.patella.TRAB_SEG.*`, `B.patella.CORT_SEG.*`). Radius/tibia: no TRAB_SEG files delivered; CORT_SEG comparisons are in FACTS_BMD_CTPO (pore.B.cort_seg.*).
+- Patella TRAB_SEG: 0 voxels (0 ours only / 0 IPL only), exact 21/21, min Dice 1; CORT_SEG: 0 voxels (0 / 0), exact 21/21, min Dice 1 (`B.patella.TRAB_SEG.*`, `B.patella.CORT_SEG.*`). Radius/tibia: no TRAB_SEG files delivered; CORT_SEG comparisons are in FACTS_BMD_CTPO (pore.B.cort_seg.*).
 
 ### 2.3 Distance-transform maps -- configuration A (IPL's SEG and contours in)
 
@@ -115,20 +115,20 @@ Radius/tibia STEP-1 masks are validated through their renderings (IPL's raw mask
 
 | map | cohort | exact scans | mismatching voxels | ours only | IPL only | voxels compared | key |
 |---|---|---|---|---|---|---|---|
-| Tb.Th map (dt_thickness on TRAB_SEG, Script 32 definition) | patella | 6/21 | 168 | 17 | 28 | 990,085,568 | B.patella.map.TbTh_trabseg.* |
-| Tb.Th map (dt_thickness on TRAB_SEG, Script 32 definition) | radius/tibia | 72/116 | 20,743 | 7,647 | 224 | 3,405,630,144 | B.oslh.map.TbTh_trabseg.* |
-| Tb.Th map (dt_thickness on TRAB_SEG, Script 32 definition) | pooled 137 | 78/137 | 20,911 | 7,664 | 252 | 4,395,715,712 | B.pooled.map.TbTh_trabseg.* |
-| Tb.Sp map (dt_spacing) | patella | 6/21 | 199 | 32 | 27 | 987,878,584 | B.patella.map.TbSp.* |
-| Tb.Sp map (dt_spacing) | radius/tibia | 67/116 | 14,148 | 3,141 | 682 | 3,656,692,200 | B.oslh.map.TbSp.* |
-| Tb.Sp map (dt_spacing) | pooled 137 | 73/137 | 14,347 | 3,173 | 709 | 4,644,570,784 | B.pooled.map.TbSp.* |
-| 1/Tb.N map (dt_number) | patella | 8/21 | 1,685 | 103 | 52 | 987,878,584 | B.patella.map.TbN.* |
-| 1/Tb.N map (dt_number) | radius/tibia | 65/116 | 55,046 | 11,069 | 2,385 | 3,656,692,200 | B.oslh.map.TbN.* |
-| 1/Tb.N map (dt_number) | pooled 137 | 73/137 | 56,731 | 11,172 | 2,437 | 4,644,570,784 | B.pooled.map.TbN.* |
+| Tb.Th map (dt_thickness on TRAB_SEG, Script 32 definition) | patella | 21/21 | 0 | 0 | 0 | 990,085,568 | B.patella.map.TbTh_trabseg.* |
+| Tb.Th map (dt_thickness on TRAB_SEG, Script 32 definition) | radius/tibia | 116/116 | 0 | 0 | 0 | 3,405,028,872 | B.oslh.map.TbTh_trabseg.* |
+| Tb.Th map (dt_thickness on TRAB_SEG, Script 32 definition) | pooled 137 | 137/137 | 0 | 0 | 0 | 4,395,114,440 | B.pooled.map.TbTh_trabseg.* |
+| Tb.Sp map (dt_spacing) | patella | 21/21 | 0 | 0 | 0 | 987,878,584 | B.patella.map.TbSp.* |
+| Tb.Sp map (dt_spacing) | radius/tibia | 116/116 | 0 | 0 | 0 | 3,653,958,840 | B.oslh.map.TbSp.* |
+| Tb.Sp map (dt_spacing) | pooled 137 | 137/137 | 0 | 0 | 0 | 4,641,837,424 | B.pooled.map.TbSp.* |
+| 1/Tb.N map (dt_number) | patella | 21/21 | 0 | 0 | 0 | 987,878,584 | B.patella.map.TbN.* |
+| 1/Tb.N map (dt_number) | radius/tibia | 116/116 | 0 | 0 | 0 | 3,653,958,840 | B.oslh.map.TbN.* |
+| 1/Tb.N map (dt_number) | pooled 137 | 137/137 | 0 | 0 | 0 | 4,641,837,424 | B.pooled.map.TbN.* |
 | Ct.Th map (dt_thickness on CORT_MASK) | patella | 21/21 | 0 | 0 | 0 | 992,041,120 | B.patella.map.CtTh.* |
 | Ct.Th map (dt_thickness on CORT_MASK) | radius/tibia | 116/116 | 0 | 0 | 0 | 3,680,367,768 | B.oslh.map.CtTh.* |
 | Ct.Th map (dt_thickness on CORT_MASK) | pooled 137 | 137/137 | 0 | 0 | 0 | 4,672,408,888 | B.pooled.map.CtTh.* |
 
-Per site (B): UD radius: Tb.Th 146 (10/29 exact), Tb.Sp 3,273 (5), 1/Tb.N 7,064 (5), Ct.Th 0 (29); UD tibia: Tb.Th 20,573 (10/29 exact), Tb.Sp 9,413 (11), 1/Tb.N 47,795 (11), Ct.Th 0 (29); D radius: Tb.Th 0 (29/29 exact), Tb.Sp 0 (29), 1/Tb.N 0 (29), Ct.Th 0 (29); D tibia: Tb.Th 24 (23/29 exact), Tb.Sp 1,462 (22), 1/Tb.N 187 (20), Ct.Th 0 (29); diaphyseal: Tb.Th 24 (52/58 exact), Tb.Sp 1,462 (51), 1/Tb.N 187 (49), Ct.Th 0 (58); ultradistal: Tb.Th 20,719 (20/58 exact), Tb.Sp 12,686 (16), 1/Tb.N 54,859 (16), Ct.Th 0 (58) (`B.site.*.map.*`).
+Per site (B): UD radius: Tb.Th 0 (29/29 exact), Tb.Sp 0 (29), 1/Tb.N 0 (29), Ct.Th 0 (29); UD tibia: Tb.Th 0 (29/29 exact), Tb.Sp 0 (29), 1/Tb.N 0 (29), Ct.Th 0 (29); D radius: Tb.Th 0 (29/29 exact), Tb.Sp 0 (29), 1/Tb.N 0 (29), Ct.Th 0 (29); D tibia: Tb.Th 0 (29/29 exact), Tb.Sp 0 (29), 1/Tb.N 0 (29), Ct.Th 0 (29); diaphyseal: Tb.Th 0 (58/58 exact), Tb.Sp 0 (58), 1/Tb.N 0 (58), Ct.Th 0 (58); ultradistal: Tb.Th 0 (58/58 exact), Tb.Sp 0 (58), 1/Tb.N 0 (58), Ct.Th 0 (58) (`B.site.*.map.*`).
 
 ## 3. Scalar metrics (ours vs IPL; IPL is x)
 
@@ -138,42 +138,42 @@ Statistics: mean +- SD of both, bias = mean(ours - IPL), SD of the differences, 
 
 | metric | cohort | n | IPL mean +- SD | ours mean +- SD | bias | SD diff | 95 % LoA | max |diff| | max |rel| % | exact | slope | intercept | R^2 | ICC(2,1) | key |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| BV/TV | pooled | 137 | 0.197348 +- 0.105282 | 0.19735 +- 0.105283 | 1.895e-06 | 1.485e-05 | [-2.722e-05, 3.101e-05] | 1.322e-04 | 0.0506 | 85/137 | 1.000013 | -6.986e-07 | 1 | 1 | metrics.B.pooled.BVTV.* |
-| BV/TV | patella | 21 | 0.355964 +- 0.042826 | 0.355964 +- 0.042826 | -1.342e-08 | 7.231e-08 | [-1.551e-07, 1.283e-07] | 1.934e-07 | 5.226e-05 | 11/21 | 1 | -4.008e-08 | 1 | 1 | metrics.B.patella.BVTV.* |
-| BV/TV | radius/tibia | 116 | 0.168633 +- 0.08581 | 0.168635 +- 0.085813 | 2.241e-06 | 1.613e-05 | [-2.937e-05, 3.385e-05] | 1.322e-04 | 0.0506 | 74/116 | 1.000032 | -3.199e-06 | 1 | 1 | metrics.B.oslh.BVTV.* |
-| BV/TV | UD radius | 29 | 0.236909 +- 0.03887 | 0.236909 +- 0.03887 | -4.031e-08 | 6.082e-08 | [-1.595e-07, 7.889e-08] | 1.883e-07 | 7.570e-05 | 12/29 | 1 | -4.693e-08 | 1 | 1 | metrics.B.site.UD_radius.BVTV.* |
-| BV/TV | UD tibia | 29 | 0.244598 +- 0.037958 | 0.244607 +- 0.037965 | 9.004e-06 | 3.171e-05 | [-5.314e-05, 7.115e-05] | 1.322e-04 | 0.0506 | 10/29 | 1.000188 | -3.700e-05 | 0.9999993 | 0.9999996 | metrics.B.site.UD_tibia.BVTV.* |
+| BV/TV | pooled | 137 | 0.197348 +- 0.105282 | 0.197348 +- 0.105282 | 0 | 0 | [0, 0] | 0 | 0 | 137/137 | 1 | 0 | 1 | 1 | metrics.B.pooled.BVTV.* |
+| BV/TV | patella | 21 | 0.355964 +- 0.042826 | 0.355964 +- 0.042826 | 0 | 0 | [0, 0] | 0 | 0 | 21/21 | 1 | 0 | 1 | 1 | metrics.B.patella.BVTV.* |
+| BV/TV | radius/tibia | 116 | 0.168633 +- 0.08581 | 0.168633 +- 0.08581 | 0 | 0 | [0, 0] | 0 | 0 | 116/116 | 1 | 0 | 1 | 1 | metrics.B.oslh.BVTV.* |
+| BV/TV | UD radius | 29 | 0.236909 +- 0.03887 | 0.236909 +- 0.03887 | 0 | 0 | [0, 0] | 0 | 0 | 29/29 | 1 | 0 | 1 | 1 | metrics.B.site.UD_radius.BVTV.* |
+| BV/TV | UD tibia | 29 | 0.244598 +- 0.037958 | 0.244598 +- 0.037958 | 0 | 0 | [0, 0] | 0 | 0 | 29/29 | 1 | 0 | 1 | 1 | metrics.B.site.UD_tibia.BVTV.* |
 | BV/TV | D radius | 29 | 0.072091 +- 0.053749 | 0.072091 +- 0.053749 | 0 | 0 | [0, 0] | 0 | 0 | 29/29 | 1 | 0 | 1 | 1 | metrics.B.site.D_radius.BVTV.* |
-| BV/TV | D tibia | 29 | 0.120932 +- 0.039839 | 0.120932 +- 0.039839 | -1.780e-09 | 9.357e-08 | [-1.852e-07, 1.816e-07] | 2.799e-07 | 2.506e-04 | 23/29 | 0.999999 | 8.173e-08 | 1 | 1 | metrics.B.site.D_tibia.BVTV.* |
-| BV/TV | diaphyseal | 58 | 0.096512 +- 0.052968 | 0.096512 +- 0.052968 | -8.899e-10 | 6.559e-08 | [-1.294e-07, 1.277e-07] | 2.799e-07 | 2.506e-04 | 52/58 | 1 | 1.839e-08 | 1 | 1 | metrics.B.site.diaphyseal.BVTV.* |
-| BV/TV | ultradistal | 58 | 0.240754 +- 0.038276 | 0.240758 +- 0.038279 | 4.482e-06 | 2.269e-05 | [-3.998e-05, 4.895e-05] | 1.322e-04 | 0.0506 | 22/58 | 1.000103 | -2.030e-05 | 0.9999997 | 0.9999998 | metrics.B.site.ultradistal.BVTV.* |
-| Tb.Th (TRAB_SEG, Script 32 definition) | pooled | 137 | 0.208107 +- 0.022397 | 0.208109 +- 0.022398 | 1.306e-06 | 9.423e-06 | [-1.716e-05, 1.977e-05] | 8.904e-05 | 0.0405 | 81/137 | 1.000038 | -6.689e-06 | 0.9999998 | 0.9999999 | metrics.B.pooled.TbTh_trabseg.* |
-| Tb.Th (TRAB_SEG, Script 32 definition) | patella | 21 | 0.224255 +- 0.008337 | 0.224255 +- 0.008337 | 2.509e-08 | 1.121e-07 | [-1.946e-07, 2.448e-07] | 3.920e-07 | 1.700e-04 | 7/21 | 1.000002 | -5.082e-07 | 1 | 1 | metrics.B.patella.TbTh_trabseg.* |
-| Tb.Th (TRAB_SEG, Script 32 definition) | radius/tibia | 116 | 0.205184 +- 0.022911 | 0.205186 +- 0.022912 | 1.538e-06 | 1.023e-05 | [-1.851e-05, 2.159e-05] | 8.904e-05 | 0.0405 | 74/116 | 1.000052 | -9.103e-06 | 0.9999998 | 0.9999999 | metrics.B.oslh.TbTh_trabseg.* |
-| Tb.Th (TRAB_SEG, Script 32 definition) | UD radius | 29 | 0.205624 +- 0.008936 | 0.205624 +- 0.008936 | 2.513e-08 | 1.305e-07 | [-2.306e-07, 2.809e-07] | 5.970e-07 | 2.795e-04 | 11/29 | 1.000002 | -4.845e-07 | 1 | 1 | metrics.B.site.UD_radius.TbTh_trabseg.* |
-| Tb.Th (TRAB_SEG, Script 32 definition) | UD tibia | 29 | 0.218996 +- 0.012385 | 0.219003 +- 0.012386 | 6.080e-06 | 2.003e-05 | [-3.318e-05, 4.534e-05] | 8.904e-05 | 0.0405 | 11/29 | 1.000153 | -2.738e-05 | 0.9999974 | 0.9999986 | metrics.B.site.UD_tibia.TbTh_trabseg.* |
+| BV/TV | D tibia | 29 | 0.120932 +- 0.039839 | 0.120932 +- 0.039839 | 0 | 0 | [0, 0] | 0 | 0 | 29/29 | 1 | 0 | 1 | 1 | metrics.B.site.D_tibia.BVTV.* |
+| BV/TV | diaphyseal | 58 | 0.096512 +- 0.052968 | 0.096512 +- 0.052968 | 0 | 0 | [0, 0] | 0 | 0 | 58/58 | 1 | 0 | 1 | 1 | metrics.B.site.diaphyseal.BVTV.* |
+| BV/TV | ultradistal | 58 | 0.240754 +- 0.038276 | 0.240754 +- 0.038276 | 0 | 0 | [0, 0] | 0 | 0 | 58/58 | 1 | 0 | 1 | 1 | metrics.B.site.ultradistal.BVTV.* |
+| Tb.Th (TRAB_SEG, Script 32 definition) | pooled | 137 | 0.208107 +- 0.022397 | 0.208107 +- 0.022397 | 0 | 0 | [0, 0] | 0 | 0 | 137/137 | 1 | 0 | 1 | 1 | metrics.B.pooled.TbTh_trabseg.* |
+| Tb.Th (TRAB_SEG, Script 32 definition) | patella | 21 | 0.224255 +- 0.008337 | 0.224255 +- 0.008337 | 0 | 0 | [0, 0] | 0 | 0 | 21/21 | 1 | 0 | 1 | 1 | metrics.B.patella.TbTh_trabseg.* |
+| Tb.Th (TRAB_SEG, Script 32 definition) | radius/tibia | 116 | 0.205184 +- 0.022911 | 0.205184 +- 0.022911 | 0 | 0 | [0, 0] | 0 | 0 | 116/116 | 1 | 0 | 1 | 1 | metrics.B.oslh.TbTh_trabseg.* |
+| Tb.Th (TRAB_SEG, Script 32 definition) | UD radius | 29 | 0.205624 +- 0.008936 | 0.205624 +- 0.008936 | 0 | 0 | [0, 0] | 0 | 0 | 29/29 | 1 | 0 | 1 | 1 | metrics.B.site.UD_radius.TbTh_trabseg.* |
+| Tb.Th (TRAB_SEG, Script 32 definition) | UD tibia | 29 | 0.218996 +- 0.012385 | 0.218996 +- 0.012385 | 0 | 0 | [0, 0] | 0 | 0 | 29/29 | 1 | 0 | 1 | 1 | metrics.B.site.UD_tibia.TbTh_trabseg.* |
 | Tb.Th (TRAB_SEG, Script 32 definition) | D radius | 29 | 0.187944 +- 0.033272 | 0.187944 +- 0.033272 | 0 | 0 | [0, 0] | 0 | 0 | 29/29 | 1 | 0 | 1 | 1 | metrics.B.site.D_radius.TbTh_trabseg.* |
-| Tb.Th (TRAB_SEG, Script 32 definition) | D tibia | 29 | 0.208172 +- 0.017343 | 0.208172 +- 0.017343 | 4.467e-08 | 2.730e-07 | [-4.904e-07, 5.797e-07] | 1.405e-06 | 6.186e-04 | 23/29 | 1.000003 | -6.714e-07 | 1 | 1 | metrics.B.site.D_tibia.TbTh_trabseg.* |
-| Tb.Th (TRAB_SEG, Script 32 definition) | diaphyseal | 58 | 0.198058 +- 0.028207 | 0.198058 +- 0.028207 | 2.234e-08 | 1.926e-07 | [-3.553e-07, 3.999e-07] | 1.405e-06 | 6.186e-04 | 52/58 | 1.000001 | -1.614e-07 | 1 | 1 | metrics.B.site.diaphyseal.TbTh_trabseg.* |
-| Tb.Th (TRAB_SEG, Script 32 definition) | ultradistal | 58 | 0.21231 +- 0.012652 | 0.212313 +- 0.012654 | 3.053e-06 | 1.437e-05 | [-2.511e-05, 3.121e-05] | 8.904e-05 | 0.0405 | 22/58 | 1.000201 | -3.967e-05 | 0.9999988 | 0.9999993 | metrics.B.site.ultradistal.TbTh_trabseg.* |
-| Tb.Sp | pooled | 137 | 1.000666 +- 0.824539 | 1.000666 +- 0.824539 | 1.471e-08 | 3.620e-06 | [-7.080e-06, 7.110e-06] | 2.782e-05 | 0.0038 | 73/137 | 1 | -2.165e-07 | 1 | 1 | metrics.B.pooled.TbSp.* |
-| Tb.Sp | patella | 21 | 0.359076 +- 0.059595 | 0.359076 +- 0.059595 | -1.999e-08 | 4.582e-08 | [-1.098e-07, 6.983e-08] | 1.665e-07 | 5.003e-05 | 6/21 | 1 | 6.951e-08 | 1 | 1 | metrics.B.patella.TbSp.* |
-| Tb.Sp | radius/tibia | 116 | 1.116816 +- 0.845351 | 1.116816 +- 0.845351 | 2.099e-08 | 3.936e-06 | [-7.694e-06, 7.736e-06] | 2.782e-05 | 0.0038 | 67/116 | 1 | -2.620e-07 | 1 | 1 | metrics.B.oslh.TbSp.* |
-| Tb.Sp | UD radius | 29 | 0.575515 +- 0.131137 | 0.575516 +- 0.131138 | 3.057e-07 | 1.888e-06 | [-3.394e-06, 4.006e-06] | 9.355e-06 | 0.001 | 5/29 | 1.000007 | -3.560e-06 | 1 | 1 | metrics.B.site.UD_radius.TbSp.* |
-| Tb.Sp | UD tibia | 29 | 0.670296 +- 0.11387 | 0.670295 +- 0.113871 | -1.142e-06 | 5.559e-06 | [-1.204e-05, 9.753e-06] | 2.552e-05 | 0.0038 | 11/29 | 1.000008 | -6.689e-06 | 1 | 1 | metrics.B.site.UD_tibia.TbSp.* |
+| Tb.Th (TRAB_SEG, Script 32 definition) | D tibia | 29 | 0.208172 +- 0.017343 | 0.208172 +- 0.017343 | 0 | 0 | [0, 0] | 0 | 0 | 29/29 | 1 | 0 | 1 | 1 | metrics.B.site.D_tibia.TbTh_trabseg.* |
+| Tb.Th (TRAB_SEG, Script 32 definition) | diaphyseal | 58 | 0.198058 +- 0.028207 | 0.198058 +- 0.028207 | 0 | 0 | [0, 0] | 0 | 0 | 58/58 | 1 | 0 | 1 | 1 | metrics.B.site.diaphyseal.TbTh_trabseg.* |
+| Tb.Th (TRAB_SEG, Script 32 definition) | ultradistal | 58 | 0.21231 +- 0.012652 | 0.21231 +- 0.012652 | 0 | 0 | [0, 0] | 0 | 0 | 58/58 | 1 | 0 | 1 | 1 | metrics.B.site.ultradistal.TbTh_trabseg.* |
+| Tb.Sp | pooled | 137 | 1.000666 +- 0.824539 | 1.000666 +- 0.824539 | 0 | 0 | [0, 0] | 0 | 0 | 137/137 | 1 | 0 | 1 | 1 | metrics.B.pooled.TbSp.* |
+| Tb.Sp | patella | 21 | 0.359076 +- 0.059595 | 0.359076 +- 0.059595 | 0 | 0 | [0, 0] | 0 | 0 | 21/21 | 1 | 0 | 1 | 1 | metrics.B.patella.TbSp.* |
+| Tb.Sp | radius/tibia | 116 | 1.116816 +- 0.845351 | 1.116816 +- 0.845351 | 0 | 0 | [0, 0] | 0 | 0 | 116/116 | 1 | 0 | 1 | 1 | metrics.B.oslh.TbSp.* |
+| Tb.Sp | UD radius | 29 | 0.575515 +- 0.131137 | 0.575515 +- 0.131137 | 0 | 0 | [0, 0] | 0 | 0 | 29/29 | 1 | 0 | 1 | 1 | metrics.B.site.UD_radius.TbSp.* |
+| Tb.Sp | UD tibia | 29 | 0.670296 +- 0.11387 | 0.670296 +- 0.11387 | 0 | 0 | [0, 0] | 0 | 0 | 29/29 | 1 | 0 | 1 | 1 | metrics.B.site.UD_tibia.TbSp.* |
 | Tb.Sp | D radius | 29 | 2.062709 +- 0.96986 | 2.062709 +- 0.96986 | 0 | 0 | [0, 0] | 0 | 0 | 29/29 | 1 | 0 | 1 | 1 | metrics.B.site.D_radius.TbSp.* |
-| Tb.Sp | D tibia | 29 | 1.158743 +- 0.725112 | 1.158744 +- 0.725113 | 9.203e-07 | 5.182e-06 | [-9.237e-06, 1.108e-05] | 2.782e-05 | 0.0021 | 22/29 | 1 | 6.463e-07 | 1 | 1 | metrics.B.site.D_tibia.TbSp.* |
-| Tb.Sp | diaphyseal | 58 | 1.610726 +- 0.963441 | 1.610727 +- 0.96344 | 4.601e-07 | 3.662e-06 | [-6.717e-06, 7.637e-06] | 2.782e-05 | 0.0021 | 51/58 | 1 | 7.214e-07 | 1 | 1 | metrics.B.site.diaphyseal.TbSp.* |
-| Tb.Sp | ultradistal | 58 | 0.622906 +- 0.130776 | 0.622905 +- 0.130776 | -4.181e-07 | 4.179e-06 | [-8.608e-06, 7.772e-06] | 2.552e-05 | 0.0038 | 16/58 | 1.000004 | -3.133e-06 | 1 | 1 | metrics.B.site.ultradistal.TbSp.* |
-| Tb.N | pooled | 137 | 1.365424 +- 0.649167 | 1.365425 +- 0.649167 | 1.003e-06 | 1.078e-05 | [-2.013e-05, 2.214e-05] | 1.186e-04 | 0.0088 | 73/137 | 1 | 6.037e-07 | 1 | 1 | metrics.B.pooled.TbN.* |
-| Tb.N | patella | 21 | 2.389915 +- 0.271834 | 2.389916 +- 0.271834 | 2.989e-07 | 2.785e-06 | [-5.159e-06, 5.757e-06] | 8.887e-06 | 3.318e-04 | 8/21 | 0.999998 | 3.896e-06 | 1 | 1 | metrics.B.patella.TbN.* |
-| Tb.N | radius/tibia | 116 | 1.179955 +- 0.509078 | 1.179957 +- 0.509078 | 1.131e-06 | 1.166e-05 | [-2.173e-05, 2.399e-05] | 1.186e-04 | 0.0088 | 65/116 | 1.000001 | -3.303e-07 | 1 | 1 | metrics.B.oslh.TbN.* |
-| Tb.N | UD radius | 29 | 1.640923 +- 0.291933 | 1.640923 +- 0.291934 | 8.947e-07 | 7.522e-06 | [-1.385e-05, 1.564e-05] | 3.705e-05 | 0.0019 | 5/29 | 1.000003 | -3.771e-06 | 1 | 1 | metrics.B.site.UD_radius.TbN.* |
-| Tb.N | UD tibia | 29 | 1.397522 +- 0.185279 | 1.397526 +- 0.185278 | 3.667e-06 | 2.219e-05 | [-3.983e-05, 4.716e-05] | 1.186e-04 | 0.0088 | 11/29 | 0.999994 | 1.191e-05 | 1 | 1 | metrics.B.site.UD_tibia.TbN.* |
+| Tb.Sp | D tibia | 29 | 1.158743 +- 0.725112 | 1.158743 +- 0.725112 | 0 | 0 | [0, 0] | 0 | 0 | 29/29 | 1 | 0 | 1 | 1 | metrics.B.site.D_tibia.TbSp.* |
+| Tb.Sp | diaphyseal | 58 | 1.610726 +- 0.963441 | 1.610726 +- 0.963441 | 0 | 0 | [0, 0] | 0 | 0 | 58/58 | 1 | 0 | 1 | 1 | metrics.B.site.diaphyseal.TbSp.* |
+| Tb.Sp | ultradistal | 58 | 0.622906 +- 0.130776 | 0.622906 +- 0.130776 | 0 | 0 | [0, 0] | 0 | 0 | 58/58 | 1 | 0 | 1 | 1 | metrics.B.site.ultradistal.TbSp.* |
+| Tb.N | pooled | 137 | 1.365424 +- 0.649167 | 1.365424 +- 0.649167 | 0 | 0 | [0, 0] | 0 | 0 | 137/137 | 1 | 0 | 1 | 1 | metrics.B.pooled.TbN.* |
+| Tb.N | patella | 21 | 2.389915 +- 0.271834 | 2.389915 +- 0.271834 | 0 | 0 | [0, 0] | 0 | 0 | 21/21 | 1 | 0 | 1 | 1 | metrics.B.patella.TbN.* |
+| Tb.N | radius/tibia | 116 | 1.179955 +- 0.509078 | 1.179955 +- 0.509078 | 0 | 0 | [0, 0] | 0 | 0 | 116/116 | 1 | 0 | 1 | 1 | metrics.B.oslh.TbN.* |
+| Tb.N | UD radius | 29 | 1.640923 +- 0.291933 | 1.640923 +- 0.291933 | 0 | 0 | [0, 0] | 0 | 0 | 29/29 | 1 | 0 | 1 | 1 | metrics.B.site.UD_radius.TbN.* |
+| Tb.N | UD tibia | 29 | 1.397522 +- 0.185279 | 1.397522 +- 0.185279 | 0 | 0 | [0, 0] | 0 | 0 | 29/29 | 1 | 0 | 1 | 1 | metrics.B.site.UD_tibia.TbN.* |
 | Tb.N | D radius | 29 | 0.579814 +- 0.259544 | 0.579814 +- 0.259544 | 0 | 0 | [0, 0] | 0 | 0 | 29/29 | 1 | 0 | 1 | 1 | metrics.B.site.D_radius.TbN.* |
-| Tb.N | D tibia | 29 | 1.101563 +- 0.478527 | 1.101563 +- 0.478527 | -3.731e-08 | 3.182e-07 | [-6.609e-07, 5.863e-07] | 1.510e-06 | 1.991e-04 | 20/29 | 1 | -1.425e-07 | 1 | 1 | metrics.B.site.D_tibia.TbN.* |
-| Tb.N | diaphyseal | 58 | 0.840689 +- 0.463493 | 0.840688 +- 0.463493 | -1.865e-08 | 2.238e-07 | [-4.573e-07, 4.200e-07] | 1.510e-06 | 1.991e-04 | 49/58 | 1 | -4.130e-08 | 1 | 1 | metrics.B.site.diaphyseal.TbN.* |
-| Tb.N | ultradistal | 58 | 1.519222 +- 0.271659 | 1.519225 +- 0.271658 | 2.281e-06 | 1.648e-05 | [-3.003e-05, 3.459e-05] | 1.186e-04 | 0.0088 | 16/58 | 0.999998 | 5.410e-06 | 1 | 1 | metrics.B.site.ultradistal.TbN.* |
+| Tb.N | D tibia | 29 | 1.101563 +- 0.478527 | 1.101563 +- 0.478527 | 0 | 0 | [0, 0] | 0 | 0 | 29/29 | 1 | 0 | 1 | 1 | metrics.B.site.D_tibia.TbN.* |
+| Tb.N | diaphyseal | 58 | 0.840689 +- 0.463493 | 0.840689 +- 0.463493 | 0 | 0 | [0, 0] | 0 | 0 | 58/58 | 1 | 0 | 1 | 1 | metrics.B.site.diaphyseal.TbN.* |
+| Tb.N | ultradistal | 58 | 1.519222 +- 0.271659 | 1.519222 +- 0.271659 | 0 | 0 | [0, 0] | 0 | 0 | 58/58 | 1 | 0 | 1 | 1 | metrics.B.site.ultradistal.TbN.* |
 | Ct.Th | pooled | 137 | 2.795437 +- 1.851162 | 2.795437 +- 1.851162 | 0 | 0 | [0, 0] | 0 | 0 | 137/137 | 1 | 0 | 1 | 1 | metrics.B.pooled.CtTh.* |
 | Ct.Th | patella | 21 | 3.104652 +- 0.965622 | 3.104652 +- 0.965622 | 0 | 0 | [0, 0] | 0 | 0 | 21/21 | 1 | 0 | 1 | 1 | metrics.B.patella.CtTh.* |
 | Ct.Th | radius/tibia | 116 | 2.739458 +- 1.967177 | 2.739458 +- 1.967177 | 0 | 0 | [0, 0] | 0 | 0 | 116/116 | 1 | 0 | 1 | 1 | metrics.B.oslh.CtTh.* |
@@ -183,24 +183,24 @@ Statistics: mean +- SD of both, bias = mean(ours - IPL), SD of the differences, 
 | Ct.Th | D tibia | 29 | 5.491046 +- 1.285058 | 5.491046 +- 1.285058 | 0 | 0 | [0, 0] | 0 | 0 | 29/29 | 1 | 0 | 1 | 1 | metrics.B.site.D_tibia.CtTh.* |
 | Ct.Th | diaphyseal | 58 | 4.345173 +- 1.527026 | 4.345173 +- 1.527026 | 0 | 0 | [0, 0] | 0 | 0 | 58/58 | 1 | 0 | 1 | 1 | metrics.B.site.diaphyseal.CtTh.* |
 | Ct.Th | ultradistal | 58 | 1.133743 +- 0.478061 | 1.133743 +- 0.478061 | 0 | 0 | [0, 0] | 0 | 0 | 58/58 | 1 | 0 | 1 | 1 | metrics.B.site.ultradistal.CtTh.* |
-| Tb.Th (definition of IPL's delivered file: patella whole SEG, radius/tibia TRAB_SEG) | pooled | 137 | 0.208581 +- 0.02279 | 0.208582 +- 0.022791 | 1.306e-06 | 9.423e-06 | [-1.716e-05, 1.977e-05] | 8.904e-05 | 0.0405 | 80/137 | 1.000036 | -6.188e-06 | 0.9999998 | 0.9999999 | metrics.B.pooled.TbTh_as_delivered.* |
-| Tb.Th (definition of IPL's delivered file: patella whole SEG, radius/tibia TRAB_SEG) | patella | 21 | 0.227345 +- 0.008764 | 0.227345 +- 0.008764 | 2.479e-08 | 1.129e-07 | [-1.965e-07, 2.460e-07] | 3.941e-07 | 1.690e-04 | 6/21 | 1.000002 | -4.768e-07 | 1 | 1 | metrics.B.patella.TbTh_as_delivered.* |
-| Tb.Th (definition of IPL's delivered file: patella whole SEG, radius/tibia TRAB_SEG) | radius/tibia | 116 | 0.205184 +- 0.022911 | 0.205186 +- 0.022912 | 1.538e-06 | 1.023e-05 | [-1.851e-05, 2.159e-05] | 8.904e-05 | 0.0405 | 74/116 | 1.000052 | -9.103e-06 | 0.9999998 | 0.9999999 | metrics.B.oslh.TbTh_as_delivered.* |
-| Tb.Th (definition of IPL's delivered file: patella whole SEG, radius/tibia TRAB_SEG) | UD radius | 29 | 0.205624 +- 0.008936 | 0.205624 +- 0.008936 | 2.513e-08 | 1.305e-07 | [-2.306e-07, 2.809e-07] | 5.970e-07 | 2.795e-04 | 11/29 | 1.000002 | -4.845e-07 | 1 | 1 | metrics.B.site.UD_radius.TbTh_as_delivered.* |
-| Tb.Th (definition of IPL's delivered file: patella whole SEG, radius/tibia TRAB_SEG) | UD tibia | 29 | 0.218996 +- 0.012385 | 0.219003 +- 0.012386 | 6.080e-06 | 2.003e-05 | [-3.318e-05, 4.534e-05] | 8.904e-05 | 0.0405 | 11/29 | 1.000153 | -2.738e-05 | 0.9999974 | 0.9999986 | metrics.B.site.UD_tibia.TbTh_as_delivered.* |
+| Tb.Th (definition of IPL's delivered file: patella whole SEG, radius/tibia TRAB_SEG) | pooled | 137 | 0.208581 +- 0.02279 | 0.208581 +- 0.02279 | 0 | 0 | [0, 0] | 0 | 0 | 137/137 | 1 | 0 | 1 | 1 | metrics.B.pooled.TbTh_as_delivered.* |
+| Tb.Th (definition of IPL's delivered file: patella whole SEG, radius/tibia TRAB_SEG) | patella | 21 | 0.227345 +- 0.008764 | 0.227345 +- 0.008764 | 0 | 0 | [0, 0] | 0 | 0 | 21/21 | 1 | 0 | 1 | 1 | metrics.B.patella.TbTh_as_delivered.* |
+| Tb.Th (definition of IPL's delivered file: patella whole SEG, radius/tibia TRAB_SEG) | radius/tibia | 116 | 0.205184 +- 0.022911 | 0.205184 +- 0.022911 | 0 | 0 | [0, 0] | 0 | 0 | 116/116 | 1 | 0 | 1 | 1 | metrics.B.oslh.TbTh_as_delivered.* |
+| Tb.Th (definition of IPL's delivered file: patella whole SEG, radius/tibia TRAB_SEG) | UD radius | 29 | 0.205624 +- 0.008936 | 0.205624 +- 0.008936 | 0 | 0 | [0, 0] | 0 | 0 | 29/29 | 1 | 0 | 1 | 1 | metrics.B.site.UD_radius.TbTh_as_delivered.* |
+| Tb.Th (definition of IPL's delivered file: patella whole SEG, radius/tibia TRAB_SEG) | UD tibia | 29 | 0.218996 +- 0.012385 | 0.218996 +- 0.012385 | 0 | 0 | [0, 0] | 0 | 0 | 29/29 | 1 | 0 | 1 | 1 | metrics.B.site.UD_tibia.TbTh_as_delivered.* |
 | Tb.Th (definition of IPL's delivered file: patella whole SEG, radius/tibia TRAB_SEG) | D radius | 29 | 0.187944 +- 0.033272 | 0.187944 +- 0.033272 | 0 | 0 | [0, 0] | 0 | 0 | 29/29 | 1 | 0 | 1 | 1 | metrics.B.site.D_radius.TbTh_as_delivered.* |
-| Tb.Th (definition of IPL's delivered file: patella whole SEG, radius/tibia TRAB_SEG) | D tibia | 29 | 0.208172 +- 0.017343 | 0.208172 +- 0.017343 | 4.467e-08 | 2.730e-07 | [-4.904e-07, 5.797e-07] | 1.405e-06 | 6.186e-04 | 23/29 | 1.000003 | -6.714e-07 | 1 | 1 | metrics.B.site.D_tibia.TbTh_as_delivered.* |
-| Tb.Th (definition of IPL's delivered file: patella whole SEG, radius/tibia TRAB_SEG) | diaphyseal | 58 | 0.198058 +- 0.028207 | 0.198058 +- 0.028207 | 2.234e-08 | 1.926e-07 | [-3.553e-07, 3.999e-07] | 1.405e-06 | 6.186e-04 | 52/58 | 1.000001 | -1.614e-07 | 1 | 1 | metrics.B.site.diaphyseal.TbTh_as_delivered.* |
-| Tb.Th (definition of IPL's delivered file: patella whole SEG, radius/tibia TRAB_SEG) | ultradistal | 58 | 0.21231 +- 0.012652 | 0.212313 +- 0.012654 | 3.053e-06 | 1.437e-05 | [-2.511e-05, 3.121e-05] | 8.904e-05 | 0.0405 | 22/58 | 1.000201 | -3.967e-05 | 0.9999988 | 0.9999993 | metrics.B.site.ultradistal.TbTh_as_delivered.* |
-| Tb.Th (whole SEG; internal) | pooled | 137 | 0.208581 +- 0.02279 | 0.217068 +- 0.021355 | 0.008487 | 0.010345 | [-0.011789, 0.028764] | 0.06016 | 33.9105 | 6/137 | 0.836003 | 0.042694 | 0.7959561 | 0.8296738 | metrics.B.pooled.TbTh_wholeseg.* |
-| Tb.Th (whole SEG; internal) | patella | 21 | 0.227345 +- 0.008764 | 0.227345 +- 0.008764 | 2.479e-08 | 1.129e-07 | [-1.965e-07, 2.460e-07] | 3.941e-07 | 1.690e-04 | 6/21 | 1.000002 | -4.768e-07 | 1 | 1 | metrics.B.patella.TbTh_wholeseg.* |
-| Tb.Th (whole SEG; internal) | radius/tibia | 116 | 0.205184 +- 0.022911 | 0.215208 +- 0.022432 | 0.010024 | 0.010537 | [-0.010629, 0.030676] | 0.06016 | 33.9105 | 0/116 | 0.873537 | 0.035972 | 0.7960325 | 0.813282 | metrics.B.oslh.TbTh_wholeseg.* |
-| Tb.Th (whole SEG; internal) | UD radius | 29 | 0.205624 +- 0.008936 | 0.208516 +- 0.009195 | 0.002892 | 7.044e-04 | [0.001512, 0.004273] | 0.004898 | 2.2962 | 0/29 | 1.026264 | -0.002508 | 0.9947819 | 0.9487994 | metrics.B.site.UD_radius.TbTh_wholeseg.* |
-| Tb.Th (whole SEG; internal) | UD tibia | 29 | 0.218996 +- 0.012385 | 0.221793 +- 0.012482 | 0.002797 | 6.726e-04 | [0.001478, 0.004115] | 0.004352 | 1.9428 | 0/29 | 1.006392 | 0.001397 | 0.997136 | 0.9739486 | metrics.B.site.UD_tibia.TbTh_wholeseg.* |
+| Tb.Th (definition of IPL's delivered file: patella whole SEG, radius/tibia TRAB_SEG) | D tibia | 29 | 0.208172 +- 0.017343 | 0.208172 +- 0.017343 | 0 | 0 | [0, 0] | 0 | 0 | 29/29 | 1 | 0 | 1 | 1 | metrics.B.site.D_tibia.TbTh_as_delivered.* |
+| Tb.Th (definition of IPL's delivered file: patella whole SEG, radius/tibia TRAB_SEG) | diaphyseal | 58 | 0.198058 +- 0.028207 | 0.198058 +- 0.028207 | 0 | 0 | [0, 0] | 0 | 0 | 58/58 | 1 | 0 | 1 | 1 | metrics.B.site.diaphyseal.TbTh_as_delivered.* |
+| Tb.Th (definition of IPL's delivered file: patella whole SEG, radius/tibia TRAB_SEG) | ultradistal | 58 | 0.21231 +- 0.012652 | 0.21231 +- 0.012652 | 0 | 0 | [0, 0] | 0 | 0 | 58/58 | 1 | 0 | 1 | 1 | metrics.B.site.ultradistal.TbTh_as_delivered.* |
+| Tb.Th (whole SEG; internal) | pooled | 137 | 0.208581 +- 0.02279 | 0.217067 +- 0.021355 | 0.008486 | 0.010346 | [-0.011792, 0.028764] | 0.06016 | 33.9105 | 21/137 | 0.835963 | 0.042701 | 0.7959237 | 0.8296731 | metrics.B.pooled.TbTh_wholeseg.* |
+| Tb.Th (whole SEG; internal) | patella | 21 | 0.227345 +- 0.008764 | 0.227345 +- 0.008764 | 0 | 0 | [0, 0] | 0 | 0 | 21/21 | 1 | 0 | 1 | 1 | metrics.B.patella.TbTh_wholeseg.* |
+| Tb.Th (whole SEG; internal) | radius/tibia | 116 | 0.205184 +- 0.022911 | 0.215206 +- 0.022431 | 0.010022 | 0.010538 | [-0.010633, 0.030677] | 0.06016 | 33.9105 | 0/116 | 0.87348 | 0.035982 | 0.7959843 | 0.8132785 | metrics.B.oslh.TbTh_wholeseg.* |
+| Tb.Th (whole SEG; internal) | UD radius | 29 | 0.205624 +- 0.008936 | 0.208516 +- 0.009195 | 0.002892 | 7.044e-04 | [0.001512, 0.004273] | 0.004898 | 2.2962 | 0/29 | 1.026261 | -0.002508 | 0.9947817 | 0.9488 | metrics.B.site.UD_radius.TbTh_wholeseg.* |
+| Tb.Th (whole SEG; internal) | UD tibia | 29 | 0.218996 +- 0.012385 | 0.221786 +- 0.012479 | 0.00279 | 6.742e-04 | [0.001468, 0.004111] | 0.004352 | 1.9428 | 0/29 | 1.006205 | 0.001431 | 0.9971189 | 0.9740508 | metrics.B.site.UD_tibia.TbTh_wholeseg.* |
 | Tb.Th (whole SEG; internal) | D radius | 29 | 0.187944 +- 0.033272 | 0.211135 +- 0.037329 | 0.023191 | 0.012312 | [-9.403e-04, 0.047323] | 0.06016 | 33.9105 | 0/29 | 1.0609 | 0.011745 | 0.8941637 | 0.7744268 | metrics.B.site.D_radius.TbTh_wholeseg.* |
-| Tb.Th (whole SEG; internal) | D tibia | 29 | 0.208172 +- 0.017343 | 0.219388 +- 0.017501 | 0.011215 | 0.003957 | [0.00346, 0.018971] | 0.022176 | 10.8816 | 0/29 | 0.983128 | 0.014727 | 0.9491585 | 0.8075913 | metrics.B.site.D_tibia.TbTh_wholeseg.* |
-| Tb.Th (whole SEG; internal) | diaphyseal | 58 | 0.198058 +- 0.028207 | 0.215261 +- 0.029194 | 0.017203 | 0.010892 | [-0.004145, 0.038552] | 0.06016 | 33.9105 | 0/58 | 0.961037 | 0.02492 | 0.8622161 | 0.7875502 | metrics.B.site.diaphyseal.TbTh_wholeseg.* |
-| Tb.Th (whole SEG; internal) | ultradistal | 58 | 0.21231 +- 0.012652 | 0.215154 +- 0.012763 | 0.002844 | 6.844e-04 | [0.001503, 0.004186] | 0.004898 | 2.2962 | 0/58 | 1.00741 | 0.001271 | 0.9971789 | 0.9741696 | metrics.B.site.ultradistal.TbTh_wholeseg.* |
+| Tb.Th (whole SEG; internal) | D tibia | 29 | 0.208172 +- 0.017343 | 0.219388 +- 0.017501 | 0.011215 | 0.003957 | [0.00346, 0.018971] | 0.022176 | 10.8816 | 0/29 | 0.983125 | 0.014728 | 0.9491594 | 0.8075923 | metrics.B.site.D_tibia.TbTh_wholeseg.* |
+| Tb.Th (whole SEG; internal) | diaphyseal | 58 | 0.198058 +- 0.028207 | 0.215261 +- 0.029194 | 0.017203 | 0.010892 | [-0.004145, 0.038552] | 0.06016 | 33.9105 | 0/58 | 0.961036 | 0.02492 | 0.8622158 | 0.7875503 | metrics.B.site.diaphyseal.TbTh_wholeseg.* |
+| Tb.Th (whole SEG; internal) | ultradistal | 58 | 0.21231 +- 0.012652 | 0.215151 +- 0.01276 | 0.002841 | 6.854e-04 | [0.001498, 0.004184] | 0.004898 | 2.2962 | 0/58 | 1.007182 | 0.001316 | 0.9971658 | 0.9742152 | metrics.B.site.ultradistal.TbTh_wholeseg.* |
 
 ### 3.2 Configuration A (IPL's SEG in), pooled and per cohort
 
@@ -278,26 +278,26 @@ Per-scan pairs for the figures: `facts.json` -> `tables.metrics.A.per_scan`, `ta
 
 | stage | median s | range s | key |
 |---|---|---|---|
-| radius/tibia: AIM read | 0.7 | 0.1 - 2.1 | B.oslh.time_s.read.* |
-| radius/tibia: STEP 1 compartment separation | 12 | 1.6 - 32.6 | B.oslh.time_s.step1.* |
-| radius/tibia: contour rendering (both compartments) | 4.2 | 0.6 - 11.3 | B.oslh.time_s.render_B.* |
-| radius/tibia: Laplace-Hamming filter | 1.9 | 0.4 - 9.6 | B.oslh.time_s.lh.* |
-| radius/tibia: SEG assembly | 2.9 | 0.4 - 7.1 | B.oslh.time_s.seg.* |
-| radius/tibia: dt, five B maps | 28 | 4.2 - 69.8 | B.oslh.time_s.dt_B.* |
-| radius/tibia: dt Tb.Th map (B) | 1.6 | 0.2 - 6.1 | B.oslh.map.TbTh_trabseg.time_s.* |
-| radius/tibia: dt Tb.Sp map (B) | 4.8 | 0.4 - 14.2 | B.oslh.map.TbSp.time_s.* |
-| radius/tibia: dt 1/Tb.N map (B) | 13.7 | 2.1 - 34.8 | B.oslh.map.TbN.time_s.* |
-| radius/tibia: dt Ct.Th map (B) | 2.5 | 0.6 - 6.3 | B.oslh.map.CtTh.time_s.* |
-| radius/tibia: dt, five A maps | 27.1 | 4.3 - 68.3 | A.oslh.time_s.dt_all_maps.* |
-| radius/tibia: validation record total (A + B + comparisons) | 79.5 | 11.9 - 202.2 | B.oslh.time_s.total.* |
-| radius/tibia: validation record total without the pore cascade | 74.6 | 11.3 - 188.3 | B.oslh.time_s.total_excl_porosity.* |
-| radius/tibia: pore cascade, both configurations (116 records) | 4.9 | 0.6 - 13.9 | B.oslh.time_s.porosity.* |
-| patella: AIM read | 0.3 | 0.2 - 0.8 | B.patella.time_s.read.* |
-| patella: STEP 1 | 9.1 | 4.4 - 24.4 | B.patella.time_s.step1.* |
-| patella: contour rendering | 4.1 | 1.6 - 10.5 | B.patella.time_s.render.* |
-| patella: Laplace-Hamming + SEG | 5.6 | 3 - 13.7 | B.patella.time_s.seg.* |
-| patella: read + STEP 1 + rendering + SEG | 18.9 | 9.3 - 49.5 | B.patella.time_s.total.* |
-| patella: dt, five maps | 36.2 | 21.2 - 101.9 | B.patella.time_s.dt_run.dt.* |
+| radius/tibia: AIM read | 0.6 | 0.1 - 1.8 | B.oslh.time_s.read.* |
+| radius/tibia: STEP 1 compartment separation | 9.8 | 1.5 - 30.1 | B.oslh.time_s.step1.* |
+| radius/tibia: contour rendering (both compartments) | 3.7 | 0.6 - 10.6 | B.oslh.time_s.render_B.* |
+| radius/tibia: Laplace-Hamming filter | 2.1 | 0.5 - 9.5 | B.oslh.time_s.lh.* |
+| radius/tibia: SEG assembly | 2.4 | 0.4 - 6.3 | B.oslh.time_s.seg.* |
+| radius/tibia: dt, five B maps | 23.1 | 3.6 - 63.7 | B.oslh.time_s.dt_B.* |
+| radius/tibia: dt Tb.Th map (B) | 1.3 | 0.2 - 5.2 | B.oslh.map.TbTh_trabseg.time_s.* |
+| radius/tibia: dt Tb.Sp map (B) | 4.2 | 0.4 - 13.9 | B.oslh.map.TbSp.time_s.* |
+| radius/tibia: dt 1/Tb.N map (B) | 11.4 | 1.8 - 31 | B.oslh.map.TbN.time_s.* |
+| radius/tibia: dt Ct.Th map (B) | 2.1 | 0.6 - 4 | B.oslh.map.CtTh.time_s.* |
+| radius/tibia: dt, five A maps | 23.6 | 3.7 - 63.2 | A.oslh.time_s.dt_all_maps.* |
+| radius/tibia: validation record total (A + B + comparisons) | 67 | 10.4 - 187.5 | B.oslh.time_s.total.* |
+| radius/tibia: validation record total without the pore cascade | 62.7 | 9.9 - 174.9 | B.oslh.time_s.total_excl_porosity.* |
+| radius/tibia: pore cascade, both configurations (116 records) | 4.2 | 0.6 - 12.5 | B.oslh.time_s.porosity.* |
+| patella: AIM read | 0.3 | 0.1 - 0.7 | B.patella.time_s.read.* |
+| patella: STEP 1 | 7.9 | 3.9 - 20.8 | B.patella.time_s.step1.* |
+| patella: contour rendering | 3.7 | 1.5 - 9.7 | B.patella.time_s.render.* |
+| patella: Laplace-Hamming + SEG | 5.7 | 3 - 12.8 | B.patella.time_s.seg.* |
+| patella: read + STEP 1 + rendering + SEG | 17.6 | 8.5 - 44 | B.patella.time_s.total.* |
+| patella: dt, five maps | 31.6 | 18.5 - 85.9 | B.patella.time_s.dt_run.dt.* |
 | patella: dt Tb.Th map (A) | 4.4 | 1.7 - 11.5 | A.patella.map.TbTh_trabseg.time_s.* |
 | patella: dt Tb.Sp map (A) | 8.4 | 4.3 - 30.2 | A.patella.map.TbSp.time_s.* |
 | patella: dt 1/Tb.N map (A) | 27.7 | 17.3 - 90.7 | A.patella.map.TbN.time_s.* |
@@ -307,15 +307,15 @@ Radius/tibia medians per site group (s; the pooled medians above move with the s
 
 | site group | grayscale voxels (median) | read | STEP 1 | rendering | LH filter | SEG | dt, five B maps | 1/Tb.N map | key |
 |---|---|---|---|---|---|---|---|---|---|
-| UD radius | 36,835,680 | 0.9 | 15.1 | 5.2 | 3.9 | 3.3 | 31.9 | 15.9 | B.site.UD_radius.time_s.* |
-| UD tibia | 56,058,912 | 1.4 | 22.8 | 8.1 | 8 | 5.1 | 49.4 | 24.9 | B.site.UD_tibia.time_s.* |
-| D radius | 8,415,792 | 0.2 | 2.7 | 1 | 0.5 | 0.7 | 7 | 3.6 | B.site.D_radius.time_s.* |
-| D tibia | 28,566,720 | 0.5 | 9.5 | 3.6 | 1.9 | 2.7 | 24.8 | 12.4 | B.site.D_tibia.time_s.* |
-| diaphyseal | 14,806,848 | 0.3 | 5.3 | 1.9 | 1.8 | 1.5 | 13.8 | 6.8 | B.site.diaphyseal.time_s.* |
-| ultradistal | 45,211,320 | 1.1 | 18.1 | 6.5 | 4 | 3.9 | 39.1 | 19.5 | B.site.ultradistal.time_s.* |
+| UD radius | 36,835,680 | 0.8 | 13.5 | 4.7 | 4.2 | 2.9 | 28.1 | 13.5 | B.site.UD_radius.time_s.* |
+| UD tibia | 56,058,912 | 1.2 | 20.7 | 7.5 | 8.7 | 4.2 | 42.8 | 21.1 | B.site.UD_tibia.time_s.* |
+| D radius | 8,415,792 | 0.2 | 2.5 | 0.9 | 0.5 | 0.6 | 6.1 | 3.1 | B.site.D_radius.time_s.* |
+| D tibia | 28,566,720 | 0.5 | 8.2 | 3.1 | 2.1 | 2.3 | 21.4 | 10.5 | B.site.D_tibia.time_s.* |
+| diaphyseal | 14,806,848 | 0.3 | 4.6 | 1.7 | 2.1 | 1.1 | 10.7 | 5.3 | B.site.diaphyseal.time_s.* |
+| ultradistal | 45,211,320 | 1 | 16.2 | 5.7 | 4.4 | 3.3 | 33.5 | 16.4 | B.site.ultradistal.time_s.* |
 
-- Peak resident memory of the radius/tibia validation worker: 10.35 GB; per validation run oslh_auto_v4 10.35 GB, oslh_noedit_v3 4.69 GB (`B.oslh.peak_rss_gb.*`; validation process, not the pipeline alone; each record carries its worker's running peak).
-- GPU == CPU: tests/test_gpu_cpu.py (26 tests, 24 of them GPU against CPU: maps, centers, and reports identical for dt_thickness / dt_spacing / dt_number, versions 1-3, with and without gobj, assign_epsilon sweep; ridge_gpu == ridge, draw_spheres_gpu == CPU; the other 2 check the back-end choice and the CPU's determinism), tests/test_gpu_stamp_schedule.py (51 tests of the launch schedule of the GPU sphere stamping, bounded since 2026-10-07: 32 check the plan on the host; 19 run on the GPU, of which 13 compare the stamped maps (4) and the maps, centers, and reports of dt_thickness / dt_spacing / dt_number on phantoms (9) with arrays frozen from the GPU output of 750c94a, 3 compare them with the CPU drawing or the CPU back end, and 3 check the schedule itself: no schedule changes the map, every launch stays within its budget, and a wrong plan is refused), tests/test_gpu_lock.py (7 tests of the per-device GPU lock, which decides only when a GPU section runs; the identity tests run with it on), and tests/test_ridge_precision.py (17 tests: 14 compare each back end's tie and near-tie decisions with exact arithmetic, 1 checks that the two back ends compute bit-identical surface distances, and 2 check the float64 surface distances and the ridge tolerance) (`software.gpu_cpu_identity.evidence`). Test suite: 493 tests collected, measured 2026-12-06 (`software.tests.collected_total`). Back-end tests: 102 in five files (`software.tests.backends_total`): 26 GPU / CPU identity (`software.tests.gpu_cpu_identity`), 17 ridge precision (`software.tests.ridge_precision`), 51 GPU stamping schedule (`software.tests.gpu_stamp_schedule`), 7 GPU lock (`software.tests.gpu_lock`), and 1 opt-in GPU stress test (`software.tests.gpu_stress`).
+- Peak resident memory of the radius/tibia validation worker: 9.93 GB; per validation run oslh_auto_v5 9.93 GB, oslh_noedit_v4 4.71 GB (`B.oslh.peak_rss_gb.*`; validation process, not the pipeline alone; each record carries its worker's running peak).
+- GPU == CPU: tests/test_gpu_cpu.py (26 tests, 24 of them GPU against CPU: maps, centers, and reports identical for dt_thickness / dt_spacing / dt_number, versions 1-3, with and without gobj, assign_epsilon sweep; ridge_gpu == ridge, draw_spheres_gpu == CPU; the other 2 check the back-end choice and the CPU's determinism), tests/test_gpu_stamp_schedule.py (51 tests of the launch schedule of the GPU sphere stamping, bounded since 2026-10-07: 32 check the plan on the host; 19 run on the GPU, of which 13 compare the stamped maps (4) and the maps, centers, and reports of dt_thickness / dt_spacing / dt_number on phantoms (9) with arrays frozen from the GPU output of 750c94a, 3 compare them with the CPU drawing or the CPU back end, and 3 check the schedule itself: no schedule changes the map, every launch stays within its budget, and a wrong plan is refused), tests/test_gpu_lock.py (7 tests of the per-device GPU lock, which decides only when a GPU section runs; the identity tests run with it on), and tests/test_ridge_precision.py (17 tests: 14 compare each back end's tie and near-tie decisions with exact arithmetic, 1 checks that the two back ends compute bit-identical surface distances, and 2 check the float64 surface distances and the ridge tolerance) (`software.gpu_cpu_identity.evidence`). Test suite: 516 tests collected, measured 2026-12-11, as staged (`software.tests.collected_total`). Back-end tests: 102 in five files (`software.tests.backends_total`): 26 GPU / CPU identity (`software.tests.gpu_cpu_identity`), 17 ridge precision (`software.tests.ridge_precision`), 51 GPU stamping schedule (`software.tests.gpu_stamp_schedule`), 7 GPU lock (`software.tests.gpu_lock`), and 1 opt-in GPU stress test (`software.tests.gpu_stress`).
 
 ## 5. IPL parameter values the package uses
 
@@ -342,25 +342,28 @@ Radius/tibia medians per site group (s; the pooled medians above move with the s
 | params.step1.metric | IPL chamfer metric-11 (3-4-5 type) morphology with the 3N + 2 threshold and IPL's boundary rules; 6-connected components; slicewise 4-connected extraction | ipldt/ipl_ops.py docstrings; ipldt/ormir.py step3_trab_cort_seg docstring |
 | params.step1.n_ipl_commands | 36 | ipldt/step1.py module docstring (36 IPL commands, 30 volume stages 00..29) |
 | params.contour.command | /togobj_from_aim -curvature_smooth 1 followed by /gobj_to_aim (rasterization); slice-wise chain smoothing, 4-connected fill | ipldt/contour/render.py, smooth.py |
-| params.lh.lp_cut_off_freq | 0.3 | ipldt/ormir.py constants (LP_CUT_OFF_FREQ, LAPLACE_EPS, HAMMING_AMP, NORM_MAX_VALUE, LH_THRESHOLD, CC_MIN_VOXELS_*, SEG_VALUE_*, LH_PAD_OFFSET, LH_DTYPE) |
-| params.lh.laplace_eps | 0.45 | ipldt/ormir.py constants (LP_CUT_OFF_FREQ, LAPLACE_EPS, HAMMING_AMP, NORM_MAX_VALUE, LH_THRESHOLD, CC_MIN_VOXELS_*, SEG_VALUE_*, LH_PAD_OFFSET, LH_DTYPE) |
-| params.lh.hamming_amp | 1.0 | ipldt/ormir.py constants (LP_CUT_OFF_FREQ, LAPLACE_EPS, HAMMING_AMP, NORM_MAX_VALUE, LH_THRESHOLD, CC_MIN_VOXELS_*, SEG_VALUE_*, LH_PAD_OFFSET, LH_DTYPE) |
-| params.lh.window | Hann (amp 1: (1 - A/2) + (A/2) cos) | ipldt/ormir.py constants (LP_CUT_OFF_FREQ, LAPLACE_EPS, HAMMING_AMP, NORM_MAX_VALUE, LH_THRESHOLD, CC_MIN_VOXELS_*, SEG_VALUE_*, LH_PAD_OFFSET, LH_DTYPE) |
-| params.lh.norm_max | 200000.0 | ipldt/ormir.py constants (LP_CUT_OFF_FREQ, LAPLACE_EPS, HAMMING_AMP, NORM_MAX_VALUE, LH_THRESHOLD, CC_MIN_VOXELS_*, SEG_VALUE_*, LH_PAD_OFFSET, LH_DTYPE) |
-| params.lh.short_max | 32767 | ipldt/ormir.py constants (LP_CUT_OFF_FREQ, LAPLACE_EPS, HAMMING_AMP, NORM_MAX_VALUE, LH_THRESHOLD, CC_MIN_VOXELS_*, SEG_VALUE_*, LH_PAD_OFFSET, LH_DTYPE) |
-| params.lh.threshold_permille_lower | 475 | ipldt/ormir.py constants (LP_CUT_OFF_FREQ, LAPLACE_EPS, HAMMING_AMP, NORM_MAX_VALUE, LH_THRESHOLD, CC_MIN_VOXELS_*, SEG_VALUE_*, LH_PAD_OFFSET, LH_DTYPE) |
-| params.lh.threshold_permille_upper | 1000 | ipldt/ormir.py constants (LP_CUT_OFF_FREQ, LAPLACE_EPS, HAMMING_AMP, NORM_MAX_VALUE, LH_THRESHOLD, CC_MIN_VOXELS_*, SEG_VALUE_*, LH_PAD_OFFSET, LH_DTYPE) |
-| params.lh.threshold_native_lower | 15564 | ipldt/ormir.py constants (LP_CUT_OFF_FREQ, LAPLACE_EPS, HAMMING_AMP, NORM_MAX_VALUE, LH_THRESHOLD, CC_MIN_VOXELS_*, SEG_VALUE_*, LH_PAD_OFFSET, LH_DTYPE) |
-| params.lh.threshold_native_upper | 32767 | ipldt/ormir.py constants (LP_CUT_OFF_FREQ, LAPLACE_EPS, HAMMING_AMP, NORM_MAX_VALUE, LH_THRESHOLD, CC_MIN_VOXELS_*, SEG_VALUE_*, LH_PAD_OFFSET, LH_DTYPE) |
-| params.lh.cc_min_voxels_cort | 35 | ipldt/ormir.py constants (LP_CUT_OFF_FREQ, LAPLACE_EPS, HAMMING_AMP, NORM_MAX_VALUE, LH_THRESHOLD, CC_MIN_VOXELS_*, SEG_VALUE_*, LH_PAD_OFFSET, LH_DTYPE) |
-| params.lh.cc_min_voxels_trab | 70 | ipldt/ormir.py constants (LP_CUT_OFF_FREQ, LAPLACE_EPS, HAMMING_AMP, NORM_MAX_VALUE, LH_THRESHOLD, CC_MIN_VOXELS_*, SEG_VALUE_*, LH_PAD_OFFSET, LH_DTYPE) |
-| params.lh.seg_value_cort | 127 | ipldt/ormir.py constants (LP_CUT_OFF_FREQ, LAPLACE_EPS, HAMMING_AMP, NORM_MAX_VALUE, LH_THRESHOLD, CC_MIN_VOXELS_*, SEG_VALUE_*, LH_PAD_OFFSET, LH_DTYPE) |
-| params.lh.seg_value_trab | 126 | ipldt/ormir.py constants (LP_CUT_OFF_FREQ, LAPLACE_EPS, HAMMING_AMP, NORM_MAX_VALUE, LH_THRESHOLD, CC_MIN_VOXELS_*, SEG_VALUE_*, LH_PAD_OFFSET, LH_DTYPE) |
-| params.lh.border | 1-voxel duplicated border (bounding_box_cut -border 1, offset_add, fill_offset_duplicate) | ipldt/ormir.py constants (LP_CUT_OFF_FREQ, LAPLACE_EPS, HAMMING_AMP, NORM_MAX_VALUE, LH_THRESHOLD, CC_MIN_VOXELS_*, SEG_VALUE_*, LH_PAD_OFFSET, LH_DTYPE) |
-| params.lh.pad_rule | next power of two per axis, edge-exclusive mirror ('reflect'); when the pad is odd the extra voxel goes BEFORE the data (LH_PAD_OFFSET = 'ceil') | ipldt/ormir.py constants (LP_CUT_OFF_FREQ, LAPLACE_EPS, HAMMING_AMP, NORM_MAX_VALUE, LH_THRESHOLD, CC_MIN_VOXELS_*, SEG_VALUE_*, LH_PAD_OFFSET, LH_DTYPE) |
-| params.lh.fft_dtype | float32 (LH_DTYPE; float64 opt-in) | ipldt/ormir.py constants (LP_CUT_OFF_FREQ, LAPLACE_EPS, HAMMING_AMP, NORM_MAX_VALUE, LH_THRESHOLD, CC_MIN_VOXELS_*, SEG_VALUE_*, LH_PAD_OFFSET, LH_DTYPE) |
-| params.lh.short_conversion | trunc(float32(f) * float32(32767 / 200000)) after clipping | ipldt/ormir.py constants (LP_CUT_OFF_FREQ, LAPLACE_EPS, HAMMING_AMP, NORM_MAX_VALUE, LH_THRESHOLD, CC_MIN_VOXELS_*, SEG_VALUE_*, LH_PAD_OFFSET, LH_DTYPE) |
-| params.lh.cut_off_physical | 0.3 / el_z cycles per mm (per-axis header element sizes) | ipldt/ormir.py constants (LP_CUT_OFF_FREQ, LAPLACE_EPS, HAMMING_AMP, NORM_MAX_VALUE, LH_THRESHOLD, CC_MIN_VOXELS_*, SEG_VALUE_*, LH_PAD_OFFSET, LH_DTYPE) |
+| params.lh.lp_cut_off_freq | 0.3 | ipldt/ormir.py constants (LP_CUT_OFF_FREQ, LAPLACE_EPS, HAMMING_AMP, NORM_MAX_VALUE, LH_THRESHOLD, CC_MIN_VOXELS_*, SEG_VALUE_*, LH_PAD_OFFSET, LH_ENGINE, LH_DTYPE); ipldt/laplace_hamming.py |
+| params.lh.laplace_eps | 0.45 | ipldt/ormir.py constants (LP_CUT_OFF_FREQ, LAPLACE_EPS, HAMMING_AMP, NORM_MAX_VALUE, LH_THRESHOLD, CC_MIN_VOXELS_*, SEG_VALUE_*, LH_PAD_OFFSET, LH_ENGINE, LH_DTYPE); ipldt/laplace_hamming.py |
+| params.lh.hamming_amp | 1.0 | ipldt/ormir.py constants (LP_CUT_OFF_FREQ, LAPLACE_EPS, HAMMING_AMP, NORM_MAX_VALUE, LH_THRESHOLD, CC_MIN_VOXELS_*, SEG_VALUE_*, LH_PAD_OFFSET, LH_ENGINE, LH_DTYPE); ipldt/laplace_hamming.py |
+| params.lh.window | Hann (amp 1: (1 - A/2) + (A/2) cos) | ipldt/ormir.py constants (LP_CUT_OFF_FREQ, LAPLACE_EPS, HAMMING_AMP, NORM_MAX_VALUE, LH_THRESHOLD, CC_MIN_VOXELS_*, SEG_VALUE_*, LH_PAD_OFFSET, LH_ENGINE, LH_DTYPE); ipldt/laplace_hamming.py |
+| params.lh.norm_max | 200000.0 | ipldt/ormir.py constants (LP_CUT_OFF_FREQ, LAPLACE_EPS, HAMMING_AMP, NORM_MAX_VALUE, LH_THRESHOLD, CC_MIN_VOXELS_*, SEG_VALUE_*, LH_PAD_OFFSET, LH_ENGINE, LH_DTYPE); ipldt/laplace_hamming.py |
+| params.lh.short_max | 32767 | ipldt/ormir.py constants (LP_CUT_OFF_FREQ, LAPLACE_EPS, HAMMING_AMP, NORM_MAX_VALUE, LH_THRESHOLD, CC_MIN_VOXELS_*, SEG_VALUE_*, LH_PAD_OFFSET, LH_ENGINE, LH_DTYPE); ipldt/laplace_hamming.py |
+| params.lh.threshold_permille_lower | 475 | ipldt/ormir.py constants (LP_CUT_OFF_FREQ, LAPLACE_EPS, HAMMING_AMP, NORM_MAX_VALUE, LH_THRESHOLD, CC_MIN_VOXELS_*, SEG_VALUE_*, LH_PAD_OFFSET, LH_ENGINE, LH_DTYPE); ipldt/laplace_hamming.py |
+| params.lh.threshold_permille_upper | 1000 | ipldt/ormir.py constants (LP_CUT_OFF_FREQ, LAPLACE_EPS, HAMMING_AMP, NORM_MAX_VALUE, LH_THRESHOLD, CC_MIN_VOXELS_*, SEG_VALUE_*, LH_PAD_OFFSET, LH_ENGINE, LH_DTYPE); ipldt/laplace_hamming.py |
+| params.lh.threshold_native_lower | 15564 | ipldt/ormir.py constants (LP_CUT_OFF_FREQ, LAPLACE_EPS, HAMMING_AMP, NORM_MAX_VALUE, LH_THRESHOLD, CC_MIN_VOXELS_*, SEG_VALUE_*, LH_PAD_OFFSET, LH_ENGINE, LH_DTYPE); ipldt/laplace_hamming.py |
+| params.lh.threshold_native_upper | 32767 | ipldt/ormir.py constants (LP_CUT_OFF_FREQ, LAPLACE_EPS, HAMMING_AMP, NORM_MAX_VALUE, LH_THRESHOLD, CC_MIN_VOXELS_*, SEG_VALUE_*, LH_PAD_OFFSET, LH_ENGINE, LH_DTYPE); ipldt/laplace_hamming.py |
+| params.lh.cc_min_voxels_cort | 35 | ipldt/ormir.py constants (LP_CUT_OFF_FREQ, LAPLACE_EPS, HAMMING_AMP, NORM_MAX_VALUE, LH_THRESHOLD, CC_MIN_VOXELS_*, SEG_VALUE_*, LH_PAD_OFFSET, LH_ENGINE, LH_DTYPE); ipldt/laplace_hamming.py |
+| params.lh.cc_min_voxels_trab | 70 | ipldt/ormir.py constants (LP_CUT_OFF_FREQ, LAPLACE_EPS, HAMMING_AMP, NORM_MAX_VALUE, LH_THRESHOLD, CC_MIN_VOXELS_*, SEG_VALUE_*, LH_PAD_OFFSET, LH_ENGINE, LH_DTYPE); ipldt/laplace_hamming.py |
+| params.lh.seg_value_cort | 127 | ipldt/ormir.py constants (LP_CUT_OFF_FREQ, LAPLACE_EPS, HAMMING_AMP, NORM_MAX_VALUE, LH_THRESHOLD, CC_MIN_VOXELS_*, SEG_VALUE_*, LH_PAD_OFFSET, LH_ENGINE, LH_DTYPE); ipldt/laplace_hamming.py |
+| params.lh.seg_value_trab | 126 | ipldt/ormir.py constants (LP_CUT_OFF_FREQ, LAPLACE_EPS, HAMMING_AMP, NORM_MAX_VALUE, LH_THRESHOLD, CC_MIN_VOXELS_*, SEG_VALUE_*, LH_PAD_OFFSET, LH_ENGINE, LH_DTYPE); ipldt/laplace_hamming.py |
+| params.lh.border | 1-voxel duplicated border (bounding_box_cut -border 1, offset_add, fill_offset_duplicate) | ipldt/ormir.py constants (LP_CUT_OFF_FREQ, LAPLACE_EPS, HAMMING_AMP, NORM_MAX_VALUE, LH_THRESHOLD, CC_MIN_VOXELS_*, SEG_VALUE_*, LH_PAD_OFFSET, LH_ENGINE, LH_DTYPE); ipldt/laplace_hamming.py |
+| params.lh.pad_rule | next power of two per axis, edge-exclusive mirror ('reflect'); when the pad is odd the extra voxel goes BEFORE the data (LH_PAD_OFFSET = 'ceil') | ipldt/ormir.py constants (LP_CUT_OFF_FREQ, LAPLACE_EPS, HAMMING_AMP, NORM_MAX_VALUE, LH_THRESHOLD, CC_MIN_VOXELS_*, SEG_VALUE_*, LH_PAD_OFFSET, LH_ENGINE, LH_DTYPE); ipldt/laplace_hamming.py |
+| params.lh.engine | IPL's own arithmetic (LH_ENGINE = 'ipl', ipldt/laplace_hamming.py): radix-2 decimation-in-time transform on float32 data with double-precision twiddle factors, passes x, y, z, on the CPU; SciPy's FFT ('fft') is an opt-in | ipldt/ormir.py constants (LP_CUT_OFF_FREQ, LAPLACE_EPS, HAMMING_AMP, NORM_MAX_VALUE, LH_THRESHOLD, CC_MIN_VOXELS_*, SEG_VALUE_*, LH_PAD_OFFSET, LH_ENGINE, LH_DTYPE); ipldt/laplace_hamming.py |
+| params.lh.fft_dtype | float32 ('ipl'); 'fft': float32 (LH_DTYPE) or float64 | ipldt/ormir.py constants (LP_CUT_OFF_FREQ, LAPLACE_EPS, HAMMING_AMP, NORM_MAX_VALUE, LH_THRESHOLD, CC_MIN_VOXELS_*, SEG_VALUE_*, LH_PAD_OFFSET, LH_ENGINE, LH_DTYPE); ipldt/laplace_hamming.py |
+| params.lh.short_conversion | trunc(float32(f) * float32(32767 / 200000)) after clipping | ipldt/ormir.py constants (LP_CUT_OFF_FREQ, LAPLACE_EPS, HAMMING_AMP, NORM_MAX_VALUE, LH_THRESHOLD, CC_MIN_VOXELS_*, SEG_VALUE_*, LH_PAD_OFFSET, LH_ENGINE, LH_DTYPE); ipldt/laplace_hamming.py |
+| params.lh.cut_off_physical | 0.3 / el_z cycles per mm (per-axis header element sizes) | ipldt/ormir.py constants (LP_CUT_OFF_FREQ, LAPLACE_EPS, HAMMING_AMP, NORM_MAX_VALUE, LH_THRESHOLD, CC_MIN_VOXELS_*, SEG_VALUE_*, LH_PAD_OFFSET, LH_ENGINE, LH_DTYPE); ipldt/laplace_hamming.py |
+| params.lh.cut_off_float32 | float32(float32(0.3) * float32(1 / el_z)) (the 'ipl' engine) | ipldt/ormir.py constants (LP_CUT_OFF_FREQ, LAPLACE_EPS, HAMMING_AMP, NORM_MAX_VALUE, LH_THRESHOLD, CC_MIN_VOXELS_*, SEG_VALUE_*, LH_PAD_OFFSET, LH_ENGINE, LH_DTYPE); ipldt/laplace_hamming.py |
+| params.lh.seg_order | each scan's own: periosteal_first (Script 32) or gobj_first (the earlier version of the evaluation script: components labeled before the contour masks, on the thresholded image cut to the /sup -supdim_numbers 4 4 1 -testoff_pixels 1 block support) | ipldt/ormir.py constants (LP_CUT_OFF_FREQ, LAPLACE_EPS, HAMMING_AMP, NORM_MAX_VALUE, LH_THRESHOLD, CC_MIN_VOXELS_*, SEG_VALUE_*, LH_PAD_OFFSET, LH_ENGINE, LH_DTYPE); ipldt/laplace_hamming.py |
 | params.dt.ridge_epsilon | 0.9 | ipldt/ormir.py DTParams (IPL_SCRIPT32); ipldt/core.py module docstring |
 | params.dt.assign_epsilon | 0.5 | ipldt/ormir.py DTParams (IPL_SCRIPT32); ipldt/core.py module docstring |
 | params.dt.peel_iter | -1 | ipldt/ormir.py DTParams (IPL_SCRIPT32); ipldt/core.py module docstring |
@@ -384,10 +387,10 @@ Radius/tibia medians per site group (s; the pooled medians above move with the s
 
 | key | value | source |
 |---|---|---|
-| software.ipldt.version | 1.0.0 | ipldt/__init__.py (__version__); pyproject.toml |
+| software.ipldt.version | 1.0.1 | ipldt/__init__.py (__version__); pyproject.toml |
 | software.ipldt_ucsf.version | 0.1.0 | ipldt_ucsf/__init__.py (__version__); README.md |
 | software.ormir_xct.version | 1.1.0 | installed package in the ormir env (ormir_xct.__version__) |
-| software.tests.collected_total | 493 | pytest --collect-only -q tests of the public tree (2026-12-06; includes the GPU fix's tests) |
+| software.tests.collected_total | 516 | pytest --collect-only -q tests of the public tree (2026-12-11, as staged; includes the GPU fix's and the Laplace-Hamming engine's tests) |
 | software.tests.gpu_cpu_identity | 26 | pytest --collect-only tests/test_gpu_cpu.py (26 of the 43 collected together with test_ridge_precision.py's 17; 2026-09-18) |
 | software.tests.ridge_precision | 17 | pytest --collect-only tests/test_ridge_precision.py (2026-09-18) |
 | software.tests.gpu_stamp_schedule | 51 | pytest --collect-only tests/test_gpu_stamp_schedule.py of the public tree (2026-12-06) |
@@ -397,7 +400,13 @@ Radius/tibia medians per site group (s; the pooled medians above move with the s
 | software.gpu_cpu_identity.evidence | tests/test_gpu_cpu.py (26 tests, 24 of them GPU against CPU: maps, centers, and reports identical for dt_thickness / dt_spacing / dt_number, versions 1-3, with and without gobj, assign_epsilon sweep; ridge_gpu == ridge, draw_spheres_gpu == CPU; the other 2 check the back-end choice and the CPU's determinism), tests/test_gpu_stamp_schedule.py (51 tests of the launch schedule of the GPU sphere stamping, bounded since 2026-10-07: 32 check the plan on the host; 19 run on the GPU, of which 13 compare the stamped maps (4) and the maps, centers, and reports of dt_thickness / dt_spacing / dt_number on phantoms (9) with arrays frozen from the GPU output of 750c94a, 3 compare them with the CPU drawing or the CPU back end, and 3 check the schedule itself: no schedule changes the map, every launch stays within its budget, and a wrong plan is refused), tests/test_gpu_lock.py (7 tests of the per-device GPU lock, which decides only when a GPU section runs; the identity tests run with it on), and tests/test_ridge_precision.py (17 tests: 14 compare each back end's tie and near-tie decisions with exact arithmetic, 1 checks that the two back ends compute bit-identical surface distances, and 2 check the float64 surface distances and the ridge tolerance) | tests/ |
 | software.backends | GPU: CuPy (ridge test and sphere drawing kernels); CPU: numpy + numba (the vector-distance sweep is numba on both) | ipldt/gpu.py, ipldt/field.py |
 | software.records_backend | gpu | dt_backend of all 116 radius/tibia and 21 patella-B records; backend of all 105 patella-A records |
-| software.lh_engine_state | pad offset 'ceil' + float32 (the shipped engine) in every configuration-B number of this sheet (B.patella.*, B.oslh.*, metrics.B.*) | records variants.lh_pad_offset / seg.lh_pad_offset |
+| software.lh_engine_state | IPL's own Laplace-Hamming arithmetic (lh.engine 'ipl', pad offset 'ceil'; the shipped engine) in every configuration-B number of this sheet (B.patella.*, B.oslh.*, metrics.B.*) | records variants.lh_engine / seg.lh_engine |
+| software.seg_order.oslh.periosteal_first.n | 62 | radius/tibia records seg_variant_used.value (= the order the scan's own proclog shows) |
+| software.seg_order.oslh.gobj_first.n | 54 | radius/tibia records seg_variant_used.value (= the order the scan's own proclog shows) |
+| software.lh_engine.float_exports | OrderedDict([('volumes', 42), ('values', 54517867), ('differing', 0)]) | IPL's float /fft_laplace_hamming exports (synthetic phantoms, blocks of one patella scan, that scan's whole volume) compared value for value with ipldt.laplace_hamming (2026-12-10); docs/derivation.md |
+| software.lh_engine.log_extremes | OrderedDict([('scans', 138), ('min_equal', 138), ('max_equal', 138)]) | the filter minimum and maximum IPL prints in the processing log of each validation scan (the 137 counted and the excluded one) against ipldt.laplace_hamming (2026-12-10); docs/derivation.md |
+| software.seg_earlier_script.labeling_count | OrderedDict([('scans', 54), ('equal', 54)]) | the number of voxels entering the component labeling that IPL's processing log reports (max_nr) against the thresholded voxels in the /sup -supdim_numbers 4 4 1 block, on the 54 scans evaluated with the earlier version of the evaluation script (2026-12-10); docs/derivation.md |
+| software.seg_order.patella.periosteal_first.n | 21 | patella-B records (ormir.ipl_seg_assembly default order) |
 | software.outputs | report JSON/CSV; masks and maps as NIfTI or AIM; Slicer-ready labelmaps (.seg.nrrd); manual-correction re-entry (ipldt_ucsf.redo, Script-34 REDO semantics) | README.md; ipldt/ormir.py run_pipeline and ipldt_ucsf/stages.py write_volumes (NIfTI or AIM: --map-format of ipldt-pipeline and ipldt-ucsf, the pore map included; ipldt-UCSF adds the Slicer files and the redo) |
 
 ### 6b. Execution environment and packaging (measured 2026-09-18 in the validation environment, not from the records)
@@ -432,10 +441,10 @@ Measured in the `ormir` conda env on the validation workstation (the only enviro
 - Configuration A, BV/TV, n = 137: identical values on 137/137 (the ratio on IPL's SEG and rendered contour; patella sheet values equal the rounded ratio on 18/21)  [metrics.A.pooled.BVTV.*, A.patella.BVTV.printed.*]
 - Configuration A, patella: 0 differing voxels on all 5 maps x 21 subjects, 4,943,555,456 voxels compared  [A.patella.maps.all_exact, A.patella.voxels_compared.total_five_maps]
 - Configuration B: compartment masks / contour renderings identical on 137/137 (cortical) and 137/137 (trabecular) scans (patella STEP-1 masks 21/21 and 21/21; radius/tibia renderings 116/116 and 116/116)  [B.patella.step1.*, B.oslh.rendering.*]
-- Configuration B, Laplace-Hamming SEG pooled: 91,763 differing voxels in 4,644,570,784 (19.76 per million), exact on 37/137, min Dice 0.99843367, median Dice 0.99999988, Dice >= 0.9999 on 133/137; patella 50 voxels (23 ours / 27 IPL), radius/tibia 91,713 of which 82,462 in three scans  [B.pooled.SEG.*, B.patella.SEG.*, B.oslh.SEG.*]
-- Configuration B, Ct.Th map identical on 137/137 (4,672,408,888 voxels); Tb.Th (TRAB_SEG) / Tb.Sp / 1/Tb.N maps differ by 20,911 / 14,347 / 56,731 voxels over 137 scans  [B.pooled.map.*]
-- Configuration B, BV/TV, n = 137: slope 1.000013, R^2 1, ICC(2,1) 1, bias 1.895e-06 -, 95 % LoA [-2.722e-05, 3.101e-05], max |rel| 0.0506 %, exact 85/137  [metrics.B.pooled.BVTV.*]
-- Configuration B, Tb.Th (TRAB_SEG), n = 137: slope 1.000038, R^2 0.9999998, ICC(2,1) 0.9999999, bias 1.306e-06 mm, 95 % LoA [-1.716e-05, 1.977e-05], max |rel| 0.0405 %, exact 81/137  [metrics.B.pooled.TbTh_trabseg.*]
-- Configuration B, Tb.Sp, n = 137: slope 1, R^2 1, ICC(2,1) 1, bias 1.471e-08 mm, 95 % LoA [-7.080e-06, 7.110e-06], max |rel| 0.0038 %, exact 73/137  [metrics.B.pooled.TbSp.*]
-- Configuration B, Tb.N, n = 137: slope 1, R^2 1, ICC(2,1) 1, bias 1.003e-06 1/mm, 95 % LoA [-2.013e-05, 2.214e-05], max |rel| 0.0088 %, exact 73/137  [metrics.B.pooled.TbN.*]
+- Configuration B, Laplace-Hamming SEG pooled: 0 differing voxels in 4,641,837,424 (0 per million), exact on 137/137, min Dice 1, median Dice 1, Dice >= 0.9999 on 137/137; patella 0 voxels (0 ours / 0 IPL), radius/tibia 0  [B.pooled.SEG.*, B.patella.SEG.*, B.oslh.SEG.*]
+- Configuration B, Ct.Th map identical on 137/137 (4,672,408,888 voxels); Tb.Th (TRAB_SEG) / Tb.Sp / 1/Tb.N maps differ by 0 / 0 / 0 voxels over 137 scans  [B.pooled.map.*]
+- Configuration B, BV/TV, n = 137: slope 1, R^2 1, ICC(2,1) 1, bias 0 -, 95 % LoA [0, 0], max |rel| 0 %, exact 137/137  [metrics.B.pooled.BVTV.*]
+- Configuration B, Tb.Th (TRAB_SEG), n = 137: slope 1, R^2 1, ICC(2,1) 1, bias 0 mm, 95 % LoA [0, 0], max |rel| 0 %, exact 137/137  [metrics.B.pooled.TbTh_trabseg.*]
+- Configuration B, Tb.Sp, n = 137: slope 1, R^2 1, ICC(2,1) 1, bias 0 mm, 95 % LoA [0, 0], max |rel| 0 %, exact 137/137  [metrics.B.pooled.TbSp.*]
+- Configuration B, Tb.N, n = 137: slope 1, R^2 1, ICC(2,1) 1, bias 0 1/mm, 95 % LoA [0, 0], max |rel| 0 %, exact 137/137  [metrics.B.pooled.TbN.*]
 - Configuration B, Ct.Th, n = 137: identical values on 137/137 (bias 0, max |rel| 0 %)  [metrics.B.pooled.CtTh.*]

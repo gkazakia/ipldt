@@ -86,7 +86,9 @@ floor (2026-09-17). In numbers, floor -> ceil: patella SEG 138 -> 50 (64 / 74 ->
 Diaphyseal/CKD/315196), on 53 others: 648 -> 39; pooled 758 -> 89 over 73 measurements and 786 -> 89 over 74; four
 measurements worse, none by more than +2 (Diaphyseal/REPRO/229741 0 -> 1, PFJ-d81140_L 0 -> 1, PFJ-42293d_L 1 -> 3, PFJ-6f5538_R
 1 -> 2); all 89 remaining voxels are noise-floor class (our short exactly 15564 on the 43 ipldt-only and 15563 on the
-46 IPL-only, scaled float within 0.0098 of the threshold, isolated single voxels, distributed like the bone). No dt map or metric has been computed under ceil yet.
+46 IPL-only, scaled float within 0.0098 of the threshold, isolated single voxels, distributed like the bone). No dt map or metric had been computed under ceil then. Since
+2026-12-10 the default engine, --lh-engine ipl (IPL's own arithmetic), leaves none of these voxels: the SEG is identical
+to IPL's on 21 of 21 patellae, and on 137 of 137 validation scans (CHANGELOG).
 
 SHIPPED-DIRECTORY GUARD (--allow-overwrite-shipped). The published result directories under validation/results/ (the
 records the paper's numbers are built from: from_ipl_contour_ceil_dt/, from_ipl_contour_ceil/, porosity_AB_patella/ and
@@ -291,7 +293,7 @@ def render_contour(mask):
     return ops.vol(render_volume(np.asarray(mask["data"]) != 0), mask["dim"], mask["pos"])
 
 
-def build_seg(grey, periosteal, g_cort, g_trab, pad_offset=ormir.LH_PAD_OFFSET, dtype=ormir.LH_DTYPE):
+def build_seg(grey, periosteal, g_cort, g_trab, pad_offset=ormir.LH_PAD_OFFSET, dtype=ormir.LH_DTYPE, engine=None):
     """Script 32 STEP 2 on our contours: Laplace-Hamming threshold of the native volume (header element
     sizes), masked by the periosteal raster, cleaned and split by the cortical / trabecular contours.
     pad_offset: the /fft_laplace_hamming power-of-two padding offset (ormir.lh_pad_plan): 'ceil' = IPL's rule
@@ -300,10 +302,13 @@ def build_seg(grey, periosteal, g_cort, g_trab, pad_offset=ormir.LH_PAD_OFFSET, 
     study since 2026-09-17, see ormir.lh_filter_core).
     Returns dict(SEG (127/126 on its tight box), TRAB_SEG, CORT_SEG (0/127 on IPL's seg_box = the box of the
     masked threshold), lh_voxels, overlap (voxels in both compartments; SEG keeps 127 there, as IPL's does), el_size_mm,
-    lh_pad_offset, lh_dtype)."""
+    lh_pad_offset, lh_dtype, lh_engine).  engine: the filter's arithmetic (ormir.LH_ENGINES; None = the package's
+    default, 'ipl' since 2026-12-10; 'fft' = the scipy.fft path of every earlier result)."""
     dim, pos = grid_of(grey)
     el = tuple(float(e) for e in grey["el_size_mm"])
-    bm = ormir.laplace_hamming_threshold(grey["data"], el, pad_offset=pad_offset, dtype=dtype)
+    bm = ormir.laplace_hamming_threshold(grey["data"], el, pad_offset=pad_offset, dtype=dtype,
+                                         **({} if engine is None else {"engine": engine}))
+    engine = engine or getattr(ormir, "LH_ENGINE", "fft")
     lh_voxels = int(bm.sum())
     prx = ops.on_grid(periosteal, dim, pos) != 0
     seg_box = grid_of(ormir.bbox_cut(bm & prx, pos))
@@ -314,7 +319,8 @@ def build_seg(grey, periosteal, g_cort, g_trab, pad_offset=ormir.LH_PAD_OFFSET, 
     seg[cort_seg] = ormir.SEG_VALUE_CORT       # IPL's SEG carries 127 where the two compartments overlap (PFJ-0be66a: all 15 such voxels)
     box = ormir.bbox_cut(seg, pos)
     out = dict(SEG=ops.vol(np.ascontiguousarray(box["data"]), box["dim"], box["pos"]), lh_voxels=lh_voxels,
-               overlap=int((cort_seg & trab_seg).sum()), seg_box=seg_box, el_size_mm=el, lh_pad_offset=pad_offset, lh_dtype=dtype)
+               overlap=int((cort_seg & trab_seg).sum()), seg_box=seg_box, el_size_mm=el, lh_pad_offset=pad_offset, lh_dtype=dtype,
+               lh_engine=engine)
     for name, arr in (("TRAB_SEG", trab_seg), ("CORT_SEG", cort_seg)):
         data = ops.on_grid(ops.vol(arr, dim, pos), *seg_box)
         out[name] = ops.mask_vol(data, *seg_box)
@@ -342,7 +348,7 @@ def ipl_bvtv(case):
 
 
 def process_subject(subject, params, backend="auto", skip_dt=False, root=vai.DATA_ROOT, cache_dir=vai.CACHE_DIR,
-                    lh_pad_offset=ormir.LH_PAD_OFFSET, lh_dtype=ormir.LH_DTYPE):
+                    lh_pad_offset=ormir.LH_PAD_OFFSET, lh_dtype=ormir.LH_DTYPE, lh_engine=None):
     """The whole chain for one subject; returns the record dict (numbers only, JSON-ready).
     lh_pad_offset, lh_dtype: see build_seg ('floor' / 'float32' reproduce the shipped results/from_ipl_contour numbers)."""
     t0 = time.time()
@@ -398,10 +404,10 @@ def process_subject(subject, params, backend="auto", skip_dt=False, root=vai.DAT
 
     # (4) Laplace-Hamming threshold + SEG assembly vs IPL's SEG / TRAB_SEG / CORT_SEG
     t = time.time()
-    s = build_seg(grey, periosteal, G["cort"], G["trab"], pad_offset=lh_pad_offset, dtype=lh_dtype)
+    s = build_seg(grey, periosteal, G["cort"], G["trab"], pad_offset=lh_pad_offset, dtype=lh_dtype, engine=lh_engine)
     del grey
     rec["seg"] = dict(lh_voxels=s["lh_voxels"], overlap=s["overlap"], seg_box=s["seg_box"], el_size_mm=list(s["el_size_mm"]),
-                      lh_pad_offset=s["lh_pad_offset"], lh_dtype=s["lh_dtype"])
+                      lh_pad_offset=s["lh_pad_offset"], lh_dtype=s["lh_dtype"], lh_engine=s["lh_engine"])
     for name in SEGS:
         ipl_v = case.ipl_volume(name)
         rec["seg"][name] = compare_masks(s[name], ipl_v)
@@ -734,10 +740,13 @@ def main(argv=None):
     ap.add_argument("--lh-pad-offset", default=ormir.LH_PAD_OFFSET, choices=list(ormir.LH_PAD_OFFSETS),
                     help="power-of-two padding offset of /fft_laplace_hamming: ceil (IPL's rule, default) or floor "
                          "(the rule used before 2026-09-17)")
+    ap.add_argument("--lh-engine", default=None, choices=list(getattr(ormir, "LH_ENGINES", ("fft",))),
+                    help="arithmetic of /fft_laplace_hamming: ipl (IPL's own; the package's default) or fft (the scipy.fft "
+                         "path every result before 2026-12-10 was computed with); default: the package's")
     ap.add_argument("--lh-dtype", default=ormir.LH_DTYPE, choices=list(ormir.LH_DTYPES),
-                    help="FFT / filter arithmetic of /fft_laplace_hamming: float32 (the shipped engine, default; every shipped "
-                         "result) or float64 (opt-in under study since 2026-09-17: the same operations in double precision, "
-                         "rounded to float32 before IPL's float -> short conversion)")
+                    help="precision of the scipy.fft path of /fft_laplace_hamming (--lh-engine fft): float32 (default) or "
+                         "float64 (the same operations in double precision, rounded to float32 before IPL's float -> short "
+                         "conversion); float64 implies --lh-engine fft and is refused with --lh-engine ipl")
     ap.add_argument("--allow-overwrite-shipped", action="store_true",
                     help="write into (or under) one of the published result directories under validation/results/ (the "
                          "records the paper's numbers are built from); refused otherwise, exit status 2")
@@ -747,6 +756,10 @@ def main(argv=None):
     ap.add_argument("--ipl-log-values", default=None, help="JSON with IPL's printed metric values per subject (second reference column)")
     ap.add_argument("--ipl-logs", default=None, help="folder of IPL's EVAL_LH_EFF_*.LOG files (threshold / Tb.N cross-check)")
     a = ap.parse_args(argv)
+    if a.lh_dtype != "float32":            # float64 is an option of the scipy.fft path only (lh.engine fft)
+        if a.lh_engine == "ipl":
+            ap.error("--lh-dtype float64 applies to --lh-engine fft only (ipl is IPL's own float32 arithmetic)")
+        a.lh_engine = "fft"
     subjects = a.subjects or vai.list_subjects(a.root)
     if a.subjects and a.results == RESULTS_DIR:
         tag = "_".join(a.subjects) if len("_".join(a.subjects)) <= 60 else f"{len(a.subjects)}subjects"
@@ -757,7 +770,8 @@ def main(argv=None):
     rec_dir = os.path.join(a.results, "records")
     os.makedirs(rec_dir, exist_ok=True)
     log(f"ipldt {ipldt.__version__}; backend {ipldt.gpu.resolve_backend(a.backend)}; site {a.site}; {len(subjects)} subjects; "
-        f"dt {'skipped' if a.skip_dt else 'on'}; LH pad offset {a.lh_pad_offset}; LH dtype {a.lh_dtype}; results {a.results}")
+        f"dt {'skipped' if a.skip_dt else 'on'}; LH engine {a.lh_engine or getattr(ormir, 'LH_ENGINE', 'fft')}; "
+        f"LH pad offset {a.lh_pad_offset}; LH dtype {a.lh_dtype}; results {a.results}")
     records = []
     for s in subjects:
         f = os.path.join(rec_dir, f"{s}.json")
@@ -770,7 +784,7 @@ def main(argv=None):
                 records.append(rec)
                 continue
         rec = process_subject(s, SITE_PARAMS[a.site], a.backend, a.skip_dt, a.root, a.cache, lh_pad_offset=a.lh_pad_offset,
-                              lh_dtype=a.lh_dtype)
+                              lh_dtype=a.lh_dtype, lh_engine=a.lh_engine)
         rec["ipl_log"] = read_ipl_log(a.ipl_logs, rec["base"])
         json.dump(rec, open(f, "w"), indent=1, default=ormir._json_default)
         records.append(rec)

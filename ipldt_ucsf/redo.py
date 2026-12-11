@@ -191,7 +191,8 @@ def run_defaults(run_report):
 def run_parameters(run_report):
     """(Parameters, preset) a run report records: its parameter_set (reports since 2026-09-26, both workflows), read as
     its preset plus the values that differ from that preset's and workflow's defaults (ipldt.params.read_params), or,
-    for an older report, the defaults with the recorded site, Step1Params and DTParams (what those runs used).  So a
+    for an older report, the defaults with the recorded site, Step1Params and DTParams and lh.engine 'fft' (what those
+    runs used; a parameter_set without lh.engine is read with 'fft' as well, ipldt.params.read_params).  So a
     set recorded by ipldt-pipeline whose seg.periosteal_mask is that workflow's own default comes back with None there,
     and the redo uses ipldt-UCSF's default (the rendered contour), as a redo of such a folder always did."""
     site, s1, dt, _ = run_defaults(run_report)
@@ -200,7 +201,7 @@ def run_parameters(run_report):
         pf = _pm.read_params(ps)
         return _pm.Parameters.defaults(pf.preset).override(pf.overrides), pf.preset
     preset = site if site in _pm.SITES else "tibia"
-    return _pm.Parameters.defaults(preset).replace(step1=s1, dt=dt), preset
+    return _pm.Parameters.defaults(preset).replace(step1=s1, dt=dt).override({"lh.engine": "fft"}), preset
 
 
 def _apply_parameters(P, parameters, sources):

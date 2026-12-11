@@ -745,7 +745,9 @@ STATIC = OrderedDict([
     ("raw_record_id", _rx(rf"{_LB}{_REG}{_IDSEP}{_STU}{_IDSEP}\d{{4}}(?!\d)")),
     ("raw_record_id_study_first", _rx(rf"{_LB}{_STU}[_/]{_REG}[_/]\d{{4}}(?!\d)")),
     ("raw_rerun_folder", _rx(rf"{_LB}reru[n]{_IDSEP}\d{{4}}(?!\d)")),
-    ("raw_scanco_file_base", _rx(_LB + r"[A-Za-z]0\d{6}(?!\d)")),
+    # (not the first eight characters of a 32-digit hexadecimal MD5 digest, which can begin with a letter, a zero
+    # and six decimal digits: the test data store digests of their volumes)
+    ("raw_scanco_file_base", _rx(_LB + r"[A-Za-z]0\d{6}(?!\d)(?![0-9A-Fa-f]{24}(?![0-9A-Za-z]))")),
     ("file_transfer", _rx(r"\bsft[p]\b", re.I)),
     ("secret_assignment", _rx(r"(?i)\b(?:api[_-]?key|secre[t]|passwor[d]|passw[d]|acces[s]_token)\b\s*[:=]\s*['\"][^'\"\s]{8,}")),
     ("github_token", _rx(r"\bgh[pousr]_[A-Za-z0-9]{30,}")),

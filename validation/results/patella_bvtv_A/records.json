@@ -1,6 +1,6 @@
 {
  "meta": {
-  "built": "2026-09-18 16:41",
+  "built": "2026-12-11 10:43",
   "n": 21,
   "formula": "BV/TV = |SEG AND rendered trabecular contour| / |rendered trabecular contour| (validation/validate_dataset.py bvtv)",
   "inputs": "IPL's <base>_SEG_decompressed.AIM and IPL's TRAB_MASK rendered on the SEG grid (validate_against_ipl.Subject.gobj('trab'))",
@@ -40,8 +40,8 @@
     "bv_ipl": 11430870,
     "tv_ipl": 35988981,
     "ipl": 0.3176213852790108,
-    "ours_B": 0.3176213297064454,
-    "bv_ours_B": 11430868,
+    "ours_B": 0.3176213852790108,
+    "bv_ours_B": 11430870,
     "tv_ours_B": 35988981
    },
    "equals_ceil_dt_ipl": true,
@@ -146,8 +146,8 @@
     "bv_ipl": 7027552,
     "tv_ipl": 16618986,
     "ipl": 0.42286286299296477,
-    "ours_B": 0.42286274264867907,
-    "bv_ours_B": 7027550,
+    "ours_B": 0.42286286299296477,
+    "bv_ours_B": 7027552,
     "tv_ours_B": 16618986
    },
    "equals_ceil_dt_ipl": true,
@@ -252,8 +252,8 @@
     "bv_ipl": 4182705,
     "tv_ipl": 9987331,
     "ipl": 0.41880107908709546,
-    "ours_B": 0.41880117921394616,
-    "bv_ours_B": 4182706,
+    "ours_B": 0.41880107908709546,
+    "bv_ours_B": 4182705,
     "tv_ours_B": 9987331
    },
    "equals_ceil_dt_ipl": true,
@@ -411,8 +411,8 @@
     "bv_ipl": 6361662,
     "tv_ipl": 17753011,
     "ipl": 0.35834270592182926,
-    "ours_B": 0.3583426495933563,
-    "bv_ours_B": 6361661,
+    "ours_B": 0.35834270592182926,
+    "bv_ours_B": 6361662,
     "tv_ours_B": 17753011
    },
    "equals_ceil_dt_ipl": true,
@@ -570,8 +570,8 @@
     "bv_ipl": 5977520,
     "tv_ipl": 20682363,
     "ipl": 0.28901533156535353,
-    "ours_B": 0.2890152832149789,
-    "bv_ours_B": 5977519,
+    "ours_B": 0.28901533156535353,
+    "bv_ours_B": 5977520,
     "tv_ours_B": 20682363
    },
    "equals_ceil_dt_ipl": true,
@@ -676,8 +676,8 @@
     "bv_ipl": 7515608,
     "tv_ipl": 21432167,
     "ipl": 0.35066953332343853,
-    "ours_B": 0.35066957998227616,
-    "bv_ours_B": 7515609,
+    "ours_B": 0.35066953332343853,
+    "bv_ours_B": 7515608,
     "tv_ours_B": 21432167
    },
    "equals_ceil_dt_ipl": true,
@@ -729,8 +729,8 @@
     "bv_ipl": 5740439,
     "tv_ipl": 15511794,
     "ipl": 0.37006931628927,
-    "ours_B": 0.3700691228880425,
-    "bv_ours_B": 5740436,
+    "ours_B": 0.37006931628927,
+    "bv_ours_B": 5740439,
     "tv_ours_B": 15511794
    },
    "equals_ceil_dt_ipl": true,
@@ -941,8 +941,8 @@
     "bv_ipl": 7726851,
     "tv_ipl": 22123182,
     "ipl": 0.34926490230926094,
-    "ours_B": 0.34926485710780664,
-    "bv_ours_B": 7726850,
+    "ours_B": 0.34926490230926094,
+    "bv_ours_B": 7726851,
     "tv_ours_B": 22123182
    },
    "equals_ceil_dt_ipl": true,
@@ -994,8 +994,8 @@
     "bv_ipl": 8312231,
     "tv_ipl": 26282267,
     "ipl": 0.3162676568197104,
-    "ours_B": 0.31626758072277406,
-    "bv_ours_B": 8312229,
+    "ours_B": 0.3162676568197104,
+    "bv_ours_B": 8312231,
     "tv_ours_B": 26282267
    },
    "equals_ceil_dt_ipl": true,
@@ -1100,8 +1100,8 @@
     "bv_ipl": 6286543,
     "tv_ipl": 17986381,
     "ipl": 0.3495168372114435,
-    "ours_B": 0.34951700400430746,
-    "bv_ours_B": 6286546,
+    "ours_B": 0.3495168372114435,
+    "bv_ours_B": 6286543,
     "tv_ours_B": 17986381
    },
    "equals_ceil_dt_ipl": true,

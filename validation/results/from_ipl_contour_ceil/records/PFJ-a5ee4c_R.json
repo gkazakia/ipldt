@@ -2,11 +2,11 @@
  "subject": "PFJ-a5ee4c_R",
  "base": "X3744142",
  "timings": {
-  "read": 0.3057992458343506,
-  "step1": 9.619936227798462,
-  "render": 4.541870832443237,
-  "seg": 9.42623257637024,
-  "total": 23.899904251098633
+  "read": 0.25485992431640625,
+  "step1": 8.086758375167847,
+  "render": 3.8199985027313232,
+  "seg": 5.807435035705566,
+  "total": 17.971055030822754
  },
  "grey": {
   "grid": [
@@ -590,7 +590,7 @@
   }
  },
  "seg": {
-  "lh_voxels": 15288782,
+  "lh_voxels": 15288780,
   "overlap": 20,
   "seg_box": [
    [
@@ -610,13 +610,15 @@
    0.06069643050432205
   ],
   "lh_pad_offset": "ceil",
+  "lh_dtype": "float32",
+  "lh_engine": "ipl",
   "SEG": {
-   "voxels_ours": 13478019,
+   "voxels_ours": 13478018,
    "voxels_ipl": 13478018,
-   "mismatches": 3,
-   "ours_only": 2,
-   "ipl_only": 1,
-   "dice": 0.9999998887076761,
+   "mismatches": 0,
+   "ours_only": 0,
+   "ipl_only": 0,
+   "dice": 1.0,
    "grid_ours": [
     [
      711,
@@ -643,35 +645,15 @@
    ],
    "grids_equal": true,
    "union_voxels": 43479072,
-   "where": [
-    [
-     1040,
-     74,
-     3,
-     1
-    ],
-    [
-     1312,
-     306,
-     23,
-     -1
-    ],
-    [
-     1122,
-     139,
-     131,
-     1
-    ]
-   ],
    "label_mismatches": 0
   },
   "TRAB_SEG": {
    "voxels_ours": 6792600,
    "voxels_ipl": 6792600,
-   "mismatches": 2,
-   "ours_only": 1,
-   "ipl_only": 1,
-   "dice": 0.9999998527809675,
+   "mismatches": 0,
+   "ours_only": 0,
+   "ipl_only": 0,
+   "dice": 1.0,
    "grid_ours": [
     [
      712,
@@ -697,29 +679,15 @@
     ]
    ],
    "grids_equal": true,
-   "union_voxels": 43540224,
-   "where": [
-    [
-     1312,
-     306,
-     23,
-     -1
-    ],
-    [
-     1122,
-     139,
-     131,
-     1
-    ]
-   ]
+   "union_voxels": 43540224
   },
   "CORT_SEG": {
-   "voxels_ours": 6685439,
+   "voxels_ours": 6685438,
    "voxels_ipl": 6685438,
-   "mismatches": 1,
-   "ours_only": 1,
+   "mismatches": 0,
+   "ours_only": 0,
    "ipl_only": 0,
-   "dice": 0.9999999252105901,
+   "dice": 1.0,
    "grid_ours": [
     [
      712,
@@ -745,15 +713,7 @@
     ]
    ],
    "grids_equal": true,
-   "union_voxels": 43540224,
-   "where": [
-    [
-     1040,
-     74,
-     3,
-     1
-    ]
-   ]
+   "union_voxels": 43540224
   }
  },
  "ipl_log": null

@@ -128,6 +128,7 @@ def load_facts():
     seg_ppm = fact("B.pooled.SEG.mismatch_ppm")
     seg_median = fact("B.pooled.SEG.per_scan.median")
     seg_dice_min = fact("B.pooled.SEG.dice.min")
+    seg_vox = fact("B.pooled.SEG.voxels_compared")
     dt_exact = {m: fact(f"A.pooled.map.{m}.exact_scans") for m in ("TbSp", "TbN", "CtTh", "TbTh_trabseg")}
     dt_mism = fact("A.pooled.mismatches.four_maps")
     dt_vox = fact("A.pooled.voxels_compared.four_maps")
@@ -163,13 +164,15 @@ def load_facts():
         stage_class=stage_class,
         step1=f"masks identical on {mask_exact}/{n_pat} patellae, the only scans with exported masks",
         render=f"identical on {rend_exact}/{n} scans",
-        seg=f"{seg_ppm:.1f} voxels per million differ; Dice \u2265 {seg_dice_min:.3f}",
+        seg=(f"identical on {n}/{n} scans (0 of {seg_vox / 1e9:.1f} \u00d7 10\u2079 voxels differ)" if exact_scans[5] == n else
+             f"{seg_ppm:.1f} voxels per million differ; Dice \u2265 {seg_dice_min:.3f}"),
         seg_median=seg_median,
         dt=(f"identical on {n}/{n} scans: all four maps ({dt_mism} of {dt_vox / 1e9:.1f} × 10⁹ voxels differ) and the pore map"
             if min(dt_exact.values()) == n and pfact("pore.A.identical") == n else
             f"identical on {dt_exact['TbSp']}/{n} scans (Tb.Sp, 1/Tb.N, Ct.Th); Tb.Th {dt_exact['TbTh_trabseg']}/{n}, "
             f"{dt_mism} voxel of {dt_vox / 1e9:.1f} \u00d7 10\u2079"),
-        metrics=(f"BV/TV, Tb.Th, Tb.Sp, Tb.N, Ct.Th within {met_maxrel_B:.3f}%; "
+        metrics=(f"BV/TV, Tb.Th, Tb.Sp, Tb.N, Ct.Th, and Ct.Po equal on {n}/{n} scans" if exact_scans[7] == n else
+                 f"BV/TV, Tb.Th, Tb.Sp, Tb.N, Ct.Th within {met_maxrel_B:.3f}%; "
                  f"Ct.Po within {ctpo_bound_B:.2f}%"),
     )
     for k, v in S.items():
@@ -268,7 +271,7 @@ def stage_specs(S):
              ipl="/togobj_from_aim -curvature_smooth 1; /gobj_to_aim",
              status=S["render"], caption="cortical (black), trabecular (green)"),
         dict(num=5, title="Segmentation", cat=S["stage_class"][5], thumb="seg",
-             body="Laplace\u2013Hamming FFT filter, normalization, 475\u2030 threshold, component filters; labels 127 (cortical), 126 (trabecular).",
+             body="Laplace\u2013Hamming FFT filter in IPL's own arithmetic, normalization, 475\u2030 threshold, component filters; labels 127 (cortical), 126 (trabecular).",
              ipl="/fft_laplace_hamming, /norm_max, /threshold, /cl_nr_extract",
              status=S["seg"], caption="cortical (dark), trabecular (gray)"),
         dict(num=6, title="Distance-transform and pore maps", cat=S["stage_class"][6], thumb="tbth",
@@ -528,11 +531,15 @@ def build(D, S):
     # the legend band: two columns of swatches whose widths are measured from the labels (left, the two classes of
     # IPL reimplementation; right, the ORMIR-XCT and input/output stages), and the note to the right of them when
     # it fits in three lines there, else under them at full width
-    keys = ("identical", "differs", "ormir", "io")
+    # (the orange key only when a stage differs; each key keeps its slot: column 0 the IPL reimplementation classes,
+    # column 1 the ORMIR-XCT and input/output stages)
+    used = set(S["stage_class"].values())
+    keys = tuple(k for k in ("identical", "differs") if k in used) + ("ormir", "io")
+    SLOT = {"identical": (0, 0), "differs": (0, 1), "ormir": (1, 0), "io": (1, 1)}
     swatch, gap_col, row_h = 6.3, 3.5, 4.0                                # swatch + gap before the label; column gap; row pitch
-    col_w = [max(scratch.width_mm(CAT[k]["label"], FS_BODY) for k in keys[2 * c:2 * c + 2]) + swatch + gap_col for c in (0, 1)]
+    col_w = [max(scratch.width_mm(CAT[k]["label"], FS_BODY) for k in keys if SLOT[k][0] == c) + swatch + gap_col for c in (0, 1)]
     col_x = [MARGIN, MARGIN + col_w[0]]
-    note = (f"Border color: relation of the stage to IPL {S['ipl_ver']}, the reference (green and orange: stages that "
+    note = (f"Border color: relation of the stage to IPL {S['ipl_ver']}, the reference ({'green and orange' if 'differs' in used else 'green'}: stages that "
             f"reimplement IPL); agreement statements are pooled over the n = {S['n']} scans (stage 3: the {S['n_pat']} patellae), stages 3–5 and 7 run from the IPL "
             f"periosteal contour (configuration B), stage 6 from the IPL segmentation and contours (configuration A). Thumbnails: "
             f"one patella scan, mid-stack slice ({float(D['el']) * 1e3:.1f} µm voxels).")
@@ -578,10 +585,10 @@ def build(D, S):
 
     # legend: the four border colours (2 x 2, measured above), then the note on the right
     ly = boxes[-1]["bottom"] + 2.2
-    for i, k in enumerate(keys):
+    for k in keys:
         st = CAT[k]
-        xx = col_x[i // 2]
-        yy = ly + (i % 2) * row_h
+        xx = col_x[SLOT[k][0]]
+        yy = ly + SLOT[k][1] * row_h
         page.ax.add_patch(patches.FancyBboxPatch((xx, yy), 5.0, 2.8, boxstyle="round,pad=0,rounding_size=0.6",
                                                  fc=st["fc"], ec=st["ec"], lw=1.0, ls=st["ls"], zorder=3))
         page.text(xx + swatch, yy + 1.4, st["label"], fs=FS_BODY, color=INK, va="center")

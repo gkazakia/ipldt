@@ -64,12 +64,18 @@ WHAT THE RADIUS / TIBIA LAYOUT ENCODES (from the six IPL logs and the AIM proces
     Distal/CKD/345857 with IPL's renderings: 1 SEG mismatch, vs 17,787 with 'none' and 110,542 with 'zero') and a bounding_box_cut of TRAB_SEG
     (its TRAB_TH map is on that tight grid); (2024, diaphyseal) no border fill precedes the filter (the log records no effect of
     '/fill_offset_duplicate cort') and IPL's FFT mirror-pads the data region directly (LH border 'none': 251016 121 SEG mismatches vs 27,669 with
-    'duplicate' and 177,608 with 'zero').  The proclog lists Cl_Label before the gobj-mask entry in the 2022 version,
-    but the periosteal mask DOES come first there too (Distal/CKD/345857 with IPL's renderings: periosteal_first 1 mismatch,
-    gobj_first 262; patella PFJ-0be66a_R: 5 vs 1,481): both assembly orders are computed in B and C; --seg-variant
-    periosteal_first (the default, the shipped engine's order) uses that order, 'auto' the proclog's, and 'best' the
-    one whose SEG fits IPL's better (a diagnostic, not used for the published records).  --lh-border overrides the border;
-    --lh-both computes the other border variants' SEGs.
+    'duplicate' and 177,608 with 'zero').  The 2022 version also assembles the SEG in another order -- its proclog
+    lists Cl_Label before the gobj-mask entry: the components are labelled on the whole thresholded volume and no
+    periosteal mask is applied -- and it divides the image with '/sup -supdim_numbers 4 4 1 -testoff_pixels 1'
+    (commented out in Script 32), so the labelling sees the box without its 1-voxel border, cut to a multiple of 4
+    along x and y and centred (sup_support).  With IPL's own filter arithmetic (ipldt.laplace_hamming, the package's
+    default lh.engine 'ipl') and each measurement's own order and support, configuration B's SEG equals IPL's on
+    every counted measurement.  The periosteal-first order, used for every radius / tibia record until 2026-12-10,
+    left 91,665 differing SEG voxels on the 54 automatic-set measurements evaluated with the 2022 script, and labels
+    first without the support 121,839.  Both assembly orders are computed in B and C; --seg-variant auto (the
+    default) uses the proclog's order, with --supdim auto the 2022 script's support (4 4 1) for gobj_first and none
+    for periosteal_first; a fixed --seg-variant forces one order, and 'best' uses the one whose SEG fits IPL's better
+    (a diagnostic).  --lh-border overrides the border; --lh-both computes the other border variants' SEGs.
   * a measurement that ships NO SEG has no SEG processing log to read, and Diaphyseal/BMAT/610892 is the only one in
     the cohort.  Its variants come instead from IPL's own EVALUATION LOG in the measurement folder (detect_variants ->
     find_eval_logs / choose_eval_log / parse_eval_log), which is IPL's transcript of the run that wrote the delivered
@@ -625,7 +631,7 @@ def inventory_entry(inv, meas):
 
 # ------------------------------------------------------------------------------------------------ Laplace-Hamming
 def laplace_hamming_threshold(native_int16, el_size_mm, border="duplicate", keep_border=False, pad_offset=ormir.LH_PAD_OFFSET,
-                              dtype=ormir.LH_DTYPE, lp_cut_off_freq=ormir.LP_CUT_OFF_FREQ):
+                              dtype=ormir.LH_DTYPE, lp_cut_off_freq=ormir.LP_CUT_OFF_FREQ, engine=None):
     """ipldt.ormir.laplace_hamming_threshold with a selectable treatment of the 1-voxel border that IPL's
     /bounding_box_cut -border 1 1 1 + /offset_add put around the greyscale before /fft_laplace_hamming:
       'duplicate'  the border filled by /fill_offset_duplicate (np.pad edge, then the power-of-2 mirror padding) --
@@ -641,7 +647,9 @@ def laplace_hamming_threshold(native_int16, el_size_mm, border="duplicate", keep
     engine, ormir.LH_DTYPE) or 'float64' (--lh-dtype float64, the opt-in under study since 2026-09-17: the same
     operations in double precision, rounded to float32 before IPL's float -> short conversion).  keep_border returns
     the thresholded volume on the greyscale grid grown by one voxel per side (pos - 1) for the 2022 component
-    labelling (zeros there for 'none'); otherwise the native grid."""
+    labelling (zeros there for 'none'); otherwise the native grid.  engine: the filter's arithmetic (ormir.LH_ENGINES,
+    --lh-engine): None = the package's default, 'ipl' (IPL's own, ipldt.laplace_hamming) since 2026-12-10, 'fft' (the
+    scipy.fft path every earlier result was computed with)."""
     el = tuple(float(e) for e in el_size_mm)
     native = np.asarray(native_int16)
     if border == "duplicate":
@@ -652,7 +660,8 @@ def laplace_hamming_threshold(native_int16, el_size_mm, border="duplicate", keep
         extended = native.astype(np.float32)
     else:
         raise ValueError(f"border must be 'duplicate', 'none' or 'zero' (got {border!r})")
-    lh, lh_int16 = ormir.lh_filter_core(extended, el, pad_offset, dtype, lp_cut_off_freq)
+    lh, lh_int16 = ormir.lh_filter_core(extended, el, pad_offset, dtype, lp_cut_off_freq,
+                                        **({} if engine is None else {"engine": engine}))
     del extended, lh
     bm = (lh_int16 >= ormir.LH_THRESHOLD) & (lh_int16 <= ormir.INT16_MAX)
     del lh_int16
@@ -1015,7 +1024,47 @@ def detect_variants(seg_vol, layout, folder=None, base=None, products=None):
 
 
 # ------------------------------------------------------------------------------------------------ SEG assembly
-def assemble_seg(bm_ext, grey_grid, periosteal, cort_gobj, trab_gobj, variant, trab_masked=True):
+SUPDIM_NONE, SUPDIM_2022 = (1, 1, 1), (4, 4, 1)      # /sup -supdim_numbers (x y z): Script 32 (commented out) / 2022
+
+
+def sup_support(n_with_border, blocks):
+    """[start, stop) of what the commands after the threshold see along one axis of the bordered box when the script
+    ran /sup -supdim_numbers (blocks along this axis) -testoff_pixels 1: the box without its 1-voxel border, cut to a
+    multiple of `blocks`, centred, an odd leftover voxel dropped on the high side (the harness's own copy of
+    ipldt.laplace_hamming.sup_support; tests/test_laplace_hamming_ipl.py checks that the two agree).  On the 54
+    measurements evaluated with the 2022 script the number of object voxels IPL reports entering the labelling and
+    the mean of the thresholded image it prints are reproduced by this range and by no other tried."""
+    inner = int(n_with_border) - 2
+    r = inner % int(blocks)
+    return 1 + r // 2, 1 + r // 2 + (inner - r)
+
+
+def apply_support(bm_ext, supdim):
+    """bm_ext with everything outside the /sup support (supdim in IPL's x y z order) set to False"""
+    keep = tuple(slice(*sup_support(n, b)) for n, b in zip(bm_ext.shape, tuple(supdim)[::-1]))
+    out = np.zeros_like(bm_ext)
+    out[keep] = bm_ext[keep]
+    return out
+
+
+def parse_supdim(text):
+    """A fixed --supdim: three /sup block numbers >= 1, 'x,y,z' or 'x y z' (IPL's x y z order)."""
+    vals = [b for b in str(text).replace(" ", ",").split(",") if b]
+    if len(vals) != 3 or not all(v.isdigit() and int(v) >= 1 for v in vals):
+        raise ValueError(f"three block numbers >= 1 (x,y,z) expected, got {text!r}")
+    return tuple(int(v) for v in vals)
+
+
+def supdim_for(variant, rule="auto"):
+    """The /sup block numbers (x y z) of a SEG-assembly variant: --supdim auto = the script's own -- the earlier
+    evaluation script (the one whose proclog labels the components first: gobj_first) runs /sup 4 4 1, Script 32
+    none -- or a fixed triple 'x,y,z' (parse_supdim)."""
+    if rule == "auto":
+        return SUPDIM_2022 if variant == "gobj_first" else SUPDIM_NONE
+    return parse_supdim(rule)
+
+
+def assemble_seg(bm_ext, grey_grid, periosteal, cort_gobj, trab_gobj, variant, trab_masked=True, supdim=SUPDIM_NONE):
     """Script 32 STEP 2 on the thresholded Laplace-Hamming volume `bm_ext` (bool, on the greyscale grid grown by the
     1-voxel border: pos - 1, dim + 2) with the periosteal raster and the cortical / trabecular contour renderings:
       periosteal_first (2024 script, patella): seg = bm & periosteal, seg_box = its box, cort_seg = cl_nr(seg, 35) &
@@ -1026,15 +1075,21 @@ def assemble_seg(bm_ext, grey_grid, periosteal, cort_gobj, trab_gobj, variant, t
     when its '/gobj_maskaimpeel_ow -input_output trab_gauss' finds no object of that name (Diaphyseal/BMAT/610892's
     second run): TRAB_SEG is then the raw /cl_nr_extract output and SEG's 126 label is everything /cl_nr_extract kept
     that the 127 cortical label did not already claim.  The cortical branch is untouched either way.
+    supdim: the /sup block numbers (x y z) -- (4, 4, 1) for the 2022 script (supdim_for): the thresholded volume
+    outside sup_support is cleared before the assembly, the border included; (1, 1, 1) leaves it as it is.
     Returns dict(SEG (uint8 127/126 volume), TRAB_SEG, CORT_SEG (bool volumes), seg_box, lh_voxels, overlap, variant,
-    trab_seg_mask)."""
+    trab_seg_mask, supdim)."""
     dim_g, pos_g = grey_grid
     dim_e = tuple(d + 2 for d in dim_g)
     pos_e = tuple(p - 1 for p in pos_g)
     bm_ext = np.asarray(bm_ext, bool)
     assert bm_ext.shape == dim_e[::-1], (bm_ext.shape, dim_e)
-    out = dict(variant=variant, trab_seg_mask=("gobj" if trab_masked else "none"),
+    supdim = tuple(int(b) for b in supdim)
+    out = dict(variant=variant, trab_seg_mask=("gobj" if trab_masked else "none"), supdim=list(supdim),
                lh_voxels=int(bm_ext[1:-1, 1:-1, 1:-1].sum()), lh_voxels_with_border=int(bm_ext.sum()))
+    if supdim != SUPDIM_NONE:
+        bm_ext = apply_support(bm_ext, supdim)
+        out["lh_voxels_in_support"] = int(bm_ext.sum())
     per_e = on(periosteal, dim_e, pos_e)
     if variant == "periosteal_first":
         seg0 = bm_ext & per_e
@@ -1342,7 +1397,8 @@ def process_measurement(meas, args, cache_dir, inventory=None):
     if args.lh_border != "auto":
         var["lh_border"] = args.lh_border
     var["lh_pad_offset"] = getattr(args, "lh_pad_offset", ormir.LH_PAD_OFFSET)     # test run 21: 'ceil'; 'floor' = the pre-2026-09-17 results
-    var["lh_dtype"] = getattr(args, "lh_dtype", ormir.LH_DTYPE)                    # 'float32' = the shipped engine; 'float64' = the opt-in
+    var["lh_dtype"] = getattr(args, "lh_dtype", ormir.LH_DTYPE)                    # 'float32'; 'float64' = the opt-in of engine 'fft'
+    var["lh_engine"] = getattr(args, "lh_engine", None) or getattr(ormir, "LH_ENGINE", "fft")   # 'ipl' = IPL's arithmetic
     # the Laplace-Hamming cut-off IPL actually used, from its own SEG processing log (it prints
     # "fft.lp_cut_off_freq").  116 of the 117 radius / tibia measurements use 0.30000; Diaphyseal/CKD/991161's
     # automatic run used 0.20000, and computing it at 0.3 puts ~1.28 M voxels into configuration B.
@@ -1355,7 +1411,12 @@ def process_measurement(meas, args, cache_dir, inventory=None):
         rec["notes"].append(f"IPL segmented this measurement with fft.lp_cut_off_freq {var['lp_cut_off_freq']:.5f}, "
                             f"not the cohort's {ormir.LP_CUT_OFF_FREQ}; the Laplace-Hamming filter uses its value")
     if args.seg_variant not in ("auto", "best"):
+        var["seg_variant_detected"] = var["seg_variant"]      # the order IPL's processing log records
         var["seg_variant"] = args.seg_variant
+        if var["seg_variant_detected"] != args.seg_variant:
+            var.setdefault("notes", []).append(f"--seg-variant {args.seg_variant} overrides the detected "
+                                               f"{var['seg_variant_detected']}")
+    var["supdim"] = list(supdim_for(var["seg_variant"], getattr(args, "supdim", "auto")))
     if getattr(args, "trab_seg_mask", "auto") != "auto":
         var["trab_seg_mask"] = args.trab_seg_mask
         var.setdefault("notes", []).append(f"--trab-seg-mask {args.trab_seg_mask} overrides the detected value")
@@ -1623,8 +1684,9 @@ def process_measurement(meas, args, cache_dir, inventory=None):
     for b in borders:
         tb = time.time()
         bm_by_border[b] = laplace_hamming_threshold(grey["data"], el, border=b, keep_border=True, pad_offset=var["lh_pad_offset"],
-                                                    dtype=var["lh_dtype"], lp_cut_off_freq=var["lp_cut_off_freq"])
-        log(f"  LH threshold (border {b}, pad offset {var['lh_pad_offset']}, dtype {var['lh_dtype']}, "
+                                                    dtype=var["lh_dtype"], lp_cut_off_freq=var["lp_cut_off_freq"],
+                                                    engine=var["lh_engine"])
+        log(f"  LH threshold (engine {var['lh_engine']}, border {b}, pad offset {var['lh_pad_offset']}, dtype {var['lh_dtype']}, "
             f"cut-off {var['lp_cut_off_freq']:.5f}): "
             f"{int(bm_by_border[b][1:-1, 1:-1, 1:-1].sum()):,d} voxels on the native grid [{time.time() - tb:.1f}s]")
     rec["timings"]["lh"] = time.time() - t
@@ -1632,6 +1694,7 @@ def process_measurement(meas, args, cache_dir, inventory=None):
 
     def seg_compare(s, label):
         out = dict(lh_voxels=s["lh_voxels"], overlap=s["overlap"], seg_box=s["seg_box"], variant=s["variant"], trab_seg_mask=s["trab_seg_mask"],
+                   supdim=s["supdim"],
                    grid=grid_of(s["SEG"]), voxels=int((s["SEG"]["data"] != 0).sum()), trab_seg_voxels=count(s["TRAB_SEG"]), cort_seg_voxels=count(s["CORT_SEG"]))
         if seg_ipl is not None:
             out["SEG"] = vfc.compare_masks(s["SEG"], seg_ipl)
@@ -1656,20 +1719,25 @@ def process_measurement(meas, args, cache_dir, inventory=None):
     variants = [var["seg_variant"]] + ([v for v in ("periosteal_first", "gobj_first") if v != var["seg_variant"]] if (args.seg_both or args.seg_variant == "best") else [])
     bm0 = bm_by_border[var["lh_border"]]
     log(f"  [B] SEG with OUR renderings (LH border {var['lh_border']}; TRAB_SEG mask {var['trab_seg_mask']}; variants {variants})")
-    segB = {v: assemble_seg(bm0, grey_grid, per, G_ours["cort"], G_ours["trab"], v, trab_masked=trab_masked) for v in variants}
+    sup_rule = getattr(args, "supdim", "auto")
+    segB = {v: assemble_seg(bm0, grey_grid, per, G_ours["cort"], G_ours["trab"], v, trab_masked=trab_masked,
+                            supdim=supdim_for(v, sup_rule)) for v in variants}
     cmpB = {v: seg_compare(segB[v], f"B [{v}]") for v in variants}
     need_C = "C" in args.configs and not (renderings_exact and not meas.corr)
     segC, cmpC = {}, {}
     if need_C:
         log(f"  [C] SEG with IPL's renderings{' (trab CORR)' if meas.corr else ''} (variants {variants})")
-        segC = {v: assemble_seg(bm0, grey_grid, per, ipl_G["cort"], ipl_G["trab"], v, trab_masked=trab_masked) for v in variants}
+        segC = {v: assemble_seg(bm0, grey_grid, per, ipl_G["cort"], ipl_G["trab"], v, trab_masked=trab_masked,
+                                supdim=supdim_for(v, sup_rule)) for v in variants}
         cmpC = {v: seg_compare(segC[v], f"C [{v}]") for v in variants}
-    # the variant used downstream: the fixed or the proclog's one, or (--seg-variant best) the one whose SEG fits IPL's better
+    # the variant used downstream: the proclog's (--seg-variant auto, the default) or the fixed one, or (--seg-variant
+    # best) the one whose SEG fits IPL's better
     chosen = var["seg_variant"]
     if args.seg_variant == "best" and seg_ipl is not None and len(variants) > 1:
         ref = cmpC if need_C else cmpB
         chosen = min(variants, key=lambda v: (ref[v]["SEG"]["mismatches"], v != var["seg_variant"]))
-    rec["seg_variant_used"] = dict(value=chosen, proclog=var["seg_variant"], rule=args.seg_variant,
+    rec["seg_variant_used"] = dict(value=chosen, proclog=var.get("seg_variant_detected", var["seg_variant"]), rule=args.seg_variant,
+                                   supdim=list(supdim_for(chosen, sup_rule)),
                                    mismatches_B={v: cmpB[v].get("SEG", {}).get("mismatches") for v in variants},
                                    mismatches_C={v: cmpC[v].get("SEG", {}).get("mismatches") for v in variants} if need_C else None)
     if chosen != var["seg_variant"]:
@@ -1679,7 +1747,8 @@ def process_measurement(meas, args, cache_dir, inventory=None):
     rec["B"]["seg_alternatives"] = {f"variant={v},border={var['lh_border']}": cmpB[v] for v in variants if v != chosen}
     if args.lh_both and seg_ipl is not None:
         for b in borders[1:]:
-            alt = assemble_seg(bm_by_border[b], grey_grid, per, G_ours["cort"], G_ours["trab"], chosen, trab_masked=trab_masked)
+            alt = assemble_seg(bm_by_border[b], grey_grid, per, G_ours["cort"], G_ours["trab"], chosen, trab_masked=trab_masked,
+                               supdim=supdim_for(chosen, sup_rule))
             rec["B"]["seg_alternatives"][f"variant={chosen},border={b}"] = seg_compare(alt, f"B alt (border {b})")
             del alt
     rec["timings"]["seg"] = time.time() - t
@@ -1892,12 +1961,19 @@ def _variants_lh_dtype(rec):
     return _get(rec, "variants", "lh_dtype") or "float32"
 
 
+def _variants_lh_engine(rec):
+    """The Laplace-Hamming engine a record was computed with.  Records written before 2026-12-10 carry no field: they
+    were all computed with the scipy.fft path, now lh.engine 'fft'."""
+    return _get(rec, "variants", "lh_engine") or "fft"
+
+
 def flat_row(rec):
     row = dict(id=rec["id"], group=rec.get("group") or "", base=rec["base"], bone=_get(rec, "meta", "bone_key", default=""), corr=rec.get("corr", False),
                excluded=exclusion_reason(rec) or "",
                preset=_get(rec, "preset", "name"), preset_source=_get(rec, "preset", "source"), lh_border=_get(rec, "variants", "lh_border"),
                lh_pad_offset=_variants_pad_offset(rec), lh_dtype=_variants_lh_dtype(rec),
-               seg_variant_proclog=_get(rec, "variants", "seg_variant"), seg_variant=_get(rec, "seg_variant_used", "value"),
+               seg_variant_proclog=_get(rec, "variants", "seg_variant_detected") or _get(rec, "variants", "seg_variant"),
+               seg_variant=_get(rec, "seg_variant_used", "value"),
                trab_seg_mask=_variants_trab_seg_mask(rec), variant_source=_variants_source(rec),
                eval_log=_get(rec, "variants", "evidence", "eval_log_file"),
                trab_th_grid=rec.get("trab_th_grid_rule"), trab_th_def=_get(rec, "trab_th_definition", "value"), seg_missing=rec.get("seg_missing"),
@@ -1953,6 +2029,8 @@ def flat_row(rec):
         row[f"iplsupport_{name}_outside_rendering"] = s.get("outside_ipl_rendering")
     row.update({f"t_{k}": round(v, 1) for k, v in rec["timings"].items()})
     row["peak_rss_gb"] = round(_get(rec, "memory", "peak_rss_gb", default=0.0) or 0.0, 2)
+    row["lh_engine"] = _variants_lh_engine(rec)
+    row["seg_supdim"] = " ".join(str(b) for b in (_get(rec, "seg_variant_used", "supdim") or SUPDIM_NONE))
     row["notes"] = "; ".join(rec.get("notes", []) + rec.get("warnings", []))
     return row
 
@@ -2033,6 +2111,9 @@ def group_summary(records, rows, key_fn, label, have_dt):
                lh_borders={b: sum(1 for r in records if _get(r, "variants", "lh_border") == b) for b in ("duplicate", "none", "zero")},
                lh_pad_offsets={o: sum(1 for r in records if _variants_pad_offset(r) == o) for o in ormir.LH_PAD_OFFSETS},
                lh_dtypes={d: sum(1 for r in records if _variants_lh_dtype(r) == d) for d in ormir.LH_DTYPES},
+               lh_engines={e: sum(1 for r in records if _variants_lh_engine(r) == e) for e in ("ipl", "fft")},
+               seg_supdims={s: sum(1 for r in records if " ".join(str(b) for b in (_get(r, "seg_variant_used", "supdim") or SUPDIM_NONE)) == s)
+                            for s in sorted({" ".join(str(b) for b in (_get(r, "seg_variant_used", "supdim") or SUPDIM_NONE)) for r in records})},
                trab_seg_masks={m: sum(1 for r in records if _variants_trab_seg_mask(r) == m) for m in ("gobj", "none")},
                variant_sources={s: sum(1 for r in records if _variants_source(r) == s) for s in ("seg_proclog", "evaluation_log", "default")},
                presets={pn: sum(1 for r in records if _get(r, "preset", "name") == pn) for pn in ("tibia", "radius")},
@@ -2157,7 +2238,8 @@ def write_summary(records, rows, path, args, have_dt, layout_name):
     for blk in blocks:
         L += [f"## {blk['label']}: {blk['n']} measurements ({blk['corr']} CORR)", "",
               f"Reported Tb.Th definition: {blk['trab_th_definitions']}; SEG variant used: {blk['seg_variants_used']}; LH border: {blk['lh_borders']}; "
-              f"LH pad offset: {blk['lh_pad_offsets']}; LH dtype: {blk['lh_dtypes']}; "
+              f"LH pad offset: {blk['lh_pad_offsets']}; LH dtype: {blk['lh_dtypes']}; LH engine: {blk['lh_engines']}; "
+              f"SEG /sup blocks: {blk['seg_supdims']}; "
               f"TRAB_SEG cropped to the trabecular contour: {blk['trab_seg_masks']}; variants read from: {blk['variant_sources']}; presets: {blk['presets']}; Ct.Th object rule: {blk['cort_rules']}; "
               f"uncorrected measurements whose trabecular contour file was saved > 15 min after ISQ_TO_AIM (a manual correction after the automatic run suspected): {blk['hidden_corrections']}.", "",
               "### Exactness per stage", "",
@@ -2256,13 +2338,21 @@ def main(argv=None):
                     help="power-of-two padding offset of /fft_laplace_hamming: ceil (IPL's rule, default) or floor "
                          "(the rule every result under validation/results was computed with before 2026-09-17)")
     ap.add_argument("--lh-dtype", default=ormir.LH_DTYPE, choices=list(ormir.LH_DTYPES),
-                    help="FFT / filter arithmetic of /fft_laplace_hamming: float32 (the shipped engine, default; every result "
-                         "under validation/results) or float64 (opt-in under study since 2026-09-17: the same operations in "
-                         "double precision, rounded to float32 before IPL's float -> short conversion)")
-    ap.add_argument("--seg-variant", default="periosteal_first", choices=["periosteal_first", "gobj_first", "auto", "best"],
-                    help="SEG assembly order used for the maps: periosteal_first (default) = the shipped engine's order, the "
-                         "order every published radius / tibia record uses; auto = the one detected from IPL's SEG processing "
-                         "log; best = the variant whose SEG fits IPL's better (a diagnostic; both are computed and recorded)")
+                    help="precision of the scipy.fft path of /fft_laplace_hamming (--lh-engine fft): float32 (default) or "
+                         "float64 (the same operations in double precision, rounded to float32 before IPL's float -> short "
+                         "conversion); float64 implies --lh-engine fft and is refused with --lh-engine ipl")
+    ap.add_argument("--lh-engine", default=None, choices=list(getattr(ormir, "LH_ENGINES", ("fft",))),
+                    help="arithmetic of /fft_laplace_hamming: ipl (IPL's own, ipldt.laplace_hamming; the package's default) "
+                         "or fft (the scipy.fft path every result before 2026-12-10 was computed with); default: the package's")
+    ap.add_argument("--seg-variant", default="auto", choices=["auto", "periosteal_first", "gobj_first", "best"],
+                    help="SEG assembly order used for the maps: auto (default) = the one IPL's SEG processing log records for "
+                         "the measurement (an earlier version of the script labels first: gobj_first; Script 32 masks first: "
+                         "periosteal_first); "
+                         "a fixed one; or best = the variant whose SEG fits IPL's better (a diagnostic; both are computed and recorded)")
+    ap.add_argument("--supdim", default="auto",
+                    help="/sup -supdim_numbers (x,y,z) before the SEG assembly: auto (default) = 4,4,1 for gobj_first (the "
+                         "earlier version of the evaluation script) and 1,1,1 (none) for periosteal_first (Script 32), or a "
+                         "fixed triple of block numbers >= 1")
     ap.add_argument("--no-seg-both", dest="seg_both", action="store_false", help="do not compute the other SEG-assembly variant for the record (implied off by --seg-variant best)")
     ap.add_argument("--trab-seg-mask", default="auto", choices=["auto", "gobj", "none"],
                     help="whether Script 32 STEP 2's '/gobj_maskaimpeel_ow -gobj <base>_trab_mask.gobj' was applied to TRAB_SEG. "
@@ -2280,6 +2370,15 @@ def main(argv=None):
     ap.add_argument("--log-dir", default=DEFAULT_LOG_DIR)
     ap.add_argument("--fail-fast", action="store_true", help="stop at the first measurement that raises (default: record the error and continue)")
     a = ap.parse_args(argv)
+    if a.lh_dtype != "float32":            # float64 is an option of the scipy.fft path only (lh.engine fft)
+        if a.lh_engine == "ipl":
+            ap.error("--lh-dtype float64 applies to --lh-engine fft only (ipl is IPL's own float32 arithmetic)")
+        a.lh_engine = "fft"
+    if a.supdim != "auto":
+        try:
+            a.supdim = ",".join(str(b) for b in parse_supdim(a.supdim))
+        except ValueError as e:
+            ap.error(f"--supdim: {e}")
     a.configs = [c.strip() for c in a.configs.split(",") if c.strip()]
     layout = LAYOUTS[a.dataset]
     root = a.root or layout["root"]
@@ -2316,7 +2415,15 @@ def main(argv=None):
         if a.resume and os.path.exists(f):
             try:
                 rec = json.load(open(f))
-                if "error" not in rec and (a.skip_dt or "maps" in rec.get("B", {}) or "B" not in a.configs):
+                same = (_variants_lh_engine(rec) == (a.lh_engine or ormir.LH_ENGINE)
+                        and _variants_lh_dtype(rec) == a.lh_dtype and _variants_pad_offset(rec) == a.lh_pad_offset
+                        and _get(rec, "seg_variant_used", "rule") == a.seg_variant
+                        and (a.supdim == "auto" or list(_get(rec, "seg_variant_used", "supdim") or [])
+                             == list(parse_supdim(a.supdim))))
+                if not same:
+                    log(f"{meas.id}: {f} was computed with another engine, dtype, padding, SEG order rule or /sup "
+                        f"blocks than this run: recomputed")
+                elif "error" not in rec and (a.skip_dt or "maps" in rec.get("B", {}) or "B" not in a.configs):
                     log(f"{meas.id}: reusing {f}")
                     records.append(rec)
                     continue

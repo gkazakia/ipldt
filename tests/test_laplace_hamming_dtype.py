@@ -1,6 +1,8 @@
 """The float64 opt-in of /fft_laplace_hamming (ipldt.ormir.lh_filter_core dtype=, 2026-09-17).
 
 WHAT IS PINNED HERE
+  * (2026-12-10) the dtype belongs to engine 'fft' (scipy.fft, the arithmetic before IPL's own became the default):
+    every float64 call below asks for engine 'fft', and engine 'ipl' refuses float64;
   * the engine's default is float32 (ormir.LH_DTYPE) and an explicit dtype='float32' is the default path exactly,
     so nothing published moves; an unknown dtype is refused;
   * dtype='float64' runs the same operations in double precision and returns the SAME kinds of things: a float32
@@ -53,12 +55,14 @@ def test_default_is_float32_and_unknown_dtype_is_refused():
         ormir.lh_filter_core(v, EL, "ceil", "float16")
     with pytest.raises(ValueError):
         ormir.laplace_hamming_threshold(_greyscale((13, 30, 21)), EL, dtype="double")
+    with pytest.raises(ValueError):
+        ormir.lh_filter_core(v, EL, "ceil", "float64")                # engine 'ipl' is float32 only
 
 
 def test_float64_returns_float32_lh_and_ipl_short_of_it():
     v = _greyscale((13, 30, 21), seed=2).astype(np.float32)
-    lh32, sh32 = ormir.lh_filter_core(v, EL, "ceil", "float32")
-    lh64, sh64 = ormir.lh_filter_core(v, EL, "ceil", "float64")
+    lh32, sh32 = ormir.lh_filter_core(v, EL, "ceil", "float32", engine="fft")
+    lh64, sh64 = ormir.lh_filter_core(v, EL, "ceil", "float64", engine="fft")
     assert lh64.dtype == np.float32 and sh64.dtype == np.int16 and lh64.shape == v.shape and sh64.shape == v.shape
     assert np.array_equal(sh64, _short_of(lh64))                     # IPL's conversion, applied to the float32 result
     d = np.abs(lh64.astype(np.float64) - lh32.astype(np.float64))
@@ -70,14 +74,14 @@ def test_float64_returns_float32_lh_and_ipl_short_of_it():
 
 def test_padding_rules_hold_under_float64():
     v = _greyscale((13, 30, 21), seed=4)                             # bordered 15 x 32 x 23: odd padding on z and x
-    c = ormir.laplace_hamming_threshold(v, EL, pad_offset="ceil", dtype="float64")
-    f = ormir.laplace_hamming_threshold(v, EL, pad_offset="floor", dtype="float64")
+    c = ormir.laplace_hamming_threshold(v, EL, pad_offset="ceil", dtype="float64", engine="fft")
+    f = ormir.laplace_hamming_threshold(v, EL, pad_offset="floor", dtype="float64", engine="fft")
     assert c.shape == v.shape and c.dtype == bool and not np.array_equal(c, f)
     w = _greyscale((14, 30, 30), seed=5)                             # bordered 16 x 32 x 32: nothing padded
-    assert np.array_equal(ormir.laplace_hamming_threshold(w, EL, "ceil", dtype="float64"),
-                          ormir.laplace_hamming_threshold(w, EL, "floor", dtype="float64"))
+    assert np.array_equal(ormir.laplace_hamming_threshold(w, EL, "ceil", dtype="float64", engine="fft"),
+                          ormir.laplace_hamming_threshold(w, EL, "floor", dtype="float64", engine="fft"))
     # and float64 is deterministic
-    assert np.array_equal(c, ormir.laplace_hamming_threshold(v, EL, pad_offset="ceil", dtype="float64"))
+    assert np.array_equal(c, ormir.laplace_hamming_threshold(v, EL, pad_offset="ceil", dtype="float64", engine="fft"))
 
 
 def test_harness_copy_passes_dtype_through():
@@ -87,10 +91,12 @@ def test_harness_copy_passes_dtype_through():
     vds = pytest.importorskip("validate_dataset", reason="validation/validate_dataset.py needs the validation extras")
     v = _greyscale((13, 30, 21), seed=3)
     for dtype in ("float32", "float64"):
-        assert np.array_equal(vds.laplace_hamming_threshold(v, EL, border="duplicate", pad_offset="ceil", dtype=dtype),
-                              ormir.laplace_hamming_threshold(v, EL, pad_offset="ceil", dtype=dtype))
-        _, sh = ormir.lh_filter_core(v.astype(np.float32), EL, "ceil", dtype)
-        assert np.array_equal(vds.laplace_hamming_threshold(v, EL, border="none", pad_offset="ceil", dtype=dtype), sh >= THR)
+        assert np.array_equal(vds.laplace_hamming_threshold(v, EL, border="duplicate", pad_offset="ceil", dtype=dtype,
+                                                            engine="fft"),
+                              ormir.laplace_hamming_threshold(v, EL, pad_offset="ceil", dtype=dtype, engine="fft"))
+        _, sh = ormir.lh_filter_core(v.astype(np.float32), EL, "ceil", dtype, engine="fft")
+        assert np.array_equal(vds.laplace_hamming_threshold(v, EL, border="none", pad_offset="ceil", dtype=dtype,
+                                                            engine="fft"), sh >= THR)
 
 
 @pytest.fixture(scope="module")
@@ -113,7 +119,7 @@ def run21():
 def test_run21_phantom_matches_ipl_under_float64_too(run21, tag, ipl_sg_voxels):
     X = run21(tag)
     vol, el = np.asarray(X["inp"]["data"]), tuple(float(e) for e in X["inp"]["el_size_mm"])
-    lh, sh = ormir.lh_filter_core(vol.astype(np.float32), el, "ceil", "float64")
+    lh, sh = ormir.lh_filter_core(vol.astype(np.float32), el, "ceil", "float64", engine="fft")
     lh_ipl = np.asarray(X["LH"]["data"], np.float32)
     nm_ipl = np.asarray(X["NM"]["data"]).astype(np.int16)
     sg_ipl = np.asarray(X["SG"]["data"]) != 0

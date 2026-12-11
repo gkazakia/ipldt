@@ -12,7 +12,7 @@ and a report, with manual correction of the masks in 3D Slicer and re-entry from
 | Periosteal contour | taken from ORMIR-XCT's autocontour, or supplied (e.g. IPL's own contour) |
 | Compartment separation | Script 32 / 33 STEP 1: `/seg_gauss`, the chamfer morphology, the connected-component commands, `/gobj_maskaimpeel_ow` (`ipldt.step1`, `ipldt.ipl_ops`) |
 | Contour rendering | `/togobj_from_aim -curvature_smooth 1` + `/gobj_to_aim` (`ipldt.contour`) |
-| Segmentation | `/fft_laplace_hamming`, normalization, and threshold, assembled into IPL's SEG (`ipldt.ormir`) |
+| Segmentation | `/fft_laplace_hamming` with IPL's own arithmetic (`ipldt.laplace_hamming`), normalization, and threshold, assembled into IPL's SEG (`ipldt.ormir`) |
 | Cortical pores | the pore-extraction cascade of Burghardt et al. (Bone 2010) with `/hysteresis_threshold` (`ipldt.porosity`) |
 | Distance transforms | `/dt_thickness`, `/dt_spacing`, `/dt_number`: IPL's sphere fitting (Hildebrand and Rüegsegger 1997), CPU (numba) or GPU (CuPy) with identical results (`ipldt.core`) |
 | Metrics | BV/TV, Tb.Th, Tb.Sp, Tb.N, and Ct.Th (`ipldt.ormir`, `ipldt_ucsf`); Ct.Po from the pore map (`ipldt.porosity`); Tb.BMD and Ct.BMD through ORMIR-XCT |
@@ -70,7 +70,8 @@ runtime), and `figures.md` (the parameter atlas, Figures D1-D9, one panel per pa
 The products of every stage were compared with IPL's own on 137 XtremeCT II scans (21 patellae and 29 each of the
 ultradistal radius, ultradistal tibia, diaphyseal radius, and diaphyseal tibia), by counting the voxels on which they
 differ, in two configurations: A gives ipldt IPL's own segmentation and contours and tests the distance-transform and
-pore stages; B gives ipldt only IPL's periosteal contour and runs the whole chain. The results are reported in the
+pore stages; B gives ipldt IPL's periosteal contour as its only image input, with each scan's parameter set and the
+settings of its script version, and runs the whole chain. The results are reported in the
 paper. Every number of the main text, its tables, and its agreement figure is regenerated from the per-scan validation records
 in this repository (`manuscript/facts/FACTS.md` and `facts.json` list them with their sources), and Supplementary
 Table S1 is checked against the code; the numbers printed in the legends of the image figures are recorded in the
@@ -167,7 +168,7 @@ compared with IPL is IPL's own: both workflows report Tb.Th on the whole SEG (`m
 paper compares IPL's definition, `trab_seg`, see "Tb.Th has two definitions" above), and `ipldt-pipeline` masks the
 segmentation with the periosteal raster (`seg.periosteal_mask=raw`; IPL's evaluation, `ipldt-ucsf`, and the paper
 use the rendered contour, `rendered`). The parameters are held by `ipldt.params.Parameters`, one checked block per
-stage, 104 in all, each named `STAGE.NAME`:
+stage, 106 in all, each named `STAGE.NAME`:
 
 | Stage | What it holds |
 |---|---|
@@ -175,8 +176,8 @@ stage, 104 in all, each named `STAGE.NAME`:
 | `calibration` | density slope, intercept, mu scaling, and mu of water (default: the AIM's own) |
 | `step1` | Script 32 / 33 STEP 1: the preset values and the script's other literals |
 | `render` | the contour rendering (`min_vertices`) |
-| `lh` | `/fft_laplace_hamming`, `/norm_max`, and `/threshold` (in permille), the element sizes, the padding, the border |
-| `seg` | the SEG assembly: component sizes, masks and their peel, order, labels |
+| `lh` | `/fft_laplace_hamming`, `/norm_max`, and `/threshold` (in permille), the element sizes, the padding, the arithmetic (`engine`: IPL's own, or SciPy's FFT), the border |
+| `seg` | the SEG assembly: component sizes, masks and their peel, order, the earlier script version's support (`supdim`), labels |
 | `dt` | `/dt_thickness`, `/dt_spacing`, `/dt_number` |
 | `morphometry` | the objects of Tb.Th, Ct.Th, and BV/TV, the maps computed, the grids, the voxel size of the statistics |
 | `porosity` | the pore cascade (slice fractions, component bounds, hysteresis, grid) and the Ct.Po definition |
@@ -224,11 +225,19 @@ report["parameter_set"]["non_default"]    # [] for the validated defaults; the c
   paper, except for the two deliberate departures above, where the paper compared IPL's own value (Tb.Th on
   TRAB_SEG, `morphometry.tbth_object=trab_seg`; the rendered periosteal contour, `seg.periosteal_mask=rendered`).
   A report's statement names the departures in effect, and a run that sets either parameter to IPL's value is
-  reported as using IPL's own choice. Any other **non-default value is not validated against IPL**: a run with one
-  says so in its report, and values that no IPL export confirms (such as a `/seg_gauss` sigma other than 2) are also warned about as unverified.
+  reported as using IPL's own choice; likewise `seg.order=gobj_first` with `seg.supdim=4,4,1`, the SEG assembly of
+  an earlier version of the evaluation script, and with them `morphometry.tbth_grid=tight`, that version's Tb.Th box
+  (the trabecular segmentation's own bounding box), compared with IPL on the 54 validation scans evaluated with it. Any
+  other **non-default value is not validated against IPL**: a run with one says so in its report, and values that no IPL export confirms (such as a `/seg_gauss` sigma other than 2) are also warned about as unverified.
   The periosteal autocontour and BMD come from ORMIR-XCT at ORMIR-XCT's defaults, which were not compared with IPL.
-- With no override every output is identical to what it was before the parameters could be changed (checked on
-  eleven real scans through both workflows). Fixed rules of IPL's commands that have no setting in IPL either, and
+- With `lh.engine=fft` and no other override, every output volume and every measured value is identical to what it
+  was before the parameters could be changed (checked on eleven real scans through both workflows); the report lists
+  `lh.engine` as a non-default value. A parameter set or run folder written before `lh.engine` existed is read with
+  `lh.engine=fft`, so `--params` and `ipldt-ucsf redo` repeat that run. The default since 2026-12-10, `lh.engine=ipl`,
+  IPL's own arithmetic of the Laplace-Hamming filter, moves a few voxels across the threshold on some scans
+  relative to that output, and with them the segmentation, the maps, and the metrics; with it, the segmentation equals IPL's on all
+  137 validation scans, each assembled in the order of the script version its IPL log records (`seg.order`,
+  `seg.supdim`; the defaults are Script 32's). Fixed rules of IPL's commands that have no setting in IPL either, and
   IPL options of which only the observed setting is implemented, are not parameters; Supplementary Table S1 gives
   the defaults and says which of its values can be changed.
 

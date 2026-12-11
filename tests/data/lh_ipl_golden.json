@@ -1,0 +1,448 @@
+{
+ "description": "Digests of IPL's /fft_laplace_hamming (eps 0.45, cut-off 0.3, amp 1), /norm_max -max 200000 -type_out short and /threshold -lower_in_perm 475 outputs for 31 synthetic volumes, each fed straight to the filter (no border), from test run 21 of the reimplementation's derivation.  The volumes are rebuilt in code by tests/test_laplace_hamming_ipl.py.",
+ "digest": "md5 of: input int16 little-endian (C order); IPL float output as float32 little-endian with +0.0 added; IPL short output as int16 little-endian; thresholded image as numpy.packbits of the boolean array (C order)",
+ "el_size_mm": [
+  0.06069973483681679,
+  0.060700856149196625,
+  0.06069643050432205
+ ],
+ "threshold_short": 15564,
+ "volumes": 31,
+ "values": 7480316,
+ "rows": [
+  {
+   "name": "a626364",
+   "shape_zyx": [
+    64,
+    63,
+    62
+   ],
+   "input_md5": "c104b6848c22038a51e03e2145603c3a",
+   "lh_md5": "b4968881a55a71a3273283a9c423f4ef",
+   "nm_md5": "d1ef3923fd6dd05c45d5f3699d02c95d",
+   "sg_md5": "3a1ed73a7b421b24bb9b0bf133bb9ef0",
+   "sg_voxels": 18,
+   "lh_peak": 135608.625
+  },
+  {
+   "name": "a636462",
+   "shape_zyx": [
+    62,
+    64,
+    63
+   ],
+   "input_md5": "848f6eb23d715d9dc6aa4d0e90e7eed6",
+   "lh_md5": "764967640a5315e662666ecaf1ee2288",
+   "nm_md5": "324a02016d63f72fb5de77b51319a6ae",
+   "sg_md5": "8f82f24c5425c973368f15e5d5cccf88",
+   "sg_voxels": 18,
+   "lh_peak": 135612.59375
+  },
+  {
+   "name": "a63c00",
+   "shape_zyx": [
+    63,
+    63,
+    63
+   ],
+   "input_md5": "63694620b843a1521a32b294c7490a01",
+   "lh_md5": "08c65866fcf111c7f33630c0f865206a",
+   "nm_md5": "4cb7178e200f66f6f735ea9f5a9600f8",
+   "sg_md5": "0c9fec456d58437a8385c10f5de72873",
+   "sg_voxels": 0,
+   "lh_peak": 35078.1796875
+  },
+  {
+   "name": "a63c01",
+   "shape_zyx": [
+    63,
+    63,
+    63
+   ],
+   "input_md5": "9991b6622917e80b9a7ed330cfcc47cb",
+   "lh_md5": "c32e6c3c00a08d083f73c52385e05c59",
+   "nm_md5": "3c67f84370d4e6ff2fe407e5ef77eb5f",
+   "sg_md5": "ac7065c96b0c3271c28cdda0a12231d4",
+   "sg_voxels": 4,
+   "lh_peak": 120989.984375
+  },
+  {
+   "name": "a63c61",
+   "shape_zyx": [
+    63,
+    63,
+    63
+   ],
+   "input_md5": "6e572af8f1265764477b3a0ddde4a96d",
+   "lh_md5": "30e058382d23db78fea88df4b89daa64",
+   "nm_md5": "d582f60f403fc50223dd6f2ea7a02a15",
+   "sg_md5": "0c9fec456d58437a8385c10f5de72873",
+   "sg_voxels": 0,
+   "lh_peak": 35078.1796875
+  },
+  {
+   "name": "a63c62",
+   "shape_zyx": [
+    63,
+    63,
+    63
+   ],
+   "input_md5": "305544efd5a90bdc8c5a775ab39eae23",
+   "lh_md5": "06a2c7fe1ce3d557acfe2b20d0245345",
+   "nm_md5": "9034d7c3554d4ef920d9891d93aa72f4",
+   "sg_md5": "0c9fec456d58437a8385c10f5de72873",
+   "sg_voxels": 0,
+   "lh_peak": 35078.1796875
+  },
+  {
+   "name": "c64f6",
+   "shape_zyx": [
+    64,
+    64,
+    64
+   ],
+   "input_md5": "eef2cd782c511e380d67cb942ef08eb0",
+   "lh_md5": "0aeba7621986920660eb0aadfee10f92",
+   "nm_md5": "a65c9905b6f605bf36c86661aac75d42",
+   "sg_md5": "bb7df04e1b0a2570657527a7e108ae23",
+   "sg_voxels": 0,
+   "lh_peak": 87703.9375
+  },
+  {
+   "name": "c64imp",
+   "shape_zyx": [
+    64,
+    64,
+    64
+   ],
+   "input_md5": "7195529f76bce92c53e4efbb9bee7060",
+   "lh_md5": "c9531f63e16ba1d95afa0fdabf19474f",
+   "nm_md5": "bd53974d20243742c879ce1f222bd9ca",
+   "sg_md5": "bb7df04e1b0a2570657527a7e108ae23",
+   "sg_voxels": 0,
+   "lh_peak": 87695.453125
+  },
+  {
+   "name": "c64mid",
+   "shape_zyx": [
+    64,
+    64,
+    64
+   ],
+   "input_md5": "f7c6e077e3ed22ddcea82fea0dff463f",
+   "lh_md5": "7bbd1688e7cff3a9f788d67be7d701e3",
+   "nm_md5": "01cd7fdcd4b83ea52ac18c16b5aa35c9",
+   "sg_md5": "29b6571fb4e444891608cd6dec189afe",
+   "sg_voxels": 269,
+   "lh_peak": 157745.609375
+  },
+  {
+   "name": "c64plx",
+   "shape_zyx": [
+    64,
+    64,
+    64
+   ],
+   "input_md5": "92650680d8d4cc60b4ba75d2b8fb2a3b",
+   "lh_md5": "96eb9a26f658256c1279cd31bb92cbd7",
+   "nm_md5": "c0fb5b4b19b8c9cd8bbaef4e7c295773",
+   "sg_md5": "267526955a2d1356c2c7b9c150379527",
+   "sg_voxels": 4096,
+   "lh_peak": 117647.9609375
+  },
+  {
+   "name": "c64plz",
+   "shape_zyx": [
+    64,
+    64,
+    64
+   ],
+   "input_md5": "47a0d096fcf52c6f5be153ad0b7f4220",
+   "lh_md5": "1c51709e0baf6fe3e34f00a68f6d0957",
+   "nm_md5": "8716c2243c483bbe0617abf07af61c03",
+   "sg_md5": "ac897d7ba3348b7a89677e94bfbf0b76",
+   "sg_voxels": 4096,
+   "lh_peak": 117641.5625
+  },
+  {
+   "name": "x33cmb",
+   "shape_zyx": [
+    64,
+    64,
+    33
+   ],
+   "input_md5": "96d71dcfc5b2a1f38013f8d70534f28d",
+   "lh_md5": "29b8dd3c432974693337bbe15078c373",
+   "nm_md5": "b2de00cdcbcfd138c789d229aa818353",
+   "sg_md5": "3c170e62206fd62229c3fe9620d0d680",
+   "sg_voxels": 12,
+   "lh_peak": 135602.84375
+  },
+  {
+   "name": "x34cmb",
+   "shape_zyx": [
+    64,
+    64,
+    34
+   ],
+   "input_md5": "0a074126ecf68e02ad490ab3ffae583a",
+   "lh_md5": "0ba17165ef2721d2470cc171287d50f1",
+   "nm_md5": "db0cfc9970c9c1276eab8b764213401a",
+   "sg_md5": "7262a158826bc5ea61a5587766ef7ee0",
+   "sg_voxels": 12,
+   "lh_peak": 135603.40625
+  },
+  {
+   "name": "x62cmb",
+   "shape_zyx": [
+    64,
+    64,
+    62
+   ],
+   "input_md5": "fa4e8de7b377cb415afebf651d525793",
+   "lh_md5": "198161d2fcd3b40f02785d21b59d7439",
+   "nm_md5": "12961f536cdf2b6dd3ef211d86ea23aa",
+   "sg_md5": "c8c7ebc6f3fc86aed3fd2f24a10ff88e",
+   "sg_voxels": 12,
+   "lh_peak": 135606.3125
+  },
+  {
+   "name": "x63cmb",
+   "shape_zyx": [
+    64,
+    64,
+    63
+   ],
+   "input_md5": "2232de3c576939396c707e4193f058bc",
+   "lh_md5": "5f8b324fe462f52306ec7e6eb345c9ae",
+   "nm_md5": "f182a3a302e845eb506263fd45435d4d",
+   "sg_md5": "0f1772024c0bb1e13ff1df24f0b548e4",
+   "sg_voxels": 6,
+   "lh_peak": 135601.0
+  },
+  {
+   "name": "x63i00",
+   "shape_zyx": [
+    64,
+    64,
+    63
+   ],
+   "input_md5": "6362876a86f10d16d89ba38723ad3a58",
+   "lh_md5": "c6eaf23dd9929f5957a6a9f1eb8636f5",
+   "nm_md5": "ae340cd36c5a47dc17e9c16dc3ba0b5b",
+   "sg_md5": "b95b746fd0718624cab338c22f19d518",
+   "sg_voxels": 0,
+   "lh_peak": 87695.453125
+  },
+  {
+   "name": "x63i01",
+   "shape_zyx": [
+    64,
+    64,
+    63
+   ],
+   "input_md5": "02078e27318e6bc44ecc7fe2746ed934",
+   "lh_md5": "189ec66b65f1a16e258ca4a44c8fd277",
+   "nm_md5": "1fa04339d9345dc3bab20547fe431391",
+   "sg_md5": "305a7710654b9c4fc117ded01f975935",
+   "sg_voxels": 6,
+   "lh_peak": 135594.25
+  },
+  {
+   "name": "x63i61",
+   "shape_zyx": [
+    64,
+    64,
+    63
+   ],
+   "input_md5": "60b5dcd02ebd3fceb1239b3dc6dc5964",
+   "lh_md5": "f6f989a2e62fa4b1dff39adb1feb31bd",
+   "nm_md5": "36f26f7cd2aa06f0c9ae68f2481b7f16",
+   "sg_md5": "b95b746fd0718624cab338c22f19d518",
+   "sg_voxels": 0,
+   "lh_peak": 87695.453125
+  },
+  {
+   "name": "x63i62",
+   "shape_zyx": [
+    64,
+    64,
+    63
+   ],
+   "input_md5": "1465e612308fbf12f2dfc0cf9b13b08f",
+   "lh_md5": "26f8fb5611acfc42cae5314af996987c",
+   "nm_md5": "babdd58d2d368cdc3cba70bad7838f98",
+   "sg_md5": "b95b746fd0718624cab338c22f19d518",
+   "sg_voxels": 0,
+   "lh_peak": 87695.453125
+  },
+  {
+   "name": "x63mid",
+   "shape_zyx": [
+    64,
+    64,
+    63
+   ],
+   "input_md5": "083681281b37cf27778fbef2e2029a47",
+   "lh_md5": "ddcda5a3bd855f238792ff3e540c3d36",
+   "nm_md5": "31d4cb68931cfa75f1c0c9dace182c9d",
+   "sg_md5": "37ca10c9c514bfced32cc7c2cce4c9de",
+   "sg_voxels": 269,
+   "lh_peak": 157745.609375
+  },
+  {
+   "name": "x63p00",
+   "shape_zyx": [
+    64,
+    64,
+    63
+   ],
+   "input_md5": "72c488e0d9c0ec01331fb4170c623809",
+   "lh_md5": "14f6ca2da9fb911c6a07a12dc15139c9",
+   "nm_md5": "86b1fa1089709e49dea3881d4b077f69",
+   "sg_md5": "d0189333f24e379caab74ea3c17695c3",
+   "sg_voxels": 4096,
+   "lh_peak": 117647.9609375
+  },
+  {
+   "name": "x63p01",
+   "shape_zyx": [
+    64,
+    64,
+    63
+   ],
+   "input_md5": "5a86e3deb1231a7c507e2b3b795ff0a5",
+   "lh_md5": "e7472929a06735bef6cc36a46bfa0b0d",
+   "nm_md5": "e6b0f7540f9f5df603e929e907f74666",
+   "sg_md5": "f851f395741a230d93a47258b96e0285",
+   "sg_voxels": 8192,
+   "lh_peak": 138001.125
+  },
+  {
+   "name": "x63p61",
+   "shape_zyx": [
+    64,
+    64,
+    63
+   ],
+   "input_md5": "d4a96591788378e76caed6a3d0102077",
+   "lh_md5": "a0c257d1de47cc8671716d22b4d87ac3",
+   "nm_md5": "63edbd9c5532a8fc1d2414224ea7a71a",
+   "sg_md5": "84eb1ca8ea6561743b5347279f484882",
+   "sg_voxels": 4096,
+   "lh_peak": 117647.9609375
+  },
+  {
+   "name": "x63p62",
+   "shape_zyx": [
+    64,
+    64,
+    63
+   ],
+   "input_md5": "e8b96127bbcd8e2a6b2eb84ae76b3462",
+   "lh_md5": "dcdbdf0b359b6f5f978dbcc483af9925",
+   "nm_md5": "a18659f0907032bb02dd38956fecfeb3",
+   "sg_md5": "7f823c835f56153afb738d619194f834",
+   "sg_voxels": 4096,
+   "lh_peak": 117647.9609375
+  },
+  {
+   "name": "x63step",
+   "shape_zyx": [
+    64,
+    64,
+    63
+   ],
+   "input_md5": "a356cf0fb9a426d37b8283a4f283437a",
+   "lh_md5": "5a793bd8a42698d82d7ac2c8f2795bb1",
+   "nm_md5": "97a158221b7a46a49aa29818a65799e6",
+   "sg_md5": "c4af7b9fd5ec277a64b4a0397fab1b22",
+   "sg_voxels": 118784,
+   "lh_peak": 163920.46875
+  },
+  {
+   "name": "x63sthf",
+   "shape_zyx": [
+    64,
+    64,
+    63
+   ],
+   "input_md5": "5dba5a89c411c50f2821fd3a062a0050",
+   "lh_md5": "2d680045e2bdc7250e81d8abb627285c",
+   "nm_md5": "1ff1c7216f2e83eb2d2dfff2760f86e4",
+   "sg_md5": "cb95491a6a808f6a8b7c688fb903dd9e",
+   "sg_voxels": 116224,
+   "lh_peak": 174873.75
+  },
+  {
+   "name": "y63cmb",
+   "shape_zyx": [
+    64,
+    63,
+    64
+   ],
+   "input_md5": "01295f097601229e6ede867bc8adf61f",
+   "lh_md5": "0a20d653c7900ca6a67dd4a73188da3d",
+   "nm_md5": "c2511620f6a5cb4d7a1e2311554c458d",
+   "sg_md5": "e8ab1916c1bc28c4574e958c7b04a75e",
+   "sg_voxels": 6,
+   "lh_peak": 135599.65625
+  },
+  {
+   "name": "z33cmb",
+   "shape_zyx": [
+    33,
+    64,
+    64
+   ],
+   "input_md5": "d2f4d5c20240ca2cceaf508b1ed378ee",
+   "lh_md5": "4d0f1511b149172b8da2bcace4d19464",
+   "nm_md5": "7e338d138a2a3c4eeb209ddd872c375f",
+   "sg_md5": "e419a2a7fb7c1cd2c7971cf9d29690e5",
+   "sg_voxels": 12,
+   "lh_peak": 135606.78125
+  },
+  {
+   "name": "z34cmb",
+   "shape_zyx": [
+    34,
+    64,
+    64
+   ],
+   "input_md5": "649cbafe3d46f5751cc8ee94633758a4",
+   "lh_md5": "7a221bd551a17bebbcc170ef3334452f",
+   "nm_md5": "f46edb0e94095294e1431acb1f19aa24",
+   "sg_md5": "243bc8669bc0c316b3b9d4ee94f69e31",
+   "sg_voxels": 12,
+   "lh_peak": 135607.34375
+  },
+  {
+   "name": "z62cmb",
+   "shape_zyx": [
+    62,
+    64,
+    64
+   ],
+   "input_md5": "855430ef2879931998eac1912ed80b07",
+   "lh_md5": "a9cbd406652f0c9a3b13e248cf680cee",
+   "nm_md5": "07b588dce5cb027986181ae9646f0f42",
+   "sg_md5": "ed5c5bf4c5c88868863e91cb162c2e6d",
+   "sg_voxels": 12,
+   "lh_peak": 135610.25
+  },
+  {
+   "name": "z63cmb",
+   "shape_zyx": [
+    63,
+    64,
+    64
+   ],
+   "input_md5": "3868c49737c6b83d1731eca18760ba5f",
+   "lh_md5": "ba197944e4e029c5c44de12fdd9c37d1",
+   "nm_md5": "a0ae36cf2dbc2490bd5aeac8ecca1a37",
+   "sg_md5": "9363f7b99044ba144e0b87517758efb3",
+   "sg_voxels": 6,
+   "lh_peak": 135604.96875
+  }
+ ]
+}

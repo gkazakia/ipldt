@@ -20,12 +20,13 @@ Run from the repository root in the `ormir` environment:
     python manuscript/figures/supp/S5_lh.py --recompute  # recompute everything
 
 Writes manuscript/figures/supp/S5_lh.png (300 dpi, 180 mm wide), S5_lh.svg and S5_lh_numbers.json (every number
-drawn or quoted).  The parameter variants are computed here with the engine's own arithmetic (float32 transfer
-function, scipy FFT, IPL's padding plan) with epsilon / cut-off / amplitude as arguments; at IPL's values the
-result is asserted bit-identical to ipldt.ormir.lh_filter_core, and its threshold decisions are counted against
-IPL's exported thresholded volume of the same scan.  Reads only the greyscale AIM, IPL's compartment rasters,
-contour renderings and exported STEP-2 intermediates of the displayed scan, and IPL's exports of the impulse
-phantom.  Runtime about 1 min (one forward FFT of 1024 x 512 x 256 and seven inverse ones); the intermediate
+drawn or quoted).  Every filter output is computed with the shipped engine, ipldt.ormir.lh_filter_core with its
+default arithmetic (engine 'ipl', IPL's own, the default since 2026-12-10), with epsilon / cut-off / amplitude as
+arguments for the variants of A-C.  At IPL's values its threshold decisions are counted against IPL's exported
+thresholded volume of the same scan, and the scipy.fft path (engine 'fft') is compared with it for information.
+Reads only the greyscale AIM, IPL's compartment rasters, contour renderings and exported STEP-2 intermediates of the
+displayed scan, and IPL's exports of the impulse phantom.  Runtime about 40 s (seven runs of the engine on a
+1024 x 512 x 256 box and one of the 'fft' path); the intermediate
 results are cached in manuscript/figures/cache/S5_lh_cache.npz.  Deterministic.
 """
 from __future__ import annotations
@@ -37,7 +38,6 @@ import sys
 import time
 
 import numpy as np
-from scipy.fft import fftn, ifftn
 
 import matplotlib
 
@@ -135,39 +135,11 @@ def panel_letter(fig, x, y, s):
 
 
 # ================================================================================================= the filter
-def transfer(shape, el, eps, lp, amp):
-    """H(k) of /fft_laplace_hamming on the padded box `shape` (array order (z, y, x)), float32, with the three
-    parameters as arguments: (2 pi)^2 [(1 - eps) + eps |k|^2] x W(|k|), W = (1 - amp/2) + (amp/2) cos(pi |k| / k_c)
-    below the radial cut-off k_c = lp / el_z and 0 above it.  Operation for operation the engine's arithmetic."""
-    f32 = np.float32
-    nz, ny, nx = shape
-    ex, ey, ez = (f32(e) for e in el)
-    kx = np.fft.fftfreq(nx, d=float(ex)).astype(f32)
-    ky = np.fft.fftfreq(ny, d=float(ey)).astype(f32)
-    kz = np.fft.fftfreq(nz, d=float(ez)).astype(f32)
-    K2 = (kx * kx)[None, None, :] + (ky * ky)[None, :, None]
-    K2 = K2 + (kz * kz)[:, None, None]
-    Kmag = np.sqrt(K2)
-    k_lp = f32(lp) / ez
-    half_amp = f32(amp) * f32(0.5)
-    win = np.where(Kmag < k_lp, (f32(1.0) - half_amp) + half_amp * np.cos(np.pi * Kmag / k_lp), f32(0.0)).astype(f32)
-    del Kmag
-    H = f32((2.0 * np.pi) ** 2) * ((f32(1.0) - f32(eps)) + f32(eps) * K2) * win
-    return H
-
-
 def transfer_radial(k, el_z, eps, lp, amp):
     """The same H as a function of |k| (float64, for the curves)."""
     k_lp = lp / el_z
     win = np.where(k < k_lp, (1.0 - 0.5 * amp) + 0.5 * amp * np.cos(np.pi * k / k_lp), 0.0)
     return (2.0 * np.pi) ** 2 * ((1.0 - eps) + eps * k * k) * win
-
-
-def to_short(lh):
-    """IPL /norm_max -max 200000 -type_out short: float32 product, clipped, truncated toward zero."""
-    scaled = lh * (np.float32(I16) / np.float32(NMAX))
-    np.clip(scaled, -I16, I16, out=scaled)
-    return np.trunc(scaled).astype(np.int16)
 
 
 # ================================================================================================= compute
@@ -203,49 +175,43 @@ def compute():
     gdim, gpos = tuple(int(v) for v in grey["dim"]), tuple(int(v) for v in grey["pos"])
     NUM["scan"] = dict(dim=gdim, pos=gpos, el_size_mm=el, voxels=int(np.prod(gdim)))
 
-    say("one forward FFT of the border-duplicated, mirror-padded volume")
+    say("the shipped engine on the border-duplicated volume, once per parameter variant")
     extended = np.pad(native, ((1, 1), (1, 1), (1, 1)), mode="edge").astype(np.float32)   # Script 32's 1-voxel border
     pad_widths, inner = ormir.lh_pad_plan(extended.shape)                                  # IPL's power-of-two plan
-    padded = np.pad(extended, pad_widths, mode="reflect")
-    NUM["padding"] = dict(extended_dim_xyz=[int(v) for v in extended.shape[::-1]], padded_dim_xyz=[int(v) for v in padded.shape[::-1]],
+    NUM["padding"] = dict(extended_dim_xyz=[int(v) for v in extended.shape[::-1]],
+                          padded_dim_xyz=[int(n + a + b) for n, (a, b) in zip(extended.shape, pad_widths)][::-1],
                           pad_before_after_xyz=[[int(a), int(b)] for a, b in pad_widths[::-1]], pad_offset=ormir.LH_PAD_OFFSET)
-    F = fftn(padded, workers=-1)
-    del padded
-
-    bms, shorts_ext = {}, {}
-    lh_std = None
+    NUM["engine"] = ormir.LH_ENGINE
+    bms = {}
+    lh_std = short_std_ext = None
     for key, eps, lp, amp in VARIANTS:
         say(f"variant {key}: eps {eps}, cut-off {lp}, amp {amp}")
-        H = transfer(F.shape, el, eps, lp, amp)
-        G = F * H
-        del H
-        lh = np.real(ifftn(G, workers=-1, overwrite_x=True)).astype(np.float32)
-        del G
-        lh = np.ascontiguousarray(lh[inner])
-        short = to_short(lh)
+        lh, short = ormir.lh_filter_core(extended, el, lp_cut_off_freq=lp, laplace_eps=eps, hamming_amp=amp)
         bm_ext = (short >= THR) & (short <= I16)
         bms[key] = np.ascontiguousarray(bm_ext[1:-1, 1:-1, 1:-1])
         if key == "std":
             lh_std, short_std_ext = lh, short
         del lh, short, bm_ext
-    del F
 
-    say("self-check: the standard variant against the engine and against IPL's exported thresholded volume")
-    lh_e, sh_e = ormir.lh_filter_core(extended, el)
-    NUM["engine_check"] = dict(float_differs=int((lh_e != lh_std).sum()), short_differs=int((sh_e != short_std_ext).sum()))
-    assert NUM["engine_check"]["float_differs"] == 0 and NUM["engine_check"]["short_differs"] == 0, NUM["engine_check"]
-    del lh_e, sh_e, extended
+    say("for information: the scipy.fft path (engine 'fft') at IPL's values")
+    lh_f, sh_f = ormir.lh_filter_core(extended, el, engine="fft")
+    bm_f = ((sh_f >= THR) & (sh_f <= I16))[1:-1, 1:-1, 1:-1]
+    NUM["fft_engine"] = dict(float_differs=int((lh_f != lh_std).sum()), short_differs=int((sh_f != short_std_ext).sum()),
+                             threshold_decisions_differ=int((bm_f != bms["std"]).sum()))
+    del lh_f, sh_f, bm_f, extended
+    bm_ship = bms["std"]
     short_std = np.ascontiguousarray(short_std_ext[1:-1, 1:-1, 1:-1])
     del short_std_ext
     lh_grey = np.ascontiguousarray(lh_std[1:-1, 1:-1, 1:-1])
     del lh_std
     thr_ipl = ops.on_grid(read_aim(os.path.join(IPL_EXPORTS, f"{BASE}_T15_LHSEG.AIM")), gdim, gpos) != 0
     short_ipl = ops.on_grid(read_aim(os.path.join(IPL_EXPORTS, f"{BASE}_T15_LHNORM.AIM")), gdim, gpos)
-    NUM["vs_ipl"] = dict(threshold_decisions_differ=int((bms["std"] != thr_ipl).sum()), voxels=int(np.prod(gdim)),
+    NUM["vs_ipl"] = dict(engine=ormir.LH_ENGINE, threshold_decisions_differ=int((bm_ship != thr_ipl).sum()), voxels=int(np.prod(gdim)),
                          threshold_voxels_ipl=int(thr_ipl.sum()), short_differs=int((short_std != short_ipl).sum()),
                          short_abs_diff_max=int(np.abs(short_std.astype(np.int32) - short_ipl.astype(np.int32)).max()))
-    say(f"  engine: 0 differ; IPL: threshold decisions differ on {NUM['vs_ipl']['threshold_decisions_differ']} of "
-        f"{NUM['vs_ipl']['voxels']:,d} voxels, the short on {NUM['vs_ipl']['short_differs']:,d} by <= {NUM['vs_ipl']['short_abs_diff_max']}")
+    say(f"  shipped engine vs IPL: threshold decisions differ on {NUM['vs_ipl']['threshold_decisions_differ']} of "
+        f"{NUM['vs_ipl']['voxels']:,d} voxels, the short on {NUM['vs_ipl']['short_differs']:,d} by <= {NUM['vs_ipl']['short_abs_diff_max']}; "
+        f"the 'fft' path differs from it on {NUM['fft_engine']['threshold_decisions_differ']} threshold decisions")
     del thr_ipl, short_ipl
 
     say("histogram of the float output and the scale to int16")
@@ -253,7 +219,7 @@ def compute():
     hist, _ = np.histogram(lh_grey.ravel(), bins=edges)
     n_all = lh_grey.size
     NUM["norm"] = dict(float_min=float(lh_grey.min()), float_max=float(lh_grey.max()), threshold_float_units=F_THR,
-                       scale_units_per_level=NMAX / I16, ge_threshold=int(bms["std"].sum()), ge_threshold_pct=100.0 * bms["std"].sum() / n_all,
+                       scale_units_per_level=NMAX / I16, ge_threshold=int(bm_ship.sum()), ge_threshold_pct=100.0 * bm_ship.sum() / n_all,
                        above_clip=int((lh_grey > NMAX).sum()), above_clip_pct=100.0 * (lh_grey > NMAX).sum() / n_all,
                        below_neg_clip=int((lh_grey < -NMAX).sum()), at_short_max=int((short_std == I16).sum()),
                        hist_edges=edges.tolist(), hist_counts=hist.tolist())
@@ -269,7 +235,7 @@ def compute():
     prx = cort | trab
     g_cort = ops.on_grid(read_aim(os.path.join(IPL_EXPORTS, f"{BASE}_T15_CORT_G2A.AIM")), gdim, gpos) != 0
     g_trab = ops.on_grid(read_aim(os.path.join(IPL_EXPORTS, f"{BASE}_T15_TRAB_G2A.AIM")), gdim, gpos) != 0
-    bm = bms["std"]
+    bm = bm_ship                                    # the shipped engine's threshold
     seg0 = bm & prx
     lab, ncomp, sizes = ops.label6(seg0)
     s = sizes[1:]
@@ -485,8 +451,10 @@ def draw(A):
     axp.set_xlabel("x (voxel)", labelpad=1.5)
     axp.set_ylabel("filter output (×10³)", labelpad=2)
     axp.legend(loc="upper center", bbox_to_anchor=(0.56, 1.02), frameon=False, handlelength=1.8, borderaxespad=0.0, labelspacing=0.3, fontsize=6.6)
+    d_ceil = P["ceil"]["max_abs_diff"]
+    d_ceil_s = "0" if d_ceil == 0 else f"{d_ceil:.3f}"
     axp.text(0.16, 0.40,                  # right of the curves at x = 0..3, below the key
-             f"IPL vs before-the-data: max |Δ| {P['ceil']['max_abs_diff']:.3f} units,\nthreshold decisions differ on {P['ceil']['threshold_differs']}\n"
+             f"IPL vs before-the-data: max |Δ| {d_ceil_s} units,\nthreshold decisions differ on {P['ceil']['threshold_differs']}\n"
              f"IPL vs after-the-data: max |Δ| {fmt_int(round(P['floor']['max_abs_diff']))} units,\nthreshold decisions differ on {P['floor']['threshold_differs']}",
              transform=axp.transAxes, fontsize=6.6, va="center", ha="left", color=INK, linespacing=1.25)
     mm_text(fig, 13.0, DY + 42.7,

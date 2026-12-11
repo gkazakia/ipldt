@@ -62,8 +62,10 @@ PARAMETERS (2026-09-26).  Every tunable value of every step is one parameter of 
 Step1Params, the renderer's minimum chain, the Laplace-Hamming options, the SEG assembly, DTParams, the dt objects /
 grids / maps, the pore cascade, BMD, the calibration, the autocontour, the mask value), and the defaults are the
 validated IPL configuration: run_pipeline(..., parameters=...) takes a mapping of overrides, a JSON file or a complete
-Parameters on top of the `site` preset, and with none of them every output is identical to what it was before the
-parameter model existed.  The module constants below (LAPLACE_EPS, CC_MIN_VOXELS_*, ...) are the SOURCE of the defaults
+Parameters on top of the `site` preset, and with none of them but lh.engine 'fft' every output is identical to what
+it was before the parameter model existed (the default since 2026-12-10, lh.engine 'ipl', is IPL's own
+Laplace-Hamming arithmetic, which moves a few voxels across the threshold on some scans).
+The module constants below (LAPLACE_EPS, CC_MIN_VOXELS_*, ...) are the SOURCE of the defaults
 and the defaults of the low-level functions; the workflows pass the parameter object's values explicitly and never
 read the constants.  The report records the complete effective set and the names that differ from the validated
 defaults (report['parameter_set'], <base>_parameters.json).
@@ -94,6 +96,7 @@ from scipy.fft import fftn as _fftn, ifftn as _ifftn
 
 from . import __version__
 from . import ipl_ops as ops
+from . import laplace_hamming as _ipl_lh
 from .contour import render_volume
 from .core import DTResult, dt_number, dt_spacing, dt_thickness
 from .io import align_to, read_aim, write_aim, write_nifti
@@ -633,6 +636,9 @@ LH_PAD_OFFSET = "ceil"              # IPL's D3P_FFT_AdjustDimensionsMirror data 
 LH_PAD_OFFSETS = ("ceil", "floor")
 LH_DTYPE = "float32"                # the FFT / filter arithmetic of lh_filter_core; "float64" is an opt-in (see there)
 LH_DTYPES = ("float32", "float64")
+LH_ENGINE = "ipl"                   # the arithmetic of lh_filter_core: IPL's own (ipldt.laplace_hamming); "fft" = scipy.fft
+LH_ENGINES = ("ipl", "fft")
+SEG_SUPDIM = (1, 1, 1)              # /sup -supdim_numbers (x, y, z) before the SEG assembly: 1 1 1 = none (Script 32)
 
 
 def _npow2(n):
@@ -708,7 +714,7 @@ def _lh_transfer(shape, el, ft, lp_cut_off_freq=LP_CUT_OFF_FREQ, laplace_eps=LAP
 
 def lh_filter_core(volume_float32, el_size_mm, pad_offset=LH_PAD_OFFSET, dtype=LH_DTYPE,
                    lp_cut_off_freq=LP_CUT_OFF_FREQ, laplace_eps=LAPLACE_EPS, hamming_amp=HAMMING_AMP,
-                   norm_max=NORM_MAX_VALUE):
+                   norm_max=NORM_MAX_VALUE, engine=LH_ENGINE):
     """IPL /fft_laplace_hamming (eps 0.45, cut-off 0.3, amp 1 = Hann) followed by /norm_max -max 200000 -type_out
     short on `volume_float32` EXACTLY AS GIVEN -- no border duplicate, no crop: what IPL computes when an AIM is read
     and handed straight to the filter (the phantoms of test run 21, and the 2024 diaphyseal evaluation, in which
@@ -716,53 +722,46 @@ def lh_filter_core(volume_float32, el_size_mm, pad_offset=LH_PAD_OFFSET, dtype=L
     el_size_mm: the (x, y, z) element sizes of the AIM header (IPL's filter is anisotropic: its log prints the
     per-axis physical lengths) with the radial Hann cut-off at 0.3 / el_z (log: lp_phys_freq 4.942630 = 0.3 /
     0.06069643).  pad_offset: see lh_pad_plan.
-    dtype: the arithmetic of the padded volume, the transfer function, the forward and the inverse FFT --
-    'float32' (LH_DTYPE, the shipped engine: nothing published changes) or 'float64' (an opt-in: the same
-    operations in double precision, the result rounded to float32 BEFORE IPL's float -> short conversion below,
-    which stays exactly as it is).  The two differ only in rounding; the float64 study of 2026-09-17
-    (internal runs, not distributed) measured it against IPL's own exports: on IPL's full-volume test-run-15 export float64
-    sits at RMS 0.0160 vs 0.0243 float units, 89,114 vs 134,765 +/- 1 short flips and 2 vs 3 SEG flips of 44.9 M;
-    the configuration-B SEG residual under 'ceil' drops from 39 to 27 voxels on the 53 radius / tibia
-    measurements of that study and from 50 to 37 on the 21 patellae (pooled 89 -> 64; 7 measurements worse, none by more than 2 voxels); the
-    CPU cost is about 2.3x on the LH stage (3.5 -> 8.1 s on the 1024 x 512 x 256 box) with about 1.4x the peak
-    memory.  It is the documented opt-in, not the default: float32 stays the default so that no published SEG number moves
-    (decided 2026-09-17).
+    engine: the arithmetic of the padding, the transform and the filter --
+      'ipl'  (LH_ENGINE, the default since 2026-12-10) IPL's own: ipldt.laplace_hamming, a radix-2 float32 transform
+             with double twiddle factors and float32 filter factors, decoded from IPL's outputs.  It equals IPL's float
+             export value for value on 42 volumes (54,517,867 values), and with each scan's own script order its
+             threshold gives IPL's segmentation on all 137 validation scans.  float32 only (dtype 'float32').
+      'fft'  scipy.fft, the arithmetic every result before 2026-12-10 was computed with: dtype 'float32' (the engine
+             shipped until then) or 'float64' (the same operations in double precision, rounded to float32 before
+             the conversion below).  Its output differs from IPL's float by rounding only (RMS 0.024 float units in
+             float32, 0.016 in float64, on peaks of 1e5), which moves a handful of threshold decisions per volume:
+             174 SEG voxels over the 137 validation scans in float32 with each scan's own order.
     Returns (lh, short): the float32 filter output and IPL's short on the INPUT grid.  The short is
     trunc(float32(lh) * float32(32767 / 200000)) after clipping, which reproduces IPL's _NM exports voxel for voxel
-    on the six test-run-21 pairs tested (C64IMP, C64F6, C64MID, R64, X63CMB, Y63CMB: 0 mismatches; every other
-    ordering or rounding fails).  NOISE FLOOR: against IPL's own FLOAT exports this arithmetic agrees to max |d|
-    0.016 - 0.094 float units on peaks of 8.7e4 - 3.2e5 (r64: RMS 0.017): the difference between two FFT
-    implementations.  ATTRIBUTION (the float64 verifier, 2026-09-17): the engine's scipy.fft float32 fftn error is
-    the largest of the float32 variants measured -- on IPL's test-run-15 full volume the engine sits at RMS 0.0243
-    float units against IPL's float, a numpy float32 fftn at 0.0199, a scipy per-axis float32 transform at 0.0185,
-    and float64 at 0.0160, where float64 is implementation-independent to 6e-8.  Float64 is therefore the point at
-    which everything left (RMS 0.0160 vs IPL's float; 64 SEG voxels over the 74 measurements of that study, both
-    cohorts) is on IPL's side: its own float32 FFT, which no arithmetic of ours can remove.  It is the TRANSFORM's
-    precision that matters, not the transfer function's (H(k) in float64 with a float32 FFT changes nothing: RMS
-    0.0238).  An axis-order float32 tweak is NOT adopted as a
-    substitute: tuning the transform order to IPL's rounding is unprincipled without IPL's source and fragile
-    across library versions.  The residual shows up as +/- 1 flips of the truncated short on the few voxels whose
-    scaled value sits within ~0.015 of an integer (8 / 10 / 7 / 581 of 262,144 on C64IMP / C64F6 / C64MID / R64)
-    and, on real data, as a handful of threshold decisions per volume.  It is NOT a conversion bug and must not be
-    'fixed'.
+    (every other ordering or rounding tested fails).
     laplace_eps, hamming_amp and norm_max are the filter's and /norm_max's options (defaults: Script 32's 0.45, 1.0 and
     200000, the module constants); the workflows pass the values of ipldt.params 'lh'."""
-    ft = _lh_float_type(dtype)
+    if engine not in LH_ENGINES:
+        raise ValueError(f"engine must be one of {LH_ENGINES} (got {engine!r})")
     el = tuple(float(e) for e in el_size_mm)
-    extended = np.asarray(volume_float32, dtype=np.float32)      # IPL's float image of the short input, either way
-    pad_widths, inner = lh_pad_plan(extended.shape, pad_offset)
-    padded = np.pad(extended, pad_widths, mode="reflect")     # D3P_FFT_AdjustDimensionsMirror: edge-exclusive mirror
-    del extended
-    if ft is not np.float32:
-        padded = padded.astype(ft)                            # exact: every float32 is a float64
-    H = _lh_transfer(padded.shape, el, ft, lp_cut_off_freq, laplace_eps, hamming_amp)
-    F = _fftn(padded, workers=-1)                             # complex64 for float32, complex128 for float64
-    del padded
-    F *= H
-    del H
-    lh = np.real(_ifftn(F, workers=-1)).astype(np.float32)   # float64 -> float32 HERE, before IPL's conversion
-    del F
-    lh = np.ascontiguousarray(lh[inner])             # back on the input grid (elementwise steps below commute with the crop)
+    if engine == "ipl":
+        if dtype != "float32":
+            raise ValueError(f"dtype {dtype!r}: engine 'ipl' is IPL's own float32 arithmetic; dtype 'float64' "
+                             f"applies to engine 'fft' only")
+        lh = _ipl_lh.laplace_hamming(volume_float32, el, lp_cut_off_freq=lp_cut_off_freq, laplace_eps=laplace_eps,
+                                     hamming_amp=hamming_amp, pad_offset=pad_offset)
+    else:
+        ft = _lh_float_type(dtype)
+        extended = np.asarray(volume_float32, dtype=np.float32)      # IPL's float image of the short input, either way
+        pad_widths, inner = lh_pad_plan(extended.shape, pad_offset)
+        padded = np.pad(extended, pad_widths, mode="reflect")     # D3P_FFT_AdjustDimensionsMirror: edge-exclusive mirror
+        del extended
+        if ft is not np.float32:
+            padded = padded.astype(ft)                            # exact: every float32 is a float64
+        H = _lh_transfer(padded.shape, el, ft, lp_cut_off_freq, laplace_eps, hamming_amp)
+        F = _fftn(padded, workers=-1)                             # complex64 for float32, complex128 for float64
+        del padded
+        F *= H
+        del H
+        lh = np.real(_ifftn(F, workers=-1)).astype(np.float32)   # float64 -> float32 HERE, before IPL's conversion
+        del F
+        lh = np.ascontiguousarray(lh[inner])         # back on the input grid (elementwise steps below commute with the crop)
     scaled = lh * (np.float32(INT16_MAX) / np.float32(norm_max))
     np.clip(scaled, -INT16_MAX, INT16_MAX, out=scaled)
     lh_int16 = np.trunc(scaled).astype(np.int16)       # IPL's float -> short conversion truncates
@@ -776,7 +775,7 @@ LH_BORDERS = ("duplicate", "none", "zero")
 def laplace_hamming_threshold(native_int16, voxel_size_mm=None, pad_offset=LH_PAD_OFFSET, dtype=LH_DTYPE,
                               lp_cut_off_freq=LP_CUT_OFF_FREQ, laplace_eps=LAPLACE_EPS, hamming_amp=HAMMING_AMP,
                               norm_max=NORM_MAX_VALUE, threshold=LH_THRESHOLD, upper_threshold=INT16_MAX,
-                              border="duplicate", keep_border=False):
+                              border="duplicate", keep_border=False, engine=LH_ENGINE):
     """IPL fft_laplace_hamming (eps 0.45, cut-off 0.3, amp 1 = Hann) + norm_max 200000 short (truncating)
     + threshold 475/1000 on the NATIVE int16 volume, with IPL's border duplicate and power-of-2 mirror
     padding.  Returns the raw thresholded bool volume on the input grid (unmasked, uncleaned).
@@ -784,8 +783,9 @@ def laplace_hamming_threshold(native_int16, voxel_size_mm=None, pad_offset=LH_PA
     lh_filter_core (the padding, FFT, filter, scale and truncation -- see there for the test-run-21 derivation of the
     padding and for the FFT noise floor), then /threshold -lower_in_perm 475 (short >= 15564) and the crop of the
     border.  pad_offset 'ceil' (IPL's rule, the default since 2026-09-17) or 'floor' (the rule shipped before, see
-    lh_pad_plan; with it this function is byte-identical to the pre-refactor code).  dtype: the FFT / filter
-    arithmetic, 'float32' (LH_DTYPE, shipped) or 'float64' (opt-in; see lh_filter_core).
+    lh_pad_plan; with it and engine 'fft' this function is byte-identical to the pre-refactor code).  engine: the
+    filter's arithmetic, 'ipl' (LH_ENGINE: IPL's own, the default) or 'fft' (scipy.fft; see lh_filter_core); dtype:
+    'float32' or, with engine 'fft' only, 'float64'.
     voxel_size_mm: the AIM header's (x, y, z) element sizes -- IPL's filter is anisotropic (its log prints
     the per-axis physical lengths) with the radial cut-off at 0.3 / el_z (log: lp_phys_freq 4.942469).
     Pass el_size_mm of ipldt.io.read_aim; a scalar is used for all three axes; None = the full-stack
@@ -813,7 +813,8 @@ def laplace_hamming_threshold(native_int16, voxel_size_mm=None, pad_offset=LH_PA
         extended = np.pad(native, ((1, 1), (1, 1), (1, 1)), mode="constant", constant_values=0).astype(np.float32)
     else:
         extended = native.astype(np.float32)
-    lh, lh_int16 = lh_filter_core(extended, el, pad_offset, dtype, lp_cut_off_freq, laplace_eps, hamming_amp, norm_max)
+    lh, lh_int16 = lh_filter_core(extended, el, pad_offset, dtype, lp_cut_off_freq, laplace_eps, hamming_amp, norm_max,
+                                  engine=engine)
     del lh, extended
     bm = (lh_int16 >= threshold) & (lh_int16 <= upper_threshold)
     if border == "none":
@@ -822,7 +823,8 @@ def laplace_hamming_threshold(native_int16, voxel_size_mm=None, pad_offset=LH_PA
 
 
 def ipl_seg_assembly(bm, prx_raw, cort_gobj, trab_gobj, min_cort=CC_MIN_VOXELS_CORT, min_trab=CC_MIN_VOXELS_TRAB,
-                     max_cort=0, max_trab=0, order="periosteal_first", trab_masked=True, bm_ext=None):
+                     max_cort=0, max_trab=0, order="periosteal_first", trab_masked=True, bm_ext=None,
+                     supdim=SEG_SUPDIM):
     """IPL Script 32 lines 407-452:
         seg      = LH threshold & periosteal RAW raster       (mask FIRST -- IPL's rendered periosteal
                    gobj equals CORT_MASK | TRAB_MASK exactly, 0 voxels differ on PFJ-0be66a, because Script 32
@@ -835,7 +837,18 @@ def ipl_seg_assembly(bm, prx_raw, cort_gobj, trab_gobj, min_cort=CC_MIN_VOXELS_C
     /cl_nr_extract, max 0 = no upper bound); order 'gobj_first' (the 2022 script: the components are labelled on the
     whole thresholded volume -- bm_ext, the threshold with its 1-voxel border, when given -- and the periosteal is
     not applied); trab_masked False (TRAB_SEG not cut to the trabecular contour, as in the IPL runs in which that crop
-    did not take effect)."""
+    did not take effect); supdim (x, y, z) the /sup -supdim_numbers that precede the assembly: (4, 4, 1) is the
+    2022 script's '/sup -supdim_numbers 4 4 1 -testoff_pixels 1' -- every command after the threshold sees the box
+    without its 1-voxel border, cut to a multiple of 4 along x and y (ipldt.laplace_hamming.sup_support; on the 54
+    validation scans evaluated with that script the voxel count IPL reports entering the labelling is reproduced
+    by it and by no other range tried) -- and (1, 1, 1), the default, is no /sup at all (Script 32 has the line
+    commented out).  The 2022 script is gobj_first with (4, 4, 1); Script 32 periosteal_first with (1, 1, 1)."""
+    supdim = tuple(int(b) for b in supdim)
+    if supdim != SEG_SUPDIM:
+        if bm_ext is None:
+            bm_ext = np.pad(np.asarray(bm, bool), 1)
+        bm_ext = _ipl_lh.apply_support(bm_ext, supdim)          # the border and everything outside the support cleared
+        bm = bm_ext[1:-1, 1:-1, 1:-1]
     if order == "periosteal_first":
         seg0 = bm & prx_raw
         cort = cl_nr_extract(seg0, min_cort, max_cort) & cort_gobj
@@ -868,14 +881,15 @@ def lh_segment(native_data, lh_el, periosteal, G_cort, G_trab, lh=None, seg=None
     (ipldt.params 'lh' and 'seg'; None = the defaults).  periosteal is the mask the assembly uses (the workflow picks
     the raw raster or the rendered contour, seg.periosteal_mask); the three masks are peeled here when seg.peel_* > 0.
     Returns dict(lh (bool, AIM grid), cort_seg, trab_seg, seg (uint8 labels), threshold, upper_threshold, overlap).
-    With the defaults this is exactly the call sequence of step4_render_and_segment before the parameter model."""
+    With the defaults this is exactly the call sequence of step4_render_and_segment before the parameter model (whose
+    arithmetic is lh.engine 'fft'; the default engine since 2026-12-10 is 'ipl')."""
     from .params import LHParams, SegParams
     from .core import peel_gobj
     lh = lh or LHParams()
     seg = seg or SegParams()
     log = _log_or_none(log)
     need_ext = seg.order == "gobj_first"
-    bm_all = laplace_hamming_threshold(native_data, lh_el, pad_offset=lh.pad_offset, dtype=lh.dtype,
+    bm_all = laplace_hamming_threshold(native_data, lh_el, pad_offset=lh.pad_offset, dtype=lh.dtype, engine=lh.engine,
                                        lp_cut_off_freq=lh.lp_cut_off_freq, laplace_eps=lh.laplace_eps,
                                        hamming_amp=lh.hamming_amp, norm_max=lh.norm_max, threshold=lh.threshold,
                                        upper_threshold=lh.upper_threshold, border=lh.border, keep_border=need_ext)
@@ -887,7 +901,7 @@ def lh_segment(native_data, lh_el, periosteal, G_cort, G_trab, lh=None, seg=None
         raise ValueError(f"seg.trab_seg_mask must be 'gobj' or 'none', not {seg.trab_seg_mask!r}")
     cort_seg, trab_seg = ipl_seg_assembly(bm, P, Gc, Gt, seg.cc_min_cort, seg.cc_min_trab, seg.cc_max_cort, seg.cc_max_trab,
                                           order=seg.order, trab_masked=seg.trab_seg_mask == "gobj",
-                                          bm_ext=bm_all if need_ext else None)
+                                          bm_ext=bm_all if need_ext else None, supdim=seg.supdim)
     out = np.zeros(bm.shape, np.uint8)
     if seg.overlap == "trab":                       # the trabecular label written last (the workflows' default)
         out[cort_seg] = seg.value_cort
@@ -934,14 +948,14 @@ def step4_render_and_segment(native, prx_mask, cort_out, trab_out, lh_voxel_size
     t = time.time()
     lh_el, src = lh_el_size(native, lh_voxel_size_mm if lh_voxel_size_mm is not None else P.lh.el_size_mm)
     log(f"  Laplace-Hamming element sizes (x, y, z) = {lh_el[0]:.7f} / {lh_el[1]:.7f} / {lh_el[2]:.7f} mm ({src}); "
-        f"power-of-two padding offset '{P.lh.pad_offset}' (IPL's rule: 'ceil')")
+        f"power-of-two padding offset '{P.lh.pad_offset}' (IPL's rule: 'ceil'); arithmetic '{P.lh.engine}' (IPL's: 'ipl')")
     per = periosteal_for_seg(P.seg.periosteal_mask, raw=sitk_to_bool(prx_mask), rendered=G["prx"])
     r = lh_segment(native["data"], lh_el, per, G["cort"], G["trab"], P.lh, P.seg, log)
     lh, cort_seg, trab_seg, seg = r["lh"], r["cort_seg"], r["trab_seg"], r["seg"]
     log(f"  LH threshold {int(lh.sum()):,d}; CORT_SEG {int(cort_seg.sum()):,d}, TRAB_SEG {int(trab_seg.sum()):,d}, "
         f"SEG {int((seg > 0).sum()):,d} voxels [{time.time() - t:.1f}s]")
     return dict(G_prx=G["prx"], G_cort=G["cort"], G_trab=G["trab"], lh=lh, cort_seg=cort_seg, trab_seg=trab_seg, seg=seg,
-                lh_el_size_mm=list(lh_el), lh_pad_offset=P.lh.pad_offset)
+                lh_el_size_mm=list(lh_el), lh_pad_offset=P.lh.pad_offset, lh_engine=P.lh.engine)
 
 
 def step5_bmd(img_hu, G_trab, G_cort, calib, log=None):
@@ -1496,7 +1510,8 @@ __all__ = ["DTParams", "IPL_SCRIPT32", "SITE_PARAMS", "Logger", "bbox_cut", "vol
            "array_to_sitk", "render_volume_sitk", "dt_thickness_sitk", "dt_spacing_sitk", "dt_number_sitk",
            "ipl_trabecular_microarchitecture_sitk", "ipl_cortical_thickness_sitk", "ipl_morphometry",
            "step1_load_aim", "step2_autocontour", "step1_params_for", "step1_calibration", "step3_trab_cort_seg",
-           "LH_PAD_OFFSET", "LH_PAD_OFFSETS", "LH_DTYPE", "LH_DTYPES", "LH_BORDERS", "lh_pad_plan", "lh_filter_core",
+           "LH_PAD_OFFSET", "LH_PAD_OFFSETS", "LH_DTYPE", "LH_DTYPES", "LH_ENGINE", "LH_ENGINES", "SEG_SUPDIM",
+           "LH_BORDERS", "lh_pad_plan", "lh_filter_core",
            "laplace_hamming_threshold", "ipl_seg_assembly", "lh_el_size", "lh_segment", "step4_render_and_segment",
            "step5_bmd", "step5c_porosity", "pore_kwargs", "dt_stage", "calibration_with", "periosteal_on_grid",
            "cl_nr_extract",

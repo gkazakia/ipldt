@@ -2,11 +2,11 @@
  "subject": "PFJ-6b714e_L",
  "base": "X5484780",
  "timings": {
-  "read": 0.3613407611846924,
-  "step1": 8.771186113357544,
-  "render": 4.271699905395508,
-  "seg": 8.54204773902893,
-  "total": 21.95278763771057
+  "read": 0.17375802993774414,
+  "step1": 5.333945989608765,
+  "render": 2.6119444370269775,
+  "seg": 5.246438026428223,
+  "total": 13.367115259170532
  },
  "grey": {
   "grid": [
@@ -590,7 +590,7 @@
   }
  },
  "seg": {
-  "lh_voxels": 11423607,
+  "lh_voxels": 11423608,
   "overlap": 70,
   "seg_box": [
    [
@@ -610,13 +610,15 @@
    0.06069643050432205
   ],
   "lh_pad_offset": "ceil",
+  "lh_dtype": "float32",
+  "lh_engine": "ipl",
   "SEG": {
-   "voxels_ours": 10288967,
+   "voxels_ours": 10288968,
    "voxels_ipl": 10288968,
-   "mismatches": 1,
+   "mismatches": 0,
    "ours_only": 0,
-   "ipl_only": 1,
-   "dice": 0.999999951404259,
+   "ipl_only": 0,
+   "dice": 1.0,
    "grid_ours": [
     [
      619,
@@ -643,14 +645,6 @@
    ],
    "grids_equal": true,
    "union_voxels": 29013768,
-   "where": [
-    [
-     1218,
-     77,
-     63,
-     -1
-    ]
-   ],
    "label_mismatches": 0
   },
   "TRAB_SEG": {
@@ -688,12 +682,12 @@
    "union_voxels": 29013768
   },
   "CORT_SEG": {
-   "voxels_ours": 6421450,
+   "voxels_ours": 6421451,
    "voxels_ipl": 6421451,
-   "mismatches": 1,
+   "mismatches": 0,
    "ours_only": 0,
-   "ipl_only": 1,
-   "dice": 0.9999999221359722,
+   "ipl_only": 0,
+   "dice": 1.0,
    "grid_ours": [
     [
      619,
@@ -719,15 +713,7 @@
     ]
    ],
    "grids_equal": true,
-   "union_voxels": 29013768,
-   "where": [
-    [
-     1218,
-     77,
-     63,
-     -1
-    ]
-   ]
+   "union_voxels": 29013768
   }
  },
  "ipl_log": null

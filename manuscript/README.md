@@ -59,7 +59,7 @@ laboratory's data only when it is laid out under those names. Their image caches
 |---|---|---|
 | 1 workflow (`fig1_workflow`) | PFJ-0be66a_R grayscale, IPL's masks, SEG, and Tb.Th map; the ORMIR-XCT periosteal mask of that scan (`IPLDT_FIG1_PRX_MASK`) | -- |
 | 2 STEP 1 (`fig2_step1`) | IPL's stage exports of PFJ-0be66a_R, its grayscale | -- |
-| S1 Laplace-Hamming (`fig3_lh`) | PFJ-0be66a_R grayscale and IPL's STEP-2 exports; `--verify` re-reads every grayscale | C |
+| S1 Laplace-Hamming (`fig3_lh`) | PFJ-0be66a_R grayscale and IPL's STEP-2 exports | -- |
 | 3 distance transforms (`fig4_dt`) | PFJ-0be66a_R SEG, TRAB_SEG, TRAB_MASK and IPL's Tb.Th / Tb.Sp maps | -- |
 | 5 porosity (`fig6_porosity`) | IPL's products of Diaphyseal/CKD/251016 and Distal/REPRO/322919 | C-F |
 | D1 /seg_gauss (`supp/S1_seggauss`) | PFJ-0be66a_R grayscale and IPL's stage exports | the calibration panel (header values in the records) |
@@ -72,10 +72,9 @@ laboratory's data only when it is laid out under those names. Their image caches
 | D8 derivation example (`supp/S8_derivation`) | the test-run-21 predictions and IPL's exports | -- |
 | D9 porosity (`supp/S9_porosity`) | IPL's products of two radius / tibia scans (the patella label census of the legend is kept in `S9_porosity_numbers.json`, `patella_labels`) | J |
 
-`figures/fig3_lh_verify_oslh.json` and `fig3_lh_verify_patella.json` list, for the voxels on which ipldt's and IPL's
-Laplace-Hamming segmentations differ, the position of each and ipldt's normalized Laplace-Hamming value there (the
-short compared with the threshold, and its offset from it): sparse verification evidence (a few thousand isolated
-voxels over 137 scans), not images.
+Since 2026-12-10, when ipldt adopted IPL's own arithmetic of the Laplace-Hamming filter, no voxel of the
+configuration-B segmentation differs from IPL's, so `figures/fig3_lh_verify_oslh.json` and
+`fig3_lh_verify_patella.json`, which listed the differing voxels, are no longer written.
 
 The file paths recorded in the sidecars are written relative to the repository or as `<IPLDT_LAB_ROOT>/...` for the
 non-public data.

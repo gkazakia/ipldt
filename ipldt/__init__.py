@@ -39,7 +39,7 @@ from .step1 import RADIUS, TIBIA, Step1Params, cort_trab_separation, cort_trab_s
 from . import ipl_ops
 from . import porosity
 
-__version__ = "1.0.0"
+__version__ = "1.0.1"
 
 
 def __getattr__(name):

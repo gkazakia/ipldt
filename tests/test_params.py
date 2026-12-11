@@ -312,7 +312,8 @@ def test_lh_dtype_reaches_the_filter(lh_phantom, monkeypatch):
     seen = {}
     real = engine.lh_filter_core
     monkeypatch.setattr(engine, "lh_filter_core", lambda *a, **k: seen.setdefault("args", a) and real(*a, **k))
-    engine.lh_segment(grey, EL, per, Gc, Gt, Parameters().override({"lh.dtype": "float64", "lh.laplace_eps": 0.4}).lh)
+    engine.lh_segment(grey, EL, per, Gc, Gt, Parameters().override({"lh.engine": "fft", "lh.dtype": "float64",
+                                                                    "lh.laplace_eps": 0.4}).lh)
     assert seen["args"][3] == "float64" and seen["args"][5] == 0.4
 
 
@@ -585,7 +586,8 @@ def test_run_parameters_of_old_reports():
                                                                                 "peel_iter": -1, "version": 3,
                                                                                 "suppress_boundary": 2}}}
     P, preset = run_parameters(old)
-    assert P == Parameters.defaults("radius") and preset == "radius"
+    # (2026-12-11) a report from before the parameter model was computed with the scipy.fft path
+    assert P == Parameters.defaults("radius").override({"lh.engine": "fft"}) and preset == "radius"
     # a report written under the workflow's earlier name carries another schema string: it is still read as the
     # workflow's (told from ipldt-pipeline's by structure), so its site, STEP 1 preset and dt values are kept
     earlier = dict(old, schema="earlier-name/1",

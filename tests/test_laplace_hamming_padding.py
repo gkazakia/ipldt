@@ -105,14 +105,16 @@ def test_pad_plan_ceil_puts_the_odd_voxel_before_the_data():
 def test_floor_is_byte_identical_to_the_pre_refactor_code():
     v = _greyscale((13, 30, 21))                 # bordered 15 x 32 x 23 -> box 16 x 32 x 32: odd padding on z and x
     ref = shipped_floor_reference(v, EL)
-    new = ormir.laplace_hamming_threshold(v, EL, pad_offset="floor")
+    new = ormir.laplace_hamming_threshold(v, EL, pad_offset="floor", engine="fft")    # the pre-refactor arithmetic
     assert new.shape == v.shape and new.dtype == bool
     assert np.array_equal(ref, new)
     assert 0 < int(ref.sum()) < ref.size
-    ceil = ormir.laplace_hamming_threshold(v, EL, pad_offset="ceil")
+    ceil = ormir.laplace_hamming_threshold(v, EL, pad_offset="ceil", engine="fft")
     assert not np.array_equal(ref, ceil)         # the rules differ on an odd-padded box ...
-    assert ormir.laplace_hamming_threshold(v, EL).sum() == ceil.sum()       # ... and ceil is the default
-    assert np.array_equal(ormir.laplace_hamming_threshold(v, EL), ceil)
+    assert np.array_equal(ormir.laplace_hamming_threshold(v, EL, engine="fft"), ceil)     # ... and ceil is the default
+    assert ormir.LH_ENGINE == "ipl"              # (2026-12-10) IPL's own arithmetic is the default engine
+    assert np.array_equal(ormir.laplace_hamming_threshold(v, EL),
+                          ormir.laplace_hamming_threshold(v, EL, pad_offset="ceil", engine="ipl"))
 
 
 def test_ceil_equals_floor_when_nothing_is_padded():

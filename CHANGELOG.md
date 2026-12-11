@@ -1,5 +1,70 @@
 # Changelog
 
+## ipldt 1.0.1 / ipldt-UCSF 0.1.0 (2026-12-11)
+
+ipldt 1.0.1 computes the Laplace-Hamming filter in IPL's own floating-point arithmetic by default, which changes the
+default output (below); ipldt-UCSF stays 0.1.0. A package installed from GitHub before this change reports 1.0.0 and
+computes with `lh.engine fft`, and every report records the engine it used. The validation records were computed with
+this code before its version number was raised: the one that names a version
+(`validation/results/from_ipl_contour_ceil_dt/summary.md`) says 1.0.0, and every record of configuration B names the
+engine (`lh_engine`: `ipl`).
+
+### 2026-12-10: IPL's own Laplace-Hamming arithmetic is the default; the default output changes
+
+This is the first change since the release that changes the default output. With it, the segmentation equals IPL's on
+all 137 validation scans, and so does every product downstream of it.
+
+- **New module `ipldt.laplace_hamming`**: IPL's `/fft_laplace_hamming` in IPL's own floating-point arithmetic (a radix-2
+  transform on float32 data with double-precision twiddle factors, passes along x, y, and z; float32 filter factors; the
+  cut-off from a float32 Nyquist frequency), derived from IPL's outputs alone: the filter's float exports on test
+  volumes, the statistics IPL prints in every processing log, and its help text. Its output equals IPL's float export
+  value for value on 42 volumes (54,517,867 values), and its minimum and maximum equal the values IPL printed for every
+  validation scan. It runs on the CPU (numba). The module docstring gives each step and the evidence for it.
+- **`lh.engine`** (`ipl`, the new default; `fft`, the `scipy.fft` path of every earlier release, in float32 or, with
+  `lh.dtype float64`, in double precision) and **`seg.supdim`** (`1 1 1`, no `/sup`, the default; `4 4 1` restricts the
+  thresholded image, before its components are labeled, to the volume without its border cut to a multiple of four
+  voxels along x and y, as an earlier version of the evaluation script does with
+  `/sup -supdim_numbers 4 4 1 -testoff_pixels 1`): 106 parameters. `seg.order gobj_first` with `seg.supdim 4,4,1`
+  reproduces that earlier script's segmentation, and `morphometry.tbth_grid tight` (with `morphometry.tbth_object
+  trab_seg`) its Tb.Th box, the trabecular segmentation's own bounding box; 54 of the radius and tibia scans of the
+  validation set, all ultradistal, were evaluated with it.
+- **The default output changes**: the library transform rounds differently from IPL, so with `lh.engine ipl` a few
+  voxels move across the threshold on some scans, and with them the segmentation, the maps, and the metrics. With
+  `lh.engine fft` and no other override, every output volume and every measured value is as before; the report lists
+  `lh.engine` as a value that differs from the validated defaults.
+- **Runs from before this change repeat as they were**: a complete parameter set without `lh.engine` (a run's
+  `<base>_parameters.json`, a report's `parameter_set`) is read with `lh.engine fft`, the arithmetic its run used, so
+  `ipldt-ucsf redo` and `--params` repeat that run, and a set with `lh.dtype float64` still loads; a report from before
+  the parameter model is redone with `fft` too. A partial parameter file keeps the new default.
+- **The report** names `seg.order gobj_first` with `seg.supdim 4 4 1` as the SEG assembly of an earlier version of IPL's
+  evaluation script, compared with IPL on the scans evaluated with it, not as an unvalidated departure, and
+  `morphometry.tbth_grid tight` in such a set as that script's Tb.Th box; either SEG value alone, or `tight` with
+  Script 32's assembly, is still a departure.
+- **The validation**: `validation/validate_dataset.py` now assembles each scan's SEG in the order its IPL processing log
+  records (`--seg-variant auto`, the default) with that script's `/sup` blocks (`--supdim auto`), and records the
+  engine (`variants.lh_engine`); `validation/validate_from_ipl_contour.py` (the patellae, all evaluated with Script 32)
+  gains `--lh-engine` and keeps Script 32's assembly. The records were rewritten with the shipped code.
+  Configuration B gives ipldt IPL's periosteal contour as its only image input; each radius and tibia scan runs with
+  its parameter set and with the settings of its script version, the assembly order and `/sup` blocks read from the
+  processing log stored with IPL's SEG and the Tb.Th box from the grid of IPL's TRAB_TH map (the two agree on every
+  scan), and the patellae with Script 32's. It is now identical to IPL on 137 of 137 scans at every
+  stage: the segmentation (0 of 4,641,837,424 voxels differ), the Tb.Th, Tb.Sp, 1/Tb.N, and Ct.Th maps (0 of
+  18,351,198,176), and the cortical pore map (0 of 4,775,892,520); BV/TV, Tb.Th, Tb.Sp, Tb.N, Ct.Th, and Ct.Po are
+  equal on 137 of 137. Before, with the library transform and one assembly order for every scan, the segmentation
+  differed on 91,763 voxels.
+- **The validation scripts check their settings**: `--lh-dtype float64`, an option of the `scipy.fft` path, selects
+  `--lh-engine fft` and is refused with `--lh-engine ipl`; a fixed `--supdim` must be three block numbers of at least
+  1; a `--seg-variant` that overrides the order read from the processing log keeps the detected order in the record
+  (`variants.seg_variant_detected`); `--resume` reuses a record only if it was computed with the same engine,
+  precision, padding, order rule, and `/sup` blocks; and `table.csv` and the run summaries give each scan's engine and
+  `/sup` blocks.
+- **The paper's figures and tables** follow: Figure 1 has no "differs" stage, Figure 4L shows configuration B per scan
+  and stage like 4F, Figure 5 and Supplementary Figure S1 show the identical case, Table S1 lists `lh.engine` and
+  `seg.supdim`, and the graphical abstract's tiles read 0 differing voxels in both configurations.
+- Tests: `tests/test_laplace_hamming_ipl.py` (23 tests; IPL's exports as digests in `tests/data/lh_ipl_golden.json`);
+  the tests that pin the `scipy.fft` path ask for `lh.engine fft`, and so does the test of a redo of a report from
+  before the parameter model. The suite collects 516 tests.
+
 ## ipldt 1.0.0 / ipldt-UCSF 0.1.0 (2026-09-27)
 
 First public release, accompanying the paper (to be submitted to JBMR Plus). The 2026-09-27 entries use the current

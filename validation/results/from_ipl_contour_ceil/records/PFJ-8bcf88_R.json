@@ -2,11 +2,11 @@
  "subject": "PFJ-8bcf88_R",
  "base": "X4891377",
  "timings": {
-  "read": 0.22960805892944336,
-  "step1": 6.900866508483887,
-  "render": 3.294280767440796,
-  "seg": 5.689289808273315,
-  "total": 16.119053602218628
+  "read": 0.18304848670959473,
+  "step1": 5.941503286361694,
+  "render": 2.999727964401245,
+  "seg": 5.3479509353637695,
+  "total": 14.472230672836304
  },
  "grey": {
   "grid": [
@@ -590,7 +590,7 @@
   }
  },
  "seg": {
-  "lh_voxels": 12941203,
+  "lh_voxels": 12941201,
   "overlap": 23,
   "seg_box": [
    [
@@ -610,13 +610,15 @@
    0.06069643050432205
   ],
   "lh_pad_offset": "ceil",
+  "lh_dtype": "float32",
+  "lh_engine": "ipl",
   "SEG": {
    "voxels_ours": 10190629,
    "voxels_ipl": 10190629,
-   "mismatches": 2,
-   "ours_only": 1,
-   "ipl_only": 1,
-   "dice": 0.9999999018706304,
+   "mismatches": 0,
+   "ours_only": 0,
+   "ipl_only": 0,
+   "dice": 1.0,
    "grid_ours": [
     [
      736,
@@ -643,29 +645,15 @@
    ],
    "grids_equal": true,
    "union_voxels": 32395776,
-   "where": [
-    [
-     1017,
-     131,
-     17,
-     1
-    ],
-    [
-     1320,
-     57,
-     130,
-     -1
-    ]
-   ],
    "label_mismatches": 0
   },
   "TRAB_SEG": {
-   "voxels_ours": 4182706,
+   "voxels_ours": 4182705,
    "voxels_ipl": 4182705,
-   "mismatches": 1,
-   "ours_only": 1,
+   "mismatches": 0,
+   "ours_only": 0,
    "ipl_only": 0,
-   "dice": 0.9999998804601471,
+   "dice": 1.0,
    "grid_ours": [
     [
      736,
@@ -691,23 +679,15 @@
     ]
    ],
    "grids_equal": true,
-   "union_voxels": 32395776,
-   "where": [
-    [
-     1017,
-     131,
-     17,
-     1
-    ]
-   ]
+   "union_voxels": 32395776
   },
   "CORT_SEG": {
-   "voxels_ours": 6007946,
+   "voxels_ours": 6007947,
    "voxels_ipl": 6007947,
-   "mismatches": 1,
+   "mismatches": 0,
    "ours_only": 0,
-   "ipl_only": 1,
-   "dice": 0.9999999167768887,
+   "ipl_only": 0,
+   "dice": 1.0,
    "grid_ours": [
     [
      736,
@@ -733,15 +713,7 @@
     ]
    ],
    "grids_equal": true,
-   "union_voxels": 32395776,
-   "where": [
-    [
-     1320,
-     57,
-     130,
-     -1
-    ]
-   ]
+   "union_voxels": 32395776
   }
  },
  "ipl_log": null

@@ -2,7 +2,9 @@
 batch, the single ipldt commands).
 
 EVERY TUNABLE VALUE OF EVERY STAGE IS A PARAMETER, AND THE DEFAULTS ARE THE VALIDATED IPL CONFIGURATION.  With no
-override the workflows compute exactly what they computed before this module existed, voxel for voxel: the Script 32
+override but lh.engine fft the workflows compute exactly what they computed before this module existed, voxel for
+voxel (the default since 2026-12-10, lh.engine ipl, is IPL's own Laplace-Hamming arithmetic, which moves a few voxels
+across the threshold on some scans relative to that output): the Script 32
 (tibia) / Script 33 (radius) presets of STEP 1, the Laplace-Hamming variant of Script 32 STEP 2 with IPL's padding
 ('ceil', test run 21), the SEG assembly of Script 32 lines 407-472, the dt parameters of Script 32 and the render-grid
 rule of the pore cascade.  TWO DEFAULTS DEPART FROM IPL'S EVALUATION ON PURPOSE, and for each the value compared with
@@ -86,6 +88,13 @@ VALIDATED_SCOPE = (f"the IPL-derived stages ({IPL_STAGES_TEXT}) were validated a
 # IPL used.  A set that holds IPL's value is IPL's own choice there (listed in non_default when it is not the
 # workflow's default, but not a departure from the validated configuration); a set that holds the other value says so.
 IPL_CHOICE = {"morphometry.tbth_object": "trab_seg", "seg.periosteal_mask": "rendered"}
+# The SEG assembly of an earlier version of IPL's evaluation script (the components labeled before any contour is
+# applied, within the /sup -supdim_numbers 4 4 1 block) and its Tb.Th box (TRAB_SEG's own bounding box,
+# morphometry.tbth_grid tight): compared with IPL on the 54 radius / tibia scans of the validation set evaluated
+# with that script.  A set holding both SEG values is named as that in the statement, and so is tbth_grid tight
+# in such a set (tight with Script 32's SEG assembly was never compared with IPL).
+EARLIER_SCRIPT_SEG = {"seg.order": "gobj_first", "seg.supdim": (4, 4, 1)}
+EARLIER_SCRIPT_TBTH = {"morphometry.tbth_grid": "tight"}
 DEPARTURE = {
     "morphometry.tbth_object": ("Tb.Th is taken on the whole SEG (morphometry.tbth_object seg, the workflows' definition; "
                                 "the Tb.Th compared with IPL is IPL's own, on TRAB_SEG: trab_seg)"),
@@ -169,7 +178,8 @@ class LHParams:
     upper_permille: float = 1000.0
     el_size_mm: Any = None              # None = the AIM header's (x, y, z) element sizes; a scalar or an (x, y, z) triple
     pad_offset: str = _engine.LH_PAD_OFFSET
-    dtype: str = _engine.LH_DTYPE
+    dtype: str = _engine.LH_DTYPE        # float32 | float64 (engine fft only)
+    engine: str = _engine.LH_ENGINE      # ipl = IPL's own arithmetic (ipldt.laplace_hamming) | fft = scipy.fft
     border: str = "duplicate"           # the 1-voxel greyscale border: duplicate | none | zero
 
     @property
@@ -200,6 +210,7 @@ class SegParams:
     peel_cort: int = 0
     peel_trab: int = 0
     order: str = "periosteal_first"     # periosteal_first (Script 32 / the 2024 script) | gobj_first (the 2022 script)
+    supdim: tuple = tuple(_engine.SEG_SUPDIM)   # /sup -supdim_numbers (x y z): 1 1 1 = none | 4 4 1 (the 2022 script)
     trab_seg_mask: str = "gobj"         # gobj = TRAB_SEG cut to the trabecular contour | none (the crop not applied)
     value_cort: int = _engine.SEG_VALUE_CORT
     value_trab: int = _engine.SEG_VALUE_TRAB
@@ -340,7 +351,11 @@ SCHEMA_SPECS = {
         "el_size_mm": _S("el", "element sizes of the filter (mm): None = the AIM header's (x, y, z); a scalar or a triple", "AIM header el_size"),
         "pad_offset": _S("choice", "power-of-two mirror padding offset (ceil = IPL's rule)", "D3P_FFT_AdjustDimensionsMirror",
                          choices=_engine.LH_PAD_OFFSETS),
-        "dtype": _S("choice", "FFT / filter arithmetic", "", choices=_engine.LH_DTYPES),
+        "dtype": _S("choice", "precision of engine fft (float64 = the same operations in double precision); engine ipl "
+                    "is float32 only", "", choices=_engine.LH_DTYPES),
+        "engine": _S("choice", "arithmetic of the filter: ipl = IPL's own (radix-2 float32 transform; equals IPL's float "
+                     "output) | fft = scipy.fft (the arithmetic before 2026-12-10)", "/fft_laplace_hamming",
+                     choices=_engine.LH_ENGINES),
         "border": _S("choice", "the greyscale border before the filter: duplicate (Script 32) | none (the 2024 diaphyseal run) | zero",
                      "/bounding_box_cut -border 1 + /fill_offset_duplicate", choices=_engine.LH_BORDERS),
     },
@@ -354,8 +369,14 @@ SCHEMA_SPECS = {
         "peel_periosteal": _S("int", "peel of the periosteal mask", "/gobj_maskaimpeel_ow -peel_iter", lo=0),
         "peel_cort": _S("int", "peel of the cortical contour mask", "/gobj_maskaimpeel_ow -peel_iter", lo=0),
         "peel_trab": _S("int", "peel of the trabecular contour mask", "/gobj_maskaimpeel_ow -peel_iter", lo=0),
-        "order": _S("choice", "periosteal_first (Script 32) | gobj_first (label the whole thresholded volume first, the 2022 script)", "",
+        "order": _S("choice", "periosteal_first (Script 32) | gobj_first (label the thresholded volume before any contour is "
+                    "applied: an earlier version of the evaluation script, with seg.supdim 4 4 1 and "
+                    "morphometry.tbth_grid tight)", "",
                     choices=("periosteal_first", "gobj_first")),
+        "supdim": _S("int3", "/sup block numbers before the assembly (x y z): 1 1 1 = no /sup (Script 32) | 4 4 1 = an "
+                     "earlier version of the evaluation script, with seg.order gobj_first (the labelling sees the box "
+                     "without its border, cut to a multiple of 4 along x and y)",
+                     "/sup -supdim_numbers", verified=((1, 1, 1), (4, 4, 1))),
         "trab_seg_mask": _S("choice", "gobj = TRAB_SEG cut to the trabecular contour | none", "/gobj_maskaimpeel_ow (trab)", choices=("gobj", "none")),
         "value_cort": _S("int", "SEG label of cortical bone", "/set_value", lo=1, hi=255),
         "value_trab": _S("int", "SEG label of trabecular bone", "/set_value", lo=1, hi=255),
@@ -372,7 +393,8 @@ SCHEMA_SPECS = {
     "morphometry": {
         "tbth_object": _S("choice", "Tb.Th object: seg = the whole SEG (TRAB_TH) | trab_seg (Scripts 32/33/34, TRAB_TH_old)",
                           "/dt_thickness -input", choices=("seg", "trab_seg")),
-        "tbth_grid": _S("choice", "grid of Tb.Th with trab_seg: seg = the SEG box | tight = TRAB_SEG's own box", "/bounding_box_cut",
+        "tbth_grid": _S("choice", "grid of Tb.Th with trab_seg: seg = the SEG box | tight = TRAB_SEG's own box (an earlier "
+                        "version of the evaluation script)", "/bounding_box_cut",
                         choices=("seg", "tight")),
         "ctth_object": _S("choice", "Ct.Th object: cort_mask (STEP 1's CORT_MASK) | periosteal_minus_trab (rendered periosteal - "
                           "rendered trabecular contour, the Script 32 STEP 2/3 and Script 34 derivation)", "/dt_thickness -input",
@@ -672,11 +694,15 @@ def read_params(data, path=None):
     """A parameter mapping (a file's JSON content) -> ParamsFile.  A complete set is read as its preset plus the
     values that differ from the defaults of that preset and of the workflow that wrote it (so it is neutral: it
     carries neither the preset over an explicit site nor a workflow's own defaults into the other workflow);
-    anything else is a mapping of the values to change."""
+    anything else is a mapping of the values to change.  A complete set without lh.engine was written before that
+    parameter existed (2026-12-10), by a run computed with the scipy.fft arithmetic: it is read with lh.engine 'fft', so
+    that it still repeats its run (and a set with lh.dtype float64 still loads)."""
     meta = complete_set_block(data)
     if meta is None:
         return ParamsFile(overrides=_checked(data), path=path)
     flat = _checked(meta["values"])
+    if "lh.engine" not in flat:      # written before 2026-12-10: computed with the scipy.fft path (lh.engine fft)
+        flat["lh.engine"] = "fft"
     preset = meta.get("preset") if meta.get("preset") in SITES else (meta.get("site") if meta.get("site") in SITES else None)
     if preset is None:
         s = site_of(Parameters.defaults("tibia").override(flat).step1)
@@ -849,6 +875,11 @@ class Parameters:
             errs.append("morphometry.maps is empty")
         if self.seg.value_cort == self.seg.value_trab:
             errs.append("seg.value_cort and seg.value_trab must differ")
+        if lh.engine == "ipl" and lh.dtype != "float32":
+            errs.append(f"lh.dtype {lh.dtype!r} applies to lh.engine 'fft' only (lh.engine 'ipl' is IPL's own float32 "
+                        f"arithmetic): set lh.engine=fft as well")
+        if any(int(b) < 1 for b in self.seg.supdim):
+            errs.append(f"seg.supdim must hold three block numbers >= 1, got {_fmt(self.seg.supdim)}")
         if errs:
             raise ParameterError("; ".join(errs))
         return self
@@ -1051,11 +1082,19 @@ def statement(non_default, preset="tibia", steps=None, values=None):
     known = values is not None
     vals = dict(values) if known else Parameters.defaults(preset if preset in SITES else "tibia").flat()
     ipl = [n for n in non_default if known and n in IPL_CHOICE and vals.get(n) == IPL_CHOICE[n]]
+    earlier = known and all((tuple(int(x) for x in vals.get(k)) if isinstance(vals.get(k), (list, tuple)) else vals.get(k))
+                            == v for k, v in EARLIER_SCRIPT_SEG.items())
+    ipl += [n for n in non_default if earlier and n in EARLIER_SCRIPT_SEG]
+    ipl += [n for n in non_default if earlier and n in EARLIER_SCRIPT_TBTH and vals.get(n) == EARLIER_SCRIPT_TBTH[n]]
     other = [n for n in non_default if n not in ipl]
     dep = [DEPARTURE[n] for n, v in IPL_CHOICE.items()
            if (known or n not in non_default) and vals.get(n) not in (None, v)
            and (n != "morphometry.tbth_object" or "TRAB_TH" in (vals.get("morphometry.maps") or MAP_NAMES))]
-    listed = ", ".join(f"{n} ({_fmt(vals.get(n))}: IPL's own choice, the one compared with IPL)" if n in ipl else n
+    listed = ", ".join((f"{n} ({_fmt(vals.get(n))}: the SEG assembly of an earlier version of IPL's evaluation script, "
+                        "compared with IPL on the scans evaluated with it)" if n in EARLIER_SCRIPT_SEG else
+                        f"{n} ({_fmt(vals.get(n))}: the Tb.Th box of an earlier version of IPL's evaluation script, "
+                        "compared with IPL on the scans evaluated with it)" if n in EARLIER_SCRIPT_TBTH else
+                        f"{n} ({_fmt(vals.get(n))}: IPL's own choice, the one compared with IPL)") if n in ipl else n
                        for n in non_default)
     if not non_default:
         head = (f"the validated IPL defaults ({script} preset): every value of the IPL-derived stages ({IPL_STAGES_TEXT}) "

@@ -139,6 +139,13 @@ assert set(pat_B_seg) == set(pat_B_dt)
 assert len(pat_A_means) == 21 and len(pat_A_recs) == 105
 assert all(r["variants"]["lh_pad_offset"] == "ceil" and r["variants"]["lh_dtype"] == "float32" for r in oslh.values())
 assert all(r["seg"]["lh_pad_offset"] == "ceil" and r["seg"]["lh_dtype"] == "float32" for r in pat_B_dt.values())
+# (2026-12-10) the shipped Laplace-Hamming arithmetic, and each scan's own SEG assembly order (the one its proclog shows)
+if ARGS.vset == "137":
+    assert all(r["variants"].get("lh_engine") == "ipl" for r in oslh.values())
+    assert all(r["seg"].get("lh_engine") == "ipl" for r in pat_B_dt.values())
+    assert all(r["seg_variant_used"]["value"] == r["seg_variant_used"]["proclog"] for r in oslh.values())
+    assert all(tuple(r["seg_variant_used"]["supdim"]) == ((4, 4, 1) if r["seg_variant_used"]["value"] == "gobj_first" else (1, 1, 1))
+               for r in oslh.values())
 # the dt-inclusive run's STEP 1 / contour / SEG stage must equal the SEG-only ceil run it supersedes
 assert set(pat_B_xc) == set(pat_B_dt)
 for _k in pat_B_dt:
@@ -274,8 +281,8 @@ def cohort_section():
     for name, d in SRC_OSLH_DIRS.items():
         put(f"cohort.oslh.source.{name}.n", n_src[name], d + "/*.json",
             note={OSLH_AUTO: "63 radius / tibia measurements at IPL's automatic evaluation run (recovered from the scanner's "
-                             "version history where the delivered evaluation had later been corrected), run with the shipped SEG assembly order (periosteal_first on every scan), the pore cascade, and configuration A reading IPL's own TRAB_SEG file",
-                  OSLH_NOEDIT: "diaphyseal measurements whose delivered evaluation is the automatic one (staged from each run's own files: validation/stage_noedit_set.py)"}[name])
+                             "version history where the delivered evaluation had later been corrected), run with the shipped SEG assembly order (each scan's own: gobj_first with the /sup 4 4 1 block support where the scan's processing log shows the earlier version of the evaluation script, periosteal_first elsewhere) and the shipped Laplace-Hamming arithmetic, the pore cascade, and configuration A reading IPL's own TRAB_SEG file",
+                  OSLH_NOEDIT: "diaphyseal measurements whose delivered evaluation is the automatic one (staged from each run's own files: validation/stage_noedit_set.py), re-run 2026-12-10 with the shipped code"}[name])
     cnt = Counter(oslh_site.values())
     for s in SITES:
         put(f"cohort.site.{skey(s)}.n", cnt[s], S)
@@ -588,7 +595,7 @@ def config_B_section():
     # timings: one dt-inclusive run (read, step1, render, seg, dt); 'total' keeps its v1 meaning (read + step1 + render + seg, no dt)
     for st in ("read", "step1", "render", "seg"):
         t = [pat_B_seg[k]["timings"][st] for k in PAT_SUBJECTS]
-        put(f"B.patella.time_s.{st}.median", float(statistics.median(t)), S + f" timings.{st}", "s", note="dt-inclusive run of 2026-09-18 under the shipped engine (GPU)")
+        put(f"B.patella.time_s.{st}.median", float(statistics.median(t)), S + f" timings.{st}", "s", note="dt-inclusive run of 2026-12-10/11 with the shipped code (lh.engine ipl; GPU)")
         put(f"B.patella.time_s.{st}.min", min(t), S + f" timings.{st}", "s")
         put(f"B.patella.time_s.{st}.max", max(t), S + f" timings.{st}", "s")
     t = [sum(pat_B_seg[k]["timings"][st] for st in ("read", "step1", "render", "seg")) for k in PAT_SUBJECTS]
@@ -598,11 +605,11 @@ def config_B_section():
     Sd = SRC_PAT_B_DT + "/*.json"
     for st in ("dt", "total"):
         t = [pat_B_dt[k]["timings"][st] for k in PAT_SUBJECTS]
-        put(f"B.patella.time_s.dt_run.{st}.median", float(statistics.median(t)), Sd + f" timings.{st}", "s", note="dt-inclusive run of 2026-09-18 under the shipped engine (five maps, GPU); 'total' includes read, step1, render, seg, dt")
+        put(f"B.patella.time_s.dt_run.{st}.median", float(statistics.median(t)), Sd + f" timings.{st}", "s", note="dt-inclusive run of 2026-12-10/11 with the shipped code (lh.engine ipl; five maps, GPU); 'total' includes read, step1, render, seg, dt")
         put(f"B.patella.time_s.dt_run.{st}.min", min(t), Sd + f" timings.{st}", "s")
         put(f"B.patella.time_s.dt_run.{st}.max", max(t), Sd + f" timings.{st}", "s")
-    # ---- patella B maps: the dt-inclusive run under the shipped engine (LH pad offset 'ceil', float32)
-    PROV = "dt-inclusive patella run of 2026-09-18 under the shipped engine (LH pad offset 'ceil', float32; SEG 50 voxels); the same run supplies the SEG stage above"
+    # ---- patella B maps: the dt-inclusive run under the shipped engine (IPL's own Laplace-Hamming arithmetic)
+    PROV = "dt-inclusive patella run of 2026-12-10 under the shipped engine (IPL's own Laplace-Hamming arithmetic, lh.engine 'ipl'; pad offset 'ceil'); the same run supplies the SEG stage above"
     for mk, rk in MAP_KEYS_B_PAT.items():
         items = [pat_B_dt[k]["maps"][rk] for k in PAT_SUBJECTS]
         map_agg(items, Sd + f" maps.{rk}", f"B.patella.map.{mk}", note=PROV)
@@ -631,14 +638,17 @@ def config_B_section():
     seg_agg(items, So + " B.seg.SEG", "B.oslh.SEG", list(oslh))
     put("B.oslh.SEG.label_mismatches", sum(i.get("label_mismatches", 0) for i in items), So + " B.seg.SEG.label_mismatches", "voxels")
     per = sorted(((oslh[k]["B"]["seg"]["SEG"]["mismatches"], k) for k in oslh), reverse=True)
-    top3 = per[:3]
-    put("B.oslh.SEG.top3_scans", [dict(id=k, site=oslh_site[k], mismatches=m) for m, k in top3], So + " B.seg.SEG (three largest)")
-    put("B.oslh.SEG.top3_mismatches", sum(m for m, _ in top3), So + " B.seg.SEG", "voxels")
-    put("B.oslh.SEG.top3_share_pct", 100.0 * sum(m for m, _ in top3) / sum(i["mismatches"] for i in items), So + " B.seg.SEG", "%")
-    put("B.oslh.SEG.without_top3.mismatches", sum(i["mismatches"] for i in items) - sum(m for m, _ in top3), So + " B.seg.SEG", "voxels", note=f"the remaining {len(per) - 3} scans")
-    put("B.oslh.SEG.without_top3.n_scans", len(per) - 3, So + " B.seg.SEG")
-    put("B.oslh.SEG.without_top3.per_scan_max", per[3][0], So + " B.seg.SEG", "voxels")
-    put("B.oslh.SEG.without_top3.per_scan_median", float(statistics.median(m for m, _ in per[3:])), So + " B.seg.SEG", "voxels")
+    # the three largest SEG differences and the rest: meaningful only when a voxel differs (none does since the
+    # 2026-12-10 re-run with IPL's own Laplace-Hamming arithmetic and each scan's own assembly order)
+    if sum(m for m, _ in per) > 0:
+        top3 = per[:3]
+        put("B.oslh.SEG.top3_scans", [dict(id=k, site=oslh_site[k], mismatches=m) for m, k in top3], So + " B.seg.SEG (three largest)")
+        put("B.oslh.SEG.top3_mismatches", sum(m for m, _ in top3), So + " B.seg.SEG", "voxels")
+        put("B.oslh.SEG.top3_share_pct", 100.0 * sum(m for m, _ in top3) / sum(i["mismatches"] for i in items), So + " B.seg.SEG", "%")
+        put("B.oslh.SEG.without_top3.mismatches", sum(i["mismatches"] for i in items) - sum(m for m, _ in top3), So + " B.seg.SEG", "voxels", note=f"the remaining {len(per) - 3} scans")
+        put("B.oslh.SEG.without_top3.n_scans", len(per) - 3, So + " B.seg.SEG")
+        put("B.oslh.SEG.without_top3.per_scan_max", per[3][0], So + " B.seg.SEG", "voxels")
+        put("B.oslh.SEG.without_top3.per_scan_median", float(statistics.median(m for m, _ in per[3:])), So + " B.seg.SEG", "voxels")
     for g, members in SITE_GROUPS.items():
         its = [oslh[k]["B"]["seg"]["SEG"] for k in oslh if oslh_site[k] in members]
         seg_agg(its, So + f" B.seg.SEG (bone_key {site_members_label(members)})", f"B.site.{skey(g)}.SEG", [k for k in oslh if oslh_site[k] in members])
@@ -829,13 +839,18 @@ def parameters_section():
         "ipldt/ipl_ops.py docstrings; ipldt/ormir.py step3_trab_cort_seg docstring")
     put("params.step1.n_ipl_commands", 36, "ipldt/step1.py module docstring (36 IPL commands, 30 volume stages 00..29)")
     put("params.contour.command", "/togobj_from_aim -curvature_smooth 1 followed by /gobj_to_aim (rasterization); slice-wise chain smoothing, 4-connected fill", "ipldt/contour/render.py, smooth.py")
-    LH = "ipldt/ormir.py constants (LP_CUT_OFF_FREQ, LAPLACE_EPS, HAMMING_AMP, NORM_MAX_VALUE, LH_THRESHOLD, CC_MIN_VOXELS_*, SEG_VALUE_*, LH_PAD_OFFSET, LH_DTYPE)"
+    LH = "ipldt/ormir.py constants (LP_CUT_OFF_FREQ, LAPLACE_EPS, HAMMING_AMP, NORM_MAX_VALUE, LH_THRESHOLD, CC_MIN_VOXELS_*, SEG_VALUE_*, LH_PAD_OFFSET, LH_ENGINE, LH_DTYPE); ipldt/laplace_hamming.py"
     lh = OrderedDict(lp_cut_off_freq=0.3, laplace_eps=0.45, hamming_amp=1.0, window="Hann (amp 1: (1 - A/2) + (A/2) cos)", norm_max=200000.0, short_max=32767,
                      threshold_permille_lower=475, threshold_permille_upper=1000, threshold_native_lower=15564, threshold_native_upper=32767,
                      cc_min_voxels_cort=35, cc_min_voxels_trab=70, seg_value_cort=127, seg_value_trab=126, border="1-voxel duplicated border (bounding_box_cut -border 1, offset_add, fill_offset_duplicate)",
                      pad_rule="next power of two per axis, edge-exclusive mirror ('reflect'); when the pad is odd the extra voxel goes BEFORE the data (LH_PAD_OFFSET = 'ceil')",
-                     fft_dtype="float32 (LH_DTYPE; float64 opt-in)", short_conversion="trunc(float32(f) * float32(32767 / 200000)) after clipping",
-                     cut_off_physical="0.3 / el_z cycles per mm (per-axis header element sizes)")
+                     engine="IPL's own arithmetic (LH_ENGINE = 'ipl', ipldt/laplace_hamming.py): radix-2 decimation-in-time transform on float32 data "
+                            "with double-precision twiddle factors, passes x, y, z, on the CPU; SciPy's FFT ('fft') is an opt-in",
+                     fft_dtype="float32 ('ipl'); 'fft': float32 (LH_DTYPE) or float64", short_conversion="trunc(float32(f) * float32(32767 / 200000)) after clipping",
+                     cut_off_physical="0.3 / el_z cycles per mm (per-axis header element sizes)",
+                     cut_off_float32="float32(float32(0.3) * float32(1 / el_z)) (the 'ipl' engine)",
+                     seg_order="each scan's own: periosteal_first (Script 32) or gobj_first (the earlier version of the evaluation script: components labeled before the "
+                               "contour masks, on the thresholded image cut to the /sup -supdim_numbers 4 4 1 -testoff_pixels 1 block support)")
     for k, v in lh.items():
         put(f"params.lh.{k}", v, LH)
     DT = "ipldt/ormir.py DTParams (IPL_SCRIPT32); ipldt/core.py module docstring"
@@ -860,10 +875,10 @@ def parameters_section():
 
 
 def software_section():
-    put("software.ipldt.version", "1.0.0", "ipldt/__init__.py (__version__); pyproject.toml")
+    put("software.ipldt.version", "1.0.1", "ipldt/__init__.py (__version__); pyproject.toml")
     put("software.ipldt_ucsf.version", "0.1.0", "ipldt_ucsf/__init__.py (__version__); README.md")
     put("software.ormir_xct.version", "1.1.0", "installed package in the ormir env (ormir_xct.__version__)")
-    put("software.tests.collected_total", 493, "pytest --collect-only -q tests of the public tree (2026-12-06; includes the GPU fix's tests)")
+    put("software.tests.collected_total", 516, "pytest --collect-only -q tests of the public tree (2026-12-11, as staged; includes the GPU fix's and the Laplace-Hamming engine's tests)")
     put("software.tests.gpu_cpu_identity", 26, "pytest --collect-only tests/test_gpu_cpu.py (26 of the 43 collected together with test_ridge_precision.py's 17; 2026-09-18)",
         note="tests/test_gpu_cpu.py: 'GPU (CuPy) and CPU backends must be bit-identical: maps, centres and reports, for all three functions, all three diameter versions, with and without a gobj, and across assign_epsilon'; the GPU tests skip without CUDA")
     put("software.tests.ridge_precision", 17, "pytest --collect-only tests/test_ridge_precision.py (2026-09-18)", note="float64 ridge test against a 60-digit decimal reference, CPU and GPU bit identity")
@@ -880,7 +895,31 @@ def software_section():
         "tests/", note="all cohort runs in the records used backend 'gpu' (dt_backend / backend fields); the CPU-vs-GPU identity is established by the test suite on phantoms, not by a second cohort run")
     put("software.backends", "GPU: CuPy (ridge test and sphere drawing kernels); CPU: numpy + numba (the vector-distance sweep is numba on both)", "ipldt/gpu.py, ipldt/field.py")
     put("software.records_backend", "gpu", f"dt_backend of all {N_OSLH} radius/tibia and 21 patella-B records; backend of all 105 patella-A records")
-    put("software.lh_engine_state", "pad offset 'ceil' + float32 (the shipped engine) in every configuration-B number of this sheet (B.patella.*, B.oslh.*, metrics.B.*)", "records variants.lh_pad_offset / seg.lh_pad_offset")
+    put("software.lh_engine_state", "IPL's own Laplace-Hamming arithmetic (lh.engine 'ipl', pad offset 'ceil'; the shipped engine) in every configuration-B number of this sheet (B.patella.*, B.oslh.*, metrics.B.*)", "records variants.lh_engine / seg.lh_engine")
+    for v in ("periosteal_first", "gobj_first"):
+        put(f"software.seg_order.oslh.{v}.n", sum(r["seg_variant_used"]["value"] == v for r in oslh.values()),
+            "radius/tibia records seg_variant_used.value (= the order the scan's own proclog shows)",
+            note="gobj_first with the /sup 4 4 1 block support (the earlier version of the evaluation script)" if v == "gobj_first" else "Script 32")
+    # (2026-12-11) the scans that entered no step of the derivation (Discussion): the radius / tibia scans of the current
+    # script, less the diaphyseal tibia of the pore-cascade derivation (the other pore-cascade tibia is one of the 54)
+    n_cur = sum(r["seg_variant_used"]["value"] == "periosteal_first" for r in oslh.values())
+    put("cohort.independent_of_derivation.n", n_cur - 1,
+        "radius/tibia records with seg_variant_used.value periosteal_first, less the diaphyseal tibia of the pore-cascade "
+        "derivation (docs/figures.md, Figure D9I); the patellae, the 54 scans of the earlier script version, and both "
+        "pore-cascade tibiae entered the derivation (docs/derivation.md)",
+        note="every configuration-A and configuration-B product of these scans is identical to IPL's, as on all 137")
+    # (2026-12-11) the derivation checks the paper states (Section 2.4), from the derivation's own outputs
+    put("software.lh_engine.float_exports", OrderedDict(volumes=42, values=54517867, differing=0),
+        "IPL's float /fft_laplace_hamming exports (synthetic phantoms, blocks of one patella scan, that scan's whole volume) "
+        "compared value for value with ipldt.laplace_hamming (2026-12-10); docs/derivation.md")
+    put("software.lh_engine.log_extremes", OrderedDict(scans=138, min_equal=138, max_equal=138),
+        "the filter minimum and maximum IPL prints in the processing log of each validation scan (the 137 counted and "
+        "the excluded one) against ipldt.laplace_hamming (2026-12-10); docs/derivation.md")
+    put("software.seg_earlier_script.labeling_count", OrderedDict(scans=54, equal=54),
+        "the number of voxels entering the component labeling that IPL's processing log reports (max_nr) against the "
+        "thresholded voxels in the /sup -supdim_numbers 4 4 1 block, on the 54 scans evaluated with the earlier version of "
+        "the evaluation script (2026-12-10); docs/derivation.md")
+    put("software.seg_order.patella.periosteal_first.n", len(pat_B_dt), "patella-B records (ormir.ipl_seg_assembly default order)")
     put("software.outputs", "report JSON/CSV; masks and maps as NIfTI or AIM; Slicer-ready labelmaps (.seg.nrrd); manual-correction re-entry (ipldt_ucsf.redo, Script-34 REDO semantics)",
         "README.md; ipldt/ormir.py run_pipeline and ipldt_ucsf/stages.py write_volumes (NIfTI or AIM: --map-format of ipldt-pipeline and ipldt-ucsf, the pore map included; ipldt-UCSF adds the Slicer files and the redo)")
 
@@ -956,8 +995,8 @@ def write_facts_md(gap_list):
     A("")
     A("**Sources.** Patella configuration A: `validation/results/records.json` (105 = 21 subjects x 5 maps), `validation/results/sample_means.csv` and, for BV/TV, "
       "`validation/results/patella_bvtv_A/records.json` (`validation/patella_bvtv_A.py`: the ratio on IPL's SEG and IPL's rendered trabecular contour, with IPL's printed sheet value beside it). "
-      "Patella configuration B, every stage (STEP 1, contours, SEG, dt maps, metrics, BV/TV): `validation/results/from_ipl_contour_ceil_dt/records/*.json`, the dt-inclusive run of 2026-09-18 "
-      "under the shipped engine (LH pad offset 'ceil', float32); its SEG stage is asserted identical to the SEG-only run `validation/results/from_ipl_contour_ceil/records/*.json`. "
+      "Patella configuration B, every stage (STEP 1, contours, SEG, dt maps, metrics, BV/TV): `validation/results/from_ipl_contour_ceil_dt/records/*.json`, the dt-inclusive run of 2026-12-10 "
+      "under the shipped engine (IPL's own Laplace-Hamming arithmetic); its SEG stage is asserted identical to the SEG-only run `validation/results/from_ipl_contour_ceil/records/*.json`. "
       "Radius/tibia, A and B: " + " and ".join(f"`{d}/*.json` ({OSLH_EXPECT[n]} files, {Counter(oslh_src[k] for k in oslh)[n]} counted)" for n, d in SRC_OSLH_DIRS.items())
       + f" matching `^[A-Za-z]+_[A-Za-z]+_\\d+\\.json$`; `{', '.join(sorted(OSLH_DROP))}` is not used; n = {N_OSLH}. Study names: `{SRC_STUDY_TABLE}` and meta.study_label. "
       "Parameters: `ipldt/step1.py`, `ipldt/ormir.py`, `ipldt/core.py`.")
@@ -1065,10 +1104,13 @@ def write_facts_md(gap_list):
                      f"{fv(p + '.dice.ge_0_9999')}/{fv(p + '.n_scans')}", fv(p + ".mismatch_ppm", 3), p + ".*"])
     A(md_table(["cohort", "exact", "mismatching voxels", "ours only", "IPL only", "per scan min / median / max", "min Dice", "median Dice", "Dice >= 0.9999", "per million", "key"], rows))
     A("")
-    t3 = F["B.oslh.SEG.top3_scans"]["value"]
-    t3s = ", ".join("{} {} {:,d}".format(d["id"], d["site"], d["mismatches"]) for d in t3)
-    A(f"- Radius/tibia: the three scans with the largest SEG residual carry {fv('B.oslh.SEG.top3_mismatches')} voxels = {fv('B.oslh.SEG.top3_share_pct', 1)} % of the total "
-      f"({t3s}); the other {fv('B.oslh.SEG.without_top3.n_scans')} scans total {fv('B.oslh.SEG.without_top3.mismatches')} voxels (median {fv('B.oslh.SEG.without_top3.per_scan_median')}, max {fv('B.oslh.SEG.without_top3.per_scan_max')}) (`B.oslh.SEG.top3_*`, `B.oslh.SEG.without_top3.*`).")
+    if "B.oslh.SEG.top3_scans" in F:
+        t3 = F["B.oslh.SEG.top3_scans"]["value"]
+        t3s = ", ".join("{} {} {:,d}".format(d["id"], d["site"], d["mismatches"]) for d in t3)
+        A(f"- Radius/tibia: the three scans with the largest SEG residual carry {fv('B.oslh.SEG.top3_mismatches')} voxels = {fv('B.oslh.SEG.top3_share_pct', 1)} % of the total "
+          f"({t3s}); the other {fv('B.oslh.SEG.without_top3.n_scans')} scans total {fv('B.oslh.SEG.without_top3.mismatches')} voxels (median {fv('B.oslh.SEG.without_top3.per_scan_median')}, max {fv('B.oslh.SEG.without_top3.per_scan_max')}) (`B.oslh.SEG.top3_*`, `B.oslh.SEG.without_top3.*`).")
+    else:
+        A(f"- Radius/tibia: no SEG voxel differs on any of the {N_OSLH} scans (the `B.oslh.SEG.top3_*` keys are written only when one does).")
     A(f"- Scans with <= 10 / <= 100 / <= 1,000 differing SEG voxels, pooled: {fv('B.pooled.SEG.per_scan.le_10')} / {fv('B.pooled.SEG.per_scan.le_100')} / {fv('B.pooled.SEG.per_scan.le_1000')} of {N} (`B.pooled.SEG.per_scan.le_*`).")
     A(f"- Label mismatches (set in both, different label): patella {fv('B.patella.SEG.label_mismatches')}, radius/tibia {fv('B.oslh.SEG.label_mismatches')}.")
     A(f"- Patella TRAB_SEG: {fv('B.patella.TRAB_SEG.mismatches')} voxels ({fv('B.patella.TRAB_SEG.ours_only')} ours only / {fv('B.patella.TRAB_SEG.ipl_only')} IPL only), exact {fv('B.patella.TRAB_SEG.exact_scans')}/21, min Dice {fv('B.patella.TRAB_SEG.dice.min')}; "
@@ -1247,7 +1289,9 @@ def headline_lines():
     H.append(f"Configuration A, BV/TV, n = {fv('metrics.A.pooled.BVTV.n')}: identical values on {fv('metrics.A.pooled.BVTV.exact')}/{fv('metrics.A.pooled.BVTV.n')} (the ratio on IPL's SEG and rendered contour; patella sheet values equal the rounded ratio on {fv('A.patella.BVTV.printed.agree_after_rounding')}/21)  [metrics.A.pooled.BVTV.*, A.patella.BVTV.printed.*]")
     H.append(f"Configuration A, patella: 0 differing voxels on all 5 maps x 21 subjects, {fv('A.patella.voxels_compared.total_five_maps')} voxels compared  [A.patella.maps.all_exact, A.patella.voxels_compared.total_five_maps]")
     H.append(f"Configuration B: compartment masks / contour renderings identical on {F['B.patella.step1.cort.exact_scans']['value'] + F['B.oslh.rendering.cort.exact_scans']['value']}/{N} (cortical) and {F['B.patella.step1.trab.exact_scans']['value'] + F['B.oslh.rendering.trab.exact_scans']['value']}/{N} (trabecular) scans (patella STEP-1 masks {fv('B.patella.step1.cort.exact_scans')}/21 and {fv('B.patella.step1.trab.exact_scans')}/21; radius/tibia renderings {fv('B.oslh.rendering.cort.exact_scans')}/{N_OSLH} and {fv('B.oslh.rendering.trab.exact_scans')}/{N_OSLH})  [B.patella.step1.*, B.oslh.rendering.*]")
-    H.append(f"Configuration B, Laplace-Hamming SEG pooled: {fv('B.pooled.SEG.mismatches')} differing voxels in {fv('B.pooled.SEG.voxels_compared')} ({fv('B.pooled.SEG.mismatch_ppm', 2)} per million), exact on {fv('B.pooled.SEG.exact_scans')}/{N}, min Dice {fv('B.pooled.SEG.dice.min')}, median Dice {fv('B.pooled.SEG.dice.median')}, Dice >= 0.9999 on {fv('B.pooled.SEG.dice.ge_0_9999')}/{N}; patella {fv('B.patella.SEG.mismatches')} voxels ({fv('B.patella.SEG.ours_only')} ours / {fv('B.patella.SEG.ipl_only')} IPL), radius/tibia {fv('B.oslh.SEG.mismatches')} of which {fv('B.oslh.SEG.top3_mismatches')} in three scans  [B.pooled.SEG.*, B.patella.SEG.*, B.oslh.SEG.*]")
+    H.append(f"Configuration B, Laplace-Hamming SEG pooled: {fv('B.pooled.SEG.mismatches')} differing voxels in {fv('B.pooled.SEG.voxels_compared')} ({fv('B.pooled.SEG.mismatch_ppm', 2)} per million), exact on {fv('B.pooled.SEG.exact_scans')}/{N}, min Dice {fv('B.pooled.SEG.dice.min')}, median Dice {fv('B.pooled.SEG.dice.median')}, Dice >= 0.9999 on {fv('B.pooled.SEG.dice.ge_0_9999')}/{N}; patella {fv('B.patella.SEG.mismatches')} voxels ({fv('B.patella.SEG.ours_only')} ours / {fv('B.patella.SEG.ipl_only')} IPL), radius/tibia {fv('B.oslh.SEG.mismatches')}"
+             + (f" of which {fv('B.oslh.SEG.top3_mismatches')} in three scans" if 'B.oslh.SEG.top3_mismatches' in F else "")
+             + "  [B.pooled.SEG.*, B.patella.SEG.*, B.oslh.SEG.*]")
     H.append(f"Configuration B, Ct.Th map identical on {fv('B.pooled.map.CtTh.exact_scans')}/{N} ({fv('B.pooled.map.CtTh.voxels_compared')} voxels); Tb.Th (TRAB_SEG) / Tb.Sp / 1/Tb.N maps differ by {fv('B.pooled.map.TbTh_trabseg.mismatches')} / {fv('B.pooled.map.TbSp.mismatches')} / {fv('B.pooled.map.TbN.mismatches')} voxels over {N} scans  [B.pooled.map.*]")
     for m, lab in (("BVTV", "BV/TV"), ("TbTh_trabseg", "Tb.Th (TRAB_SEG)"), ("TbSp", "Tb.Sp"), ("TbN", "Tb.N")):
         p = f"metrics.B.pooled.{m}"

@@ -93,6 +93,7 @@ def _defaults_are_the_constants(D):
     assert (D.lh.laplace_eps, D.lh.lp_cut_off_freq, D.lh.hamming_amp, D.lh.norm_max, D.lh.pad_offset, D.lh.dtype) == \
         (engine.LAPLACE_EPS, engine.LP_CUT_OFF_FREQ, engine.HAMMING_AMP, engine.NORM_MAX_VALUE, engine.LH_PAD_OFFSET, engine.LH_DTYPE)
     assert D.lh.threshold == engine.LH_THRESHOLD and D.lh.upper_threshold == engine.INT16_MAX
+    assert D.lh.engine == engine.LH_ENGINE and tuple(D.seg.supdim) == tuple(engine.SEG_SUPDIM)
     assert (D.seg.cc_min_cort, D.seg.cc_min_trab, D.seg.value_cort, D.seg.value_trab) == \
         (engine.CC_MIN_VOXELS_CORT, engine.CC_MIN_VOXELS_TRAB, engine.SEG_VALUE_CORT, engine.SEG_VALUE_TRAB)
     assert D.render.min_vertices == crender.MIN_VERTICES and D.output.mask_value == stages.MASK_VALUE == ipl_ops.SET
@@ -277,8 +278,13 @@ def code_rows():
     row(M, "/fft_laplace_hamming element sizes (from the AIM header)", "lh_voxel_size_mm = None",
         "the header's (x, y, z) element sizes", "the frequency grid per axis, k_i = fftfreq(n_i, el_i): the filter "
         "is anisotropic when the element sizes differ", "D5B")
-    row(M, "\u2014", "LH_DTYPE", f"{D.lh.dtype} (float64 selectable)",
-        "the precision of the padded volume, the transfer function, and the forward and inverse transforms",
+    row(M, "/fft_laplace_hamming (the arithmetic of the transform and the filter)", "LH_ENGINE",
+        f"'{D.lh.engine}': IPL's own (a radix-2 float32 transform with double-precision twiddle factors); "
+        "'fft' (scipy.fft) selectable",
+        "how the padded volume is transformed and filtered: 'ipl' gives IPL's float output value for value, "
+        "'fft' differs from it by rounding only", "\u2014")
+    row(M, "\u2014", "LH_DTYPE", f"{D.lh.dtype} (float64 selectable with engine 'fft')",
+        "the precision of the 'fft' engine's padded volume, transfer function, and transforms",
         "D5D, D5E")
     row(M, "/norm_max -max 200000 -type_out short", "NORM_MAX_VALUE, INT16_MAX",
         f"{num(D.lh.norm_max)} \u2192 {num(engine.INT16_MAX)}; short = trunc(float32(lh) \u00d7 "
@@ -289,7 +295,12 @@ def code_rows():
         "the binarisation of the scaled image", "D5E")
     row(M, "/gobj_maskaimpeel_ow with the periosteal contour, -peel_iter 0", "ipl_seg_assembly (periosteal argument)",
         "the rendered periosteal contour", "restricts the thresholded volume to the bone before the component "
-        "filters", "D5F")
+        "filters (Scripts 32 to 34; the earlier version of the evaluation script, see the note, does not apply it)", "D5F")
+    row(M, "/sup -supdim_numbers, -testoff_pixels 1 (before the component filters; the earlier version of the evaluation script only)", "SEG_SUPDIM",
+        " ".join(num(b) for b in D.seg.supdim) + " (no /sup, Scripts 32 to 34); 4 4 1 reproduces the earlier version, which also labels the components before "
+        "any contour is applied (ipl_seg_assembly order \"gobj_first\")",
+        "the block the thresholded volume is restricted to before labeling: the volume without its 1-voxel border, "
+        "cut along each axis to a multiple of the block number", "\u2014")
     row(M, "/cl_nr_extract -min_number (cortical segmentation)", "CC_MIN_VOXELS_CORT", num(D.seg.cc_min_cort),
         "6-connected components smaller than this are dropped before the cortical contour is applied", "D5F")
     row(M, "/cl_nr_extract -min_number (trabecular segmentation)", "CC_MIN_VOXELS_TRAB", num(D.seg.cc_min_trab),
@@ -347,7 +358,8 @@ def code_rows():
         f"NOT mid-axis; its centres use ridge_epsilon {num(dt.ridge_epsilon)} again",
         "the object of the 1/Tb.N map (ridge_epsilon enters twice)", "D7E\u2013H")
     row(M, "/bounding_box_cut -border 0 of the segmentation; the cortical mask's own box", "bbox_cut",
-        "\u2014", "the grid on which each transform runs; its faces are treated as object, so the box matters",
+        "\u2014", "the grid on which each transform runs; its faces are treated as object, so the box matters; "
+        "the earlier version of the evaluation script runs Tb.Th on TRAB_SEG's own box (morphometry.tbth_grid tight)",
         "\u2014")
     row(M, "\u2014", "backend", "auto (CuPy GPU when available, else CPU); gpu / cpu selectable",
         "where the ridge test and the sphere drawing run; the two back ends return identical maps, centres and "
@@ -396,7 +408,7 @@ def code_rows():
 CAPTION = ('**Supplementary Table S1.** Every parameter of ipldt and ipldt-UCSF: the IPL option or command it '
            'corresponds to, its name in the package, its value (TIBIA / RADIUS where the two site presets '
            'differ), what it controls, and the panel of the documentation figures (D1–D9, docs/figures.md in the package repository) that shows it.')
-NOTE = 'Values are the defaults of ipldt 1.0.0 and ipldt-UCSF 0.1.0. Parameters can be changed through the Python API or on the command line (--params / --set; ipldt-ucsf params --describe lists them); rows that describe a fixed rule of a command, or the only setting of an IPL option that the package implements (-topology 6, -metric 11, -curvature_smooth 1, -unit 5), cannot be changed. The defaults of the IPL-derived stages are the values validated against IPL, except two choices named in every report: Tb.Th is taken on the whole segmentation (the comparison used TRAB_SEG, which morphometry.tbth_object restores), and the ipldt-pipeline command of ipldt masks the segmentation with the periosteal raster rather than its rendered contour (seg.periosteal_mask). The periosteal contour and BMD rows give the ORMIR-XCT defaults, which were not compared with IPL. TIBIA and RADIUS are the presets of the standard tibia (Script 32) and radius (Script 33) evaluation scripts; a single value applies to both. Script 34 is the re-evaluation script run after manual contour correction. —, no IPL counterpart or no dedicated panel. Distances are in voxels (N, the distance of a morphological command; s, the surface distance); Δz is the element size along the slice axis (mm). D1–D9: documentation figures (docs/figures.md, https://github.com/gkazakia/ipldt).'
+NOTE = 'Values are the defaults of ipldt 1.0.1 and ipldt-UCSF 0.1.0. Parameters can be changed through the Python API or on the command line (--params / --set; ipldt-ucsf params --describe lists them); rows that describe a fixed rule of a command, or the only setting of an IPL option that the package implements (-topology 6, -metric 11, -curvature_smooth 1, -unit 5), cannot be changed. The defaults of the IPL-derived stages are the values validated against IPL, except two choices named in every report: Tb.Th is taken on the whole segmentation (the comparison used TRAB_SEG, which morphometry.tbth_object restores), and the ipldt-pipeline command of ipldt masks the segmentation with the periosteal raster rather than its rendered contour (seg.periosteal_mask). The periosteal contour and BMD rows give the ORMIR-XCT defaults, which were not compared with IPL. TIBIA and RADIUS are the presets of the standard tibia (Script 32) and radius (Script 33) evaluation scripts; a single value applies to both. The 54 ultradistal radius and tibia scans evaluated with an earlier version of the evaluation script were compared under that version\'s settings: its order and block rule (seg.order gobj_first, seg.supdim 4 4 1) and its Tb.Th box, TRAB_SEG\'s own bounding box (morphometry.tbth_grid tight). Script 34 is the re-evaluation script run after manual contour correction. —, no IPL counterpart or no dedicated panel. Distances are in voxels (N, the distance of a morphological command; s, the surface distance); Δz is the element size along the slice axis (mm). D1–D9: documentation figures (docs/figures.md, https://github.com/gkazakia/ipldt).'
 TABLE_S1 = [
     ('AIM input / output',
      '/read (AIM v020 and v030; char and short data; both run-length compressions)',
@@ -681,10 +693,16 @@ TABLE_S1 = [
      'the frequency grid per axis, k_i = fftfreq(n_i, el_i): the filter is anisotropic when the element sizes differ',
      'D5B'),
     ('Laplace–Hamming segmentation',
+     '/fft_laplace_hamming (the arithmetic of the transform and the filter)',
+     'LH_ENGINE',
+     '"ipl": IPL\'s own (a radix-2 float32 transform with double-precision twiddle factors); "fft" (scipy.fft) selectable',
+     'how the padded volume is transformed and filtered: "ipl" gives IPL\'s float output value for value, "fft" differs from it by rounding only',
+     '—'),
+    ('Laplace–Hamming segmentation',
      '—',
      'LH_DTYPE',
-     'float32 (float64 selectable)',
-     'the precision of the padded volume, the transfer function, and the forward and inverse transforms',
+     'float32 (float64 selectable with engine "fft")',
+     'the precision of the "fft" engine\'s padded volume, transfer function, and transforms',
      '—'),
     ('Laplace–Hamming segmentation',
      '/norm_max -max 200000 -type_out short',
@@ -702,8 +720,14 @@ TABLE_S1 = [
      '/gobj_maskaimpeel_ow with the periosteal contour, -peel_iter 0',
      'ipl_seg_assembly (periosteal argument)',
      'the rendered periosteal contour',
-     'restricts the thresholded volume to the bone before the component filters',
+     'restricts the thresholded volume to the bone before the component filters (Scripts 32 to 34; the earlier version of the evaluation script, see the note, does not apply it)',
      'D5F'),
+    ('Laplace–Hamming segmentation',
+     '/sup -supdim_numbers, -testoff_pixels 1 (before the component filters; the earlier version of the evaluation script only)',
+     'SEG_SUPDIM',
+     '1 1 1 (no /sup, Scripts 32 to 34); 4 4 1 reproduces the earlier version, which also labels the components before any contour is applied (ipl_seg_assembly order "gobj_first")',
+     'the block the thresholded volume is restricted to before labeling: the volume without its 1-voxel border, cut along each axis to a multiple of the block number',
+     '—'),
     ('Laplace–Hamming segmentation',
      '/cl_nr_extract -min_number (cortical segmentation)',
      'CC_MIN_VOXELS_CORT',
@@ -810,7 +834,7 @@ TABLE_S1 = [
      "/bounding_box_cut -border 0 of the segmentation; the cortical mask's own box",
      'bbox_cut',
      '—',
-     'the grid on which each transform runs; its faces are treated as object, so the box matters',
+     'the grid on which each transform runs; its faces are treated as object, so the box matters; the earlier version of the evaluation script runs Tb.Th on TRAB_SEG\'s own box (morphometry.tbth_grid tight)',
      '—'),
     ('Distance transforms',
      '—',
