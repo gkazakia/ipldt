@@ -1,0 +1,31 @@
+# The software environment of the paper's validation, for conda (see docs/environment.md): Python 3.11 with
+# NumPy 2.3.5, SciPy 1.15.3, numba 0.66.0, ITK 5.4.6, SimpleITK 2.5.5, and ORMIR-XCT 1.1.0.
+#
+#   conda env create -f environment.yml      (in the top folder of a clone of this repository)
+#   conda activate ipldt
+#
+# It installs ipldt and ipldt-UCSF from the clone (editable) with the ucsf, paper, and test extras, on the CPU back
+# end. For the GPU back end (CUDA 12; the results are the same), remove the "# " before the CuPy line below before
+# creating the environment, or run  pip install "cupy-cuda12x[ctk]==14.2.0"  in the activated environment.
+name: ipldt
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - pip
+  - pip:
+      - numpy==2.3.5
+      - scipy==1.15.3
+      - numba==0.66.0
+      - llvmlite==0.48.0
+      - itk==5.4.6
+      - itk-ioscanco==1.0.1
+      - SimpleITK==2.5.5
+      - ormir-xct==1.1.0
+      - scikit-image==0.26.0
+      - matplotlib==3.11.0
+      - pandas==3.0.3
+      - psutil==7.2.2
+      - pytest==9.1.1
+      # - cupy-cuda12x[ctk]==14.2.0
+      - -e .[ucsf,paper,test]

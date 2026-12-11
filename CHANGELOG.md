@@ -185,3 +185,17 @@ Published on the branch `gpu-stamp-fix` on 2026-10-07; part of `main` and of v1.
   private pattern file of the release (`--denylist`) already covers, and its wording check accepts the GPU fix's two
   statements (in `ipldt/gpu.py` and `tests/test_gpu_stamp_schedule.py`) that the maps equal the earlier release's,
   which compare ipldt with itself, not with IPL.
+
+### 2026-12-10: an environment file, and the validation harness takes its parameters from the package; output unchanged
+
+- `environment.yml`: a conda environment with the package versions of the paper's validation (Python 3.11, NumPy
+  2.3.5, SciPy 1.15.3, numba 0.66.0, ITK 5.4.6, SimpleITK 2.5.5, and ORMIR-XCT 1.1.0) that installs ipldt and
+  ipldt-UCSF from the clone with the `ucsf`, `paper`, and `test` extras (`conda env create -f environment.yml`, then
+  `conda activate ipldt`). It sets up the CPU back end; CuPy, for the GPU back end, is one line to uncomment.
+  `README.md` and `docs/environment.md` point to it.
+- `validation/validate_against_ipl.py` takes the parameters of `/dt_thickness`, `/dt_spacing`, and `/dt_number` from
+  the package (`ipldt.ormir.IPL_SCRIPT32`) and the voxel size from `ipldt.ormir.VOXEL_SIZE_MM_DEFAULT`, where it
+  repeated their values. The values are the same, so no record, table, or figure changes.
+- The record to be deposited at Zenodo for one patella will also hold the patella's de-identified grayscale image, so
+  that the workflow can be run on a real scan and checked against IPL in both configurations of the paper. `README.md`
+  and the docstring of `validation/validate_against_ipl.py` say so; they said that the image would not be shared.

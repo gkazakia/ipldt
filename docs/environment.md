@@ -2,7 +2,7 @@
 
 ## Requirements and versions
 
-ipldt requires Python 3.10 or later (Van Rossum and Drake 2009), NumPy (Harris et al. 2020), SciPy (Virtanen et al. 2020), and Numba (Lam et al. 2015), with CuPy (Okuta et al. 2017), ITK (McCormick et al. 2014), SimpleITK (Lowekamp et al. 2013), and ORMIR-XCT (Kuczynski et al. 2024) as optional extras. The validation ran in Python 3.11.15 with NumPy 2.3.5, SciPy 1.15.3, Numba 0.66.0, CuPy 14.2.0 (CUDA 12.9), ITK 5.4.6, SimpleITK 2.5.5, and ORMIR-XCT 1.1.0.
+ipldt requires Python 3.10 or later (Van Rossum and Drake 2009), NumPy (Harris et al. 2020), SciPy (Virtanen et al. 2020), and Numba (Lam et al. 2015), with CuPy (Okuta et al. 2017), ITK (McCormick et al. 2014), SimpleITK (Lowekamp et al. 2013), and ORMIR-XCT (Kuczynski et al. 2024) as optional extras. The validation ran in Python 3.11.15 with NumPy 2.3.5, SciPy 1.15.3, Numba 0.66.0, CuPy 14.2.0 (CUDA 12.9), ITK 5.4.6, SimpleITK 2.5.5, and ORMIR-XCT 1.1.0. [environment.yml](../environment.yml), at the top of the repository, installs these versions in a new conda environment (`conda env create -f environment.yml`, then `conda activate ipldt`), with ipldt and ipldt-UCSF from the clone; it sets up the CPU back end and has a line to uncomment for CuPy.
 
 ## Hardware and memory
 

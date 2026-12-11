@@ -44,7 +44,8 @@ STAGES = (("masks", "masks"), ("contours", "contours"), ("seg", "SEG"), ("pores"
 LANES = ((ORANGE, "Scanco IPL", " \u2014 on the scanner,", "closed source"),
          (BLUE, "ipldt", " \u2014 open-source Python,", "CPU or GPU, any computer"))
 TILES = (("0", ("of 18.3 billion", "voxels differ"), "Tb.Th, Tb.Sp, 1/Tb.N, Ct.Th maps from the IPL segmentation", None),
-         ("19.8", ("per million",), "segmentation voxels, Dice\u00a0\u2265\u00a00.998", None),
+         # shown as a percentage: 91,763 of 4,644,570,784 voxels = 0.00198 % (19.8 per million)
+         ("0.00198 %", (), "of segmentation voxels differ, Dice\u00a0\u2265\u00a00.998", None),
          ("\u2264 0.051 %", (), "BV/TV, Tb.Th, Tb.Sp, Tb.N; Ct.Th equal", None),
          ("\u2264 0.94 %", (), None, "Ct.Po"))
 PORES = ((20, .45, .035), (55, .65, .025), (95, .35, .045), (140, .6, .03), (175, .4, .025), (215, .7, .04),

@@ -44,7 +44,8 @@ CLI (cohort validation)
     python validate_against_ipl.py --no-compute          # tables + figures from the cache only
     python validate_against_ipl.py --backend cpu         # force the CPU path (results are identical)
 
-The reviewer bundle (IPL's products of one patella and a check script) is to be deposited separately (see README.md).
+The one-patella record (its de-identified grayscale image, IPL's products, and a check script) is to be deposited
+separately (see README.md).
 """
 from __future__ import annotations
 
@@ -65,6 +66,7 @@ if REPO not in sys.path:
     sys.path.insert(0, REPO)
 
 import ipldt  # noqa: E402
+from ipldt.ormir import IPL_SCRIPT32, VOXEL_SIZE_MM_DEFAULT  # noqa: E402  (the package's dt_* parameters, voxel size)
 
 DATA_ROOT = os.environ.get("IPLDT_DATA_ROOT") or lab_path("patellae")
 CACHE_DIR = os.path.join(HERE, "cache")
@@ -94,7 +96,7 @@ def refuse_published(results, allow, flag="--allow-overwrite-shipped"):
         print(f"REFUSED: --results {results} would overwrite published records under validation/results/; pass "
               f"another folder, or {flag} if replacing them is intended. Nothing was written.", file=sys.stderr)
     return hit and not allow
-VOXEL_MM = 0.0607                      # XtremeCT II el_size (the AIM headers carry 0.06070 +- 1e-6)
+VOXEL_MM = VOXEL_SIZE_MM_DEFAULT       # 0.0607 mm, the XtremeCT II el_size (the AIM headers carry 0.06070 +- 1e-6)
 
 # --------------------------------------------------------------------------------------- metrics
 class Metric:
@@ -132,7 +134,7 @@ TBTH_LEGEND = (
     "this cohort IPL's filenames are the reverse of the intuitive reading -- TRAB_TH_old is the Script-32 (TRAB_SEG) map "
     "and TRAB_TH is the whole-SEG one.  The record / CSV keys stay `TbTh_old` (TRAB_SEG) and `TbTh` (whole SEG) for continuity."
 )
-IPL_PARAMS = dict(ridge_epsilon=0.9, assign_epsilon=0.5, peel_iter=-1, version=3, suppress_boundary=2)
+IPL_PARAMS = IPL_SCRIPT32.kwargs()      # the package's dt_* parameters (Supplementary Table S1)
 
 _T0 = time.time()
 

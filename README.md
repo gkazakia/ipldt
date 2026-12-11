@@ -89,7 +89,9 @@ pip install "ipldt[ucsf,gpu] @ git+https://github.com/gkazakia/ipldt"       # + 
 or, from a clone, `pip install -e ".[ucsf]"`. Extras: `io` (ITK with its Scanco IO module, SimpleITK), `ormir`
 (ORMIR-XCT, which needs Python 3.11 or later), `ucsf` (io + ormir + matplotlib), `gpu` (CuPy for CUDA 12), `test`
 (pytest), and `paper` (the validation and figure scripts). The validation ran with Python 3.11.15, NumPy 2.3.5,
-SciPy 1.15.3, numba 0.66.0, CuPy 14.2.0, ITK 5.4.6, SimpleITK 2.5.5, and ORMIR-XCT 1.1.0.
+SciPy 1.15.3, numba 0.66.0, CuPy 14.2.0, ITK 5.4.6, SimpleITK 2.5.5, and ORMIR-XCT 1.1.0. To install those versions
+in a new conda environment, run `conda env create -f environment.yml` in a clone, then `conda activate ipldt` (the
+CPU back end; the file has a line to uncomment for CuPy).
 Processes sharing one GPU take turns in its GPU sections (on Windows those of one login session, elsewhere those that
 use the same temporary folder; see `docs/environment.md`). The lock, one per device, kept the NVIDIA driver from
 faulting when several processes ran at once; `IPLDT_GPU_LOCK=0` switches it off, and results are the same either way.
@@ -263,9 +265,9 @@ inputs (figure and table numbers in this README and there are the paper's; the f
 
 ## What is not in this repository, and why
 
-- **Scans and images.** The grayscale reconstructions are patient images and are not shared. Masks, maps, and crops
-  derived from them are not shared either, with one exception: IPL's products for one patella, de-identified and
-  without the grayscale image, are to be deposited at Zenodo (see "IPL's products of the validation scans" below). The
+- **Scans and images.** The grayscale reconstructions are patient images and are not shared, and neither are the
+  masks, maps, and crops derived from them, with one exception: one patella's grayscale image and IPL's products for
+  it, de-identified, are to be deposited at Zenodo (see "IPL's products of the validation scans" below). The
   validation records carry voxel counts, statistics, and voxel coordinates, not images. The figures of the paper are
   included as they are in the manuscript, except Figure 4 (`fig5_agreement`), which `tools/regenerate_paper_numbers.py`
   redraws from the de-identified records (the same data; overlapping markers can be drawn in a different order than in
@@ -282,9 +284,10 @@ inputs (figure and table numbers in this README and there are the paper's; the f
 - **Vendor material.** The manufacturer's evaluation scripts, IPL's help pages and logs, and the result sheets are
   vendor material and are not redistributed; the code names IPL's commands and parameters only as far as needed to
   say what it reimplements.
-- **IPL's products of the validation scans.** A reviewer bundle with IPL's products for one patella and a check script
-  is to be deposited at Zenodo ([DOI to be added]); a second deposit, of IPL's products for all 21 patellae, is
-  proposed (not yet made).
+- **IPL's products of the validation scans.** For one patella, the de-identified grayscale image, IPL's products, and
+  a check script that runs ipldt on them in both configurations of the paper and compares the results with IPL's are
+  to be deposited at Zenodo ([DOI to be added]), so that the workflow can be run and checked on a real scan; a second
+  deposit, of IPL's products for all 21 patellae, is proposed (not yet made).
 - **BMD validation.** ipldt-UCSF computes BMD with ORMIR-XCT, but BMD is not part of the paper's validation, and its
   validation material is not included.
 
