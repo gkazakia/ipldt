@@ -15,12 +15,7 @@
    "TbTh_trabseg": 137
   },
   "dt_mismatches_four_maps": 0,
-  "dt_voxels_compared_four_maps": 18348991192,
-  "metrics_A_exact": {
-   "TbSp": 137,
-   "TbN": 137,
-   "CtTh": 137
-  },
+  "dt_voxels_compared_four_maps": 18351198176,
   "metrics_B_max_rel_pct_of_five": 0.0,
   "ctpo_B_max_abs_rel_pct": 0.0,
   "stage_exact_scans": {
@@ -42,6 +37,6 @@
  "render": "identical on 137/137 scans",
  "seg": "identical on 137/137 scans (0 of 4.6 × 10⁹ voxels differ)",
  "seg_median": 0.0,
- "dt": "identical on 137/137 scans: all four maps (0 of 18.3 × 10⁹ voxels differ) and the pore map",
+ "dt": "identical on 137/137 scans: all four maps (0 of 18.4 × 10⁹ voxels differ) and the pore map",
  "metrics": "BV/TV, Tb.Th, Tb.Sp, Tb.N, Ct.Th, and Ct.Po equal on 137/137 scans"
 }

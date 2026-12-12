@@ -112,13 +112,6 @@
   }
  },
  "panel_F": {
-  "voxels_compared": 18348991192,
-  "differing": 0,
-  "comparisons": 548,
-  "nonidentical_comparisons": 0,
-  "nonzero_cells": []
- },
- "panel_L": {
   "voxels_compared": 22993035600,
   "differing": 0,
   "comparisons": 685,
@@ -340,48 +333,20 @@
   },
   {
    "what": "F voxels compared",
-   "printed": "18,348,991,192",
-   "facts": "18,348,991,192",
-   "key": "A.pooled.voxels_compared.four_maps",
-   "ok": true
-  },
-  {
-   "what": "F differing voxels",
-   "printed": "0",
-   "facts": "0",
-   "key": "A.pooled.mismatches.four_maps",
-   "ok": true
-  },
-  {
-   "what": "F identical comparisons",
-   "printed": "548 of 548",
-   "facts": "548 of 548",
-   "key": "A.pooled.exact_comparisons.four_maps, 4 x cohort.n_total",
-   "ok": true
-  },
-  {
-   "what": "F non-zero cells (map, scan, voxels)",
-   "printed": "[]",
-   "facts": "[]",
-   "key": "A.oslh.map.*.nonexact_scans",
-   "ok": true
-  },
-  {
-   "what": "L voxels compared",
    "printed": "22,993,035,600",
    "facts": "22,993,035,600",
    "key": "B.pooled.SEG.voxels_compared + B.pooled.map.*.voxels_compared",
    "ok": true
   },
   {
-   "what": "L differing voxels",
+   "what": "F differing voxels",
    "printed": "0",
    "facts": "0",
    "key": "B.pooled.SEG.mismatches + B.pooled.map.*.mismatches",
    "ok": true
   },
   {
-   "what": "L identical comparisons",
+   "what": "F identical comparisons",
    "printed": "685 of 685",
    "facts": "685 of 685",
    "key": "B.pooled.SEG.exact_scans + B.pooled.map.*.exact_scans, 5 x cohort.n_total",

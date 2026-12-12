@@ -108,7 +108,7 @@ def lh(fs):
 
 # ------------------------------------------------------------------------------------------------ facts
 def load_facts():
-    F = json.load(open(FACTS, encoding="utf-8"))["facts"]      # flat: {'A.pooled.map...': {'value': .., 'source': ..}}
+    F = json.load(open(FACTS, encoding="utf-8"))["facts"]      # flat: {'B.pooled.map...': {'value': .., 'source': ..}}
     P = json.load(open(FACTS_PORE, encoding="utf-8"))["facts"]  # same layout; the pore map and Ct.Po
 
     def fact(key):
@@ -129,10 +129,11 @@ def load_facts():
     seg_median = fact("B.pooled.SEG.per_scan.median")
     seg_dice_min = fact("B.pooled.SEG.dice.min")
     seg_vox = fact("B.pooled.SEG.voxels_compared")
-    dt_exact = {m: fact(f"A.pooled.map.{m}.exact_scans") for m in ("TbSp", "TbN", "CtTh", "TbTh_trabseg")}
-    dt_mism = fact("A.pooled.mismatches.four_maps")
-    dt_vox = fact("A.pooled.voxels_compared.four_maps")
-    met_exact_A = {m: fact(f"metrics.A.pooled.{m}.exact") for m in ("TbSp", "TbN", "CtTh")}
+    # 2026-12-11: one comparison, from IPL's periosteal contour (the B.* facts), at every stage
+    MAPS4 = ("TbSp", "TbN", "CtTh", "TbTh_trabseg")
+    dt_exact = {m: fact(f"B.pooled.map.{m}.exact_scans") for m in MAPS4}
+    dt_mism = sum(fact(f"B.pooled.map.{m}.mismatches") for m in MAPS4)
+    dt_vox = sum(fact(f"B.pooled.map.{m}.voxels_compared") for m in MAPS4)
     MET5 = ("BVTV", "TbTh_trabseg", "TbSp", "TbN", "CtTh")
     met_maxrel_B = max(fact(f"metrics.B.pooled.{m}.max_rel_pct") for m in MET5)
     ctpo_maxrel_B = pfact("pore.B.max_abs_rel_pct")
@@ -143,13 +144,13 @@ def load_facts():
     assert mask_exact == n_pat, "the compartment masks must be exact on every patella"
     assert dt_exact["TbSp"] == dt_exact["TbN"] == dt_exact["CtTh"] == n
     # the border class of stages 3-7: the number of scans on which every comparison the stage's italic line reports
-    # is exact (0 differing voxels; scalars equal to 12 significant digits).  Stages 3-5 and 7 report configuration B
-    # (end to end), stage 6 configuration A (maps from IPL's segmentation).  Green only when that number is n.
+    # is exact (0 differing voxels; scalars equal to 12 significant digits).  Every stage reports the comparison from
+    # IPL's periosteal contour.  Green only when that number is n.
     exact_scans = {
         3: mask_exact,                                         # the patella masks
         4: min(rend_exact, rend_exact_t),
         5: fact("B.pooled.SEG.exact_scans"),
-        6: min(list(dt_exact.values()) + [pfact("pore.A.identical")]),     # the four maps and the pore map, configuration A
+        6: min(list(dt_exact.values()) + [pfact("pore.B.identical")]),     # the four maps and the pore map
         7: min([fact(f"metrics.B.pooled.{m}.exact") for m in MET5]
                + [pfact("pore.B.identical"), pfact("pore.B.identical_ctpo_12sf")]),
     }
@@ -159,7 +160,7 @@ def load_facts():
         n=n, n_pat=n_pat, ipl_ver=ipl_ver, ormir_ver=ormir_ver,
         facts_values=dict(patella_mask_exact=mask_exact, render_exact=rend_exact, seg_mismatch_ppm=seg_ppm, seg_dice_min=seg_dice_min,
                           dt_exact=dt_exact, dt_mismatches_four_maps=dt_mism, dt_voxels_compared_four_maps=dt_vox,
-                          metrics_A_exact=met_exact_A, metrics_B_max_rel_pct_of_five=met_maxrel_B,
+                          metrics_B_max_rel_pct_of_five=met_maxrel_B,
                           ctpo_B_max_abs_rel_pct=ctpo_maxrel_B, stage_exact_scans=exact_scans),
         stage_class=stage_class,
         step1=f"masks identical on {mask_exact}/{n_pat} patellae, the only scans with exported masks",
@@ -168,7 +169,7 @@ def load_facts():
              f"{seg_ppm:.1f} voxels per million differ; Dice \u2265 {seg_dice_min:.3f}"),
         seg_median=seg_median,
         dt=(f"identical on {n}/{n} scans: all four maps ({dt_mism} of {dt_vox / 1e9:.1f} × 10⁹ voxels differ) and the pore map"
-            if min(dt_exact.values()) == n and pfact("pore.A.identical") == n else
+            if min(dt_exact.values()) == n and pfact("pore.B.identical") == n else
             f"identical on {dt_exact['TbSp']}/{n} scans (Tb.Sp, 1/Tb.N, Ct.Th); Tb.Th {dt_exact['TbTh_trabseg']}/{n}, "
             f"{dt_mism} voxel of {dt_vox / 1e9:.1f} \u00d7 10\u2079"),
         metrics=(f"BV/TV, Tb.Th, Tb.Sp, Tb.N, Ct.Th, and Ct.Po equal on {n}/{n} scans" if exact_scans[7] == n else
@@ -540,8 +541,8 @@ def build(D, S):
     col_w = [max(scratch.width_mm(CAT[k]["label"], FS_BODY) for k in keys if SLOT[k][0] == c) + swatch + gap_col for c in (0, 1)]
     col_x = [MARGIN, MARGIN + col_w[0]]
     note = (f"Border color: relation of the stage to IPL {S['ipl_ver']}, the reference ({'green and orange' if 'differs' in used else 'green'}: stages that "
-            f"reimplement IPL); agreement statements are pooled over the n = {S['n']} scans (stage 3: the {S['n_pat']} patellae), stages 3–5 and 7 run from the IPL "
-            f"periosteal contour (configuration B), stage 6 from the IPL segmentation and contours (configuration A). Thumbnails: "
+            f"reimplement IPL); agreement statements are pooled over the n = {S['n']} scans (stage 3: the {S['n_pat']} patellae), with every stage run from the IPL "
+            f"periosteal contour. Thumbnails: "
             f"one patella scan, mid-stack slice ({float(D['el']) * 1e3:.1f} µm voxels).")
     nx = col_x[1] + col_w[1]
     note_lines = scratch.wrap(note, W_MM - MARGIN - nx, FS_BODY) if W_MM - MARGIN - nx > 30 else None

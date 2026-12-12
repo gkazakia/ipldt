@@ -12,7 +12,7 @@ Panels
       voxels found are asserted to be exactly the ones the validation record lists.
   (c) per-scan agreement of the SEG over all 137 scans (configuration B: IPL's periosteal contour in): differing
       voxels per scan (symlog) and Dice (log 1 - Dice), one colour per cohort (the assignment of Figure 4), sites
-      bracketed.  Drawn only when a scan differs: when the SEG is identical on every scan, Figure 4L already shows
+      bracketed.  Drawn only when a scan differs: when the SEG is identical on every scan, Figure 4F already shows
       it per scan, and the figure ends after (b).  Every number is read from the validation records and
       cross-checked against manuscript/facts/facts.json either way (fig3_lh_numbers.json).
 Panel letters are printed as capitals (A, B, C) in the upper-left corner, journal style.

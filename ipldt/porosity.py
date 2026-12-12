@@ -11,8 +11,8 @@ exported PORE.AIM on scans of different sites, never fitted.  The operators the 
 hysteresis and the plumbing, and inherits ipl_ops' volume convention (dict(data=(z, y, x), dim=(x, y, z),
 pos=(x, y, z)), set voxels are non-zero, char arithmetic on the union bounding box).
 
-VALIDATION.  In configuration A of the paper (IPL's cortical segmentation and IPL's rendered cortical contour
-in) pore_cascade reproduces IPL's exported PORE.AIM with 0 differing voxels on all 137 validation scans --
+VALIDATION.  With IPL's cortical segmentation and IPL's rendered cortical contour as inputs (configuration A of
+the validation records) pore_cascade reproduces IPL's exported PORE.AIM with 0 differing voxels on all 137 validation scans --
 21 patellae, 29 ultradistal radii, 29 ultradistal tibiae and 58 diaphyses; 4,775,892,520 voxels compared,
 71,277,708 IPL pore voxels, Dice 1 on every scan -- and on the excluded Diaphyseal/CKD/991161 as well
 (validation/porosity_AB_stats.py; manuscript/facts/FACTS_BMD_CTPO.md).  The candidate readings of the

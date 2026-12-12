@@ -41,10 +41,10 @@ spans the contour's slices; where it reaches past the input AIM it is zero-padde
 rendered cortical contour and the cortical segmentation, and the pore map is pasted back onto the input AIM's grid
 (the reports record the grids). The grid matters because the cascade's slice-wise steps measure every component
 against the non-bone voxels of its slice in the grid they run on. On the 137 validation scans the predicted grid is
-IPL's own render grid on 137 of 137, and with IPL's configuration-A inputs (IPL's rendered cortical contour and
-cortical segmentation) run through the workflows' code the pore map is identical to IPL's on all 116 radius and tibia
-scans and all 21 patellae; run on the plain grid of the input AIM instead, as the code did before this rule, it
-differed from IPL's on 4 of the 137 (`ipldt_ucsf/README.md`, "The pore map's grid").
+IPL's own render grid on 137 of 137, and with IPL's rendered cortical contour and cortical segmentation as the
+inputs, run through the workflows' code, the pore map is identical to IPL's on all 116 radius and tibia scans and
+all 21 patellae; run on the plain grid of the input AIM instead, as the code did before this rule, it differed from
+IPL's on 4 of the 137 (`ipldt_ucsf/README.md`, "The pore map's grid").
 
 ## How it was derived
 
@@ -69,10 +69,12 @@ runtime), and `figures.md` (the parameter atlas, Figures D1-D9, one panel per pa
 
 The products of every stage were compared with IPL's own on 137 XtremeCT II scans (21 patellae and 29 each of the
 ultradistal radius, ultradistal tibia, diaphyseal radius, and diaphyseal tibia), by counting the voxels on which they
-differ, in two configurations: A gives ipldt IPL's own segmentation and contours and tests the distance-transform and
-pore stages; B gives ipldt IPL's periosteal contour as its only image input, with each scan's parameter set and the
-settings of its script version, and runs the whole chain. The results are reported in the
-paper. Every number of the main text, its tables, and its agreement figure is regenerated from the per-scan validation records
+differ. ipldt was given each scan's grayscale image and IPL's periosteal contour, with the scan's parameter set and
+the settings of its script version, and ran everything downstream of the contour; the product of every downstream
+stage was compared with IPL's. Each is identical to IPL's on all 137 scans, so each stage also started from exactly
+the input that the IPL stage received and was tested on its own. The results are reported in the paper, and
+`validation/README.md` describes the comparison and an extra check that the validation records also hold.
+Every number of the main text, its tables, and its agreement figure is regenerated from the per-scan validation records
 in this repository (`manuscript/facts/FACTS.md` and `facts.json` list them with their sources), and Supplementary
 Table S1 is checked against the code; the numbers printed in the legends of the image figures are recorded in the
 figures' `*_numbers.json` sidecars (see "Regenerating the paper's numbers").
@@ -294,8 +296,8 @@ inputs (figure and table numbers in this README and there are the paper's; the f
   vendor material and are not redistributed; the code names IPL's commands and parameters only as far as needed to
   say what it reimplements.
 - **IPL's products of the validation scans.** For one patella, the de-identified grayscale image, IPL's products, and
-  a check script that runs ipldt on them in both configurations of the paper and compares the results with IPL's are
-  to be deposited at Zenodo ([DOI to be added]), so that the workflow can be run and checked on a real scan; a second
+  a check script that runs ipldt on them as in the paper, from IPL's periosteal contour, and compares the results
+  with IPL's are to be deposited at Zenodo ([DOI to be added]), so that the workflow can be run and checked on a real scan; a second
   deposit, of IPL's products for all 21 patellae, is proposed (not yet made).
 - **BMD validation.** ipldt-UCSF computes BMD with ORMIR-XCT, but BMD is not part of the paper's validation, and its
   validation material is not included.

@@ -129,8 +129,8 @@ cascade ran on (`parameters.porosity.grids`: `render`, `cort_seg`, `cascade`, ea
 it did not run); `ipldt-pipeline` writes the same grids under `porosity_grids`.
 
 Validation: on the 137 scans of the paper the predicted grid is IPL's own render grid on 137 of 137. With IPL's
-configuration-A inputs (IPL's rendered cortical contour and cortical segmentation) held on each scan's grayscale-AIM
-grid, as the workflow holds its arrays, and run through the workflow's code, the pore map is identical to IPL's on all
+rendered cortical contour and cortical segmentation as the inputs, held on each scan's grayscale-AIM grid, as the
+workflow holds its arrays, and run through the workflow's code, the pore map is identical to IPL's on all
 116 radius and tibia scans and all 21 patellae; run on the plain grid of the input AIM instead, as the code did before
 this rule, it differed from IPL's on 4 of the 137.
 

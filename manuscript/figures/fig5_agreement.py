@@ -1,14 +1,15 @@
 """fig5_agreement.py -- Figure 4 of the ipldt / ipldt-UCSF manuscript: end-to-end agreement with IPL V5.42, n = 137.
 
-Twelve panels (A-L), 180 mm wide (two-column), 300 dpi PNG + SVG:
-  A-E  regression of ipldt on IPL in configuration B (the whole chain from IPL's periosteal contour): BV/TV, Tb.Th,
-       Tb.Sp, Tb.N, Ct.Th
-  F    configuration A (IPL's segmentation and contours in; ipldt's distance-transform engine out): differing voxels
-       per scan and map (4 maps x 137 scans) -- 0 in every cell
+Eleven panels (A-K) and the legend in the twelfth slot, 180 mm wide (two-column), 300 dpi PNG + SVG.  Every comparison
+starts from IPL's periosteal contour, the records' configuration B (2026-12-11: the paper reports this comparison
+only -- every stage is identical, so each stage also receives IPL's own input; the records' configuration A, IPL's
+segmentation and contours in, is still loaded but no longer drawn):
+  A-E  regression of ipldt on IPL (the whole chain from IPL's periosteal contour): BV/TV, Tb.Th, Tb.Sp, Tb.N,
+       Ct.Th
+  F    differing voxels per scan and stage -- the Laplace-Hamming segmentation (SEG) and the four maps
+       (5 x 137 comparisons)
   G-K  Bland-Altman of the same five metrics (difference ipldt - IPL against the mean of the two; bias, 95 % limits
        of agreement)
-  L    configuration B (IPL's periosteal contour in): differing voxels per scan and stage -- the Laplace-Hamming
-       segmentation (SEG) and the four maps (5 x 137 comparisons; drawn like F)
 
 The validation set: n = 137 (patella 21; ultradistal and diaphyseal radius and tibia 29 each).
 The figure pools the two diaphyseal sites as one cohort (n = 58), with the same Okabe-Ito color
@@ -94,7 +95,7 @@ COHORT_MARKER = {"patella": "o", "UD radius": "^", "UD tibia": "s", "diaphyseal"
 INK, INK2, INK3, GRID = "#1a1a1a", "#4d4d4d", "#8c8c8c", "#e3e3e3"
 METRICS = [("BVTV", "BV/TV", ""), ("TbTh", "Tb.Th", "mm"), ("TbSp", "Tb.Sp", "mm"), ("TbN", "Tb.N", "1/mm"), ("CtTh", "Ct.Th", "mm")]
 MAPS_A = [("TbTh", "Tb.Th"), ("TbSp", "Tb.Sp"), ("TbN", "1/Tb.N"), ("CtTh", "Ct.Th")]
-# panel L: configuration B, the segmentation and the same four maps (row labels as printed)
+# panel F: the segmentation and the four maps (row labels as printed)
 ROWS_B = [("SEG", "SEG"), ("TbTh", "Tb.Th map"), ("TbSp", "Tb.Sp map"), ("TbN", "1/Tb.N map"), ("CtTh", "Ct.Th map")]
 FACTS_METRIC_KEY = {"BVTV": "BVTV", "TbTh": "TbTh_trabseg", "TbSp": "TbSp", "TbN": "TbN", "CtTh": "CtTh"}
 FACTS_MAP_KEY = {"TbTh": "TbTh_trabseg", "TbSp": "TbSp", "TbN": "TbN", "CtTh": "CtTh"}
@@ -356,16 +357,10 @@ def draw_bland_altman(ax, scans, key, label, unit, st, letter):
     panel_letter(ax, letter)
 
 
-def draw_config_a_matrix(ax, scans, letter):
-    """Panel F: configuration A, the four maps (draw_diff_matrix)."""
-    return draw_diff_matrix(ax, scans, letter, [(k, lab + " map") for k, lab in MAPS_A], "vox_a", "nvox_a",
-                            "configuration A (distance transforms):\ndiffering voxels per scan and map", "maps identical")
-
-
 def draw_config_b_matrix(ax, scans, letter):
-    """Panel L: configuration B, the segmentation and the four maps (draw_diff_matrix)."""
+    """Panel F: the segmentation and the four maps (draw_diff_matrix)."""
     return draw_diff_matrix(ax, scans, letter, ROWS_B, "vox_b", "nvox_b",
-                            "configuration B (SEG and maps):\ndiffering voxels per scan and stage", "comparisons identical")
+                            "SEG and maps:\ndiffering voxels per scan and stage", "comparisons identical")
 
 
 def draw_diff_matrix(ax, scans, letter, rows, vox, nvox, title, identical_word):
@@ -391,9 +386,9 @@ def draw_diff_matrix(ax, scans, letter, rows, vox, nvox, title, identical_word):
     for c, (i0, i1) in starts.items():
         if i0 > 0:
             ax.plot([i0, i0], [0.08, M.shape[0] - 0.08], lw=0.5, color=GRID, zorder=2.5)
-    # vertical layout in points: one strip is U points high in every panel (F has 4 rows, L 5, on a shorter row of
-    # the grid), the cohort band and its two label tiers take TOP points above the strips, and the rest of the axes
-    # lies below them (summary text and, if any cell differs, the callouts)
+    # vertical layout in points: one strip is U points high (panel F: the SEG and the four maps), the cohort band and
+    # its two label tiers take TOP points above the strips, and the rest of the axes lies below them (summary text and,
+    # if any cell differs, the callouts)
     nrow = M.shape[0]
     U, TOP = 8.5, 24.0
     pt = lambda x: x / U                                                     # noqa: E731  points -> data units
@@ -561,7 +556,7 @@ def table2_modules(facts):
     row("AIM I/O", "AIM read / write (int16 grayscale, char masks, run-length-compressed products, processing log)",
         "input of every comparison below", N, "—", "—", "—", "—", "cohort.n_total")
     row("Periosteal contour", "ORMIR-XCT autocontour (not an IPL reimplementation)",
-        "not compared: IPL's own periosteal contour is the input of configurations A and B", "—", "—", "—", "—", "—", "params.autocontour")
+        "not compared: IPL's own periosteal contour is the input of every comparison", "—", "—", "—", "—", "—", "params.autocontour")
     n_step1 = F("B.patella.step1.cort.n_scans") + F("B.oslh.rendering.cort.n_scans")
     row("Cortical / trabecular compartment separation (STEP 1)",
         "/seg_gauss, /gobj_maskaimpeel_ow, /erosion, /dilation, /close, /open, /cl_ow_rank_extract, /cl_nr_extract, "
@@ -587,34 +582,25 @@ def table2_modules(facts):
     row("Laplace–Hamming segmentation (STEP 2)",
         "/fft_laplace_hamming (ε 0.45, cutoff 0.3, amplitude 1), /norm_max 200000, /threshold 475–1,000‰, /cl_nr_extract (35 / 70), "
         "/gobj_maskaimpeel_ow, SEG assembly (labels 127 / 126)",
-        "SEG (configuration B)", F("B.pooled.SEG.n_scans"), f"{F('B.pooled.SEG.voxels_compared'):,}",
+        "SEG", F("B.pooled.SEG.n_scans"), f"{F('B.pooled.SEG.voxels_compared'):,}",
         split_count(F('B.pooled.SEG.mismatches'), F('B.pooled.SEG.ours_only'), F('B.pooled.SEG.ipl_only')),
         f"{F('B.pooled.SEG.exact_scans')}/{F('B.pooled.SEG.n_scans')}",
         ("1.0000" if F('B.pooled.SEG.dice.min') == 1 else
          f"min {F('B.pooled.SEG.dice.min'):.6f}, median {F('B.pooled.SEG.dice.median'):.8f}"), "B.pooled.SEG.*")
-    # cortical pore extraction, configuration A (FACTS_BMD_CTPO.json pore.A.*)
+    # the IPL commands of the pore cascade and of the four maps
     pore_cmd = ("/cl_slicewise_extractow (0–5%), /cl_rank_extract, /gobj_maskaimpeel_ow, /hysteresis_threshold, /cl_nr_extract (20), "
                 "/set_value, /add_aims, /subtract_aims (the Burghardt pore cascade)")
-    row("Cortical pore extraction (STEP 2)", pore_cmd,
-        "cortical pore map PORE, configuration A (IPL's cortical segmentation and contour in)",
-        F("pore.A.n"), f"{F('pore.A.compared_voxels'):,}", f"{F('pore.A.mismatch_total'):,}",
-        f"{F('pore.A.identical')}/{F('pore.A.n')}", f"{F('pore.A.dice_min'):.4f}", "FACTS_BMD_CTPO: pore.A.*")
     dt_rows = [("Tb.Th map", "/dt_thickness (trabecular segmentation, trabecular contour)", "TbTh_trabseg"),
                ("Tb.Sp map", "/dt_spacing", "TbSp"), ("1/Tb.N map", "/dt_number", "TbN"),
                ("Ct.Th map", "/dt_thickness (cortical compartment, cortical contour)", "CtTh")]
-    for lab, cmd, mk in dt_rows:
-        row(f"Distance-transform engine (STEP 3): {lab}", cmd,
-            "configuration A (IPL's SEG and contours in)", F(f"A.pooled.map.{mk}.n_scans"), f"{F(f'A.pooled.map.{mk}.voxels_compared'):,}",
-            f"{F(f'A.pooled.map.{mk}.mismatches'):,}", f"{F(f'A.pooled.map.{mk}.exact_scans')}/{F(f'A.pooled.map.{mk}.n_scans')}",
-            "— (value map)", f"A.pooled.map.{mk}.*")
-    # cortical pore map, whole chain (configuration B)
-    row("Whole chain: cortical pore map", "the pore cascade, from ipldt's own cortical segmentation and contour",
-        "configuration B (IPL's periosteal contour in)", F("pore.B.n"), f"{F('pore.B.compared_voxels'):,}",
+    # cortical pore map
+    row("Cortical pore extraction (STEP 2)", pore_cmd,
+        "cortical pore map PORE", F("pore.B.n"), f"{F('pore.B.compared_voxels'):,}",
         split_count(F('pore.B.mismatch_total'), F('pore.B.ours_only'), F('pore.B.ipl_only')),
         f"{F('pore.B.identical')}/{F('pore.B.n')}",
         ("1.0000" if F('pore.B.dice_min') == 1 else f"{F('pore.B.dice_min'):.4f}–1.0000"), "FACTS_BMD_CTPO: pore.B.*")
     for lab, cmd, mk in dt_rows:
-        row(f"Whole chain: {lab}", cmd, "configuration B (IPL's periosteal contour in)",
+        row(f"Distance-transform engine (STEP 3): {lab}", cmd, lab,
             F(f"B.pooled.map.{mk}.n_scans"), f"{F(f'B.pooled.map.{mk}.voxels_compared'):,}", f"{F(f'B.pooled.map.{mk}.mismatches'):,}",
             f"{F(f'B.pooled.map.{mk}.exact_scans')}/{F(f'B.pooled.map.{mk}.n_scans')}", "— (value map)", f"B.pooled.map.{mk}.*")
     row("Metrics (BV/TV, Tb.Th, Tb.Sp, Tb.N, Ct.Th, Ct.Po)", "IPL evaluation statistics (mean of each map inside its contour; Tb.N = 1 / mean of the 1/Tb.N map; "
@@ -624,9 +610,8 @@ def table2_modules(facts):
         "—", "—", "—", "—", "—", "—", "software.outputs")
     notes = [
         "Voxels are compared by global position over the union of the two grids; a scan is identical when 0 voxels differ. "
-        "Dice is given for binary masks and segmentations only. Configuration A: IPL's segmentation and contours in; ipldt's distance-transform "
-        "engine and cortical pore cascade out. Configuration B: IPL's periosteal contour in; ipldt's compartment separation, contour rendering, "
-        "Laplace–Hamming segmentation, cortical pore cascade, and distance transforms out. Radius / tibia compartment masks are compared through their rendered contours "
+        "Dice is given for binary masks and segmentations only. Every comparison starts from IPL's periosteal contour; ipldt's compartment "
+        "separation, contour rendering, Laplace–Hamming segmentation, cortical pore cascade, and distance transforms produce the rest. Radius / tibia compartment masks are compared through their rendered contours "
         f"(the same files verify STEP 1 and the contour rendering for those {N_OSLH} scans).",
     ]
     write_table(rows, list(rows[0].keys()), os.path.join(TABLES_DIR, "table2_modules"),
@@ -639,7 +624,7 @@ def table2_modules(facts):
 def metric_row(F, cfg, cohort_label, label, unit, p, dec):
     n = F(p + ".n")
     return OrderedDict([
-        ("Config.", cfg), ("Cohort", cohort_label), ("Metric", label + (f" ({unit})" if unit else "")), ("n", n),
+        ("Cohort", cohort_label), ("Metric", label + (f" ({unit})" if unit else "")), ("n", n),
         ("IPL mean ± SD", fmt_mean_sd(F(p + ".mean_ipl"), F(p + ".sd_ipl"), dec)),
         ("ipldt mean ± SD", fmt_mean_sd(F(p + ".mean_ours"), F(p + ".sd_ours"), dec)),
         ("Bias (ipldt − IPL)", fmt_e(F(p + ".bias"))),
@@ -657,21 +642,21 @@ def table3_metrics(facts):
     F = lambda k: fval(facts, k)  # noqa: E731
     N = F("cohort.n_total")
     rows = []
-    groups = [("B", "pooled", None), ("B", "patella", "patella"), ("B", "oslh", "radius / tibia"), ("A", "pooled", None)]
+    groups = [("B", "pooled", None), ("B", "patella", "patella"), ("B", "oslh", "radius / tibia")]
     for cfg, grp, grp_label in groups:
         for key, label, unit in METRICS:
             p = f"metrics.{cfg}.{grp}.{FACTS_METRIC_KEY[key]}"
             n = F(p + ".n")
-            assert grp != "pooled" or n == N == EXPECTED_N, (p, n)   # every pooled row, configuration A BV/TV included
+            assert grp != "pooled" or n == N == EXPECTED_N, (p, n)   # every pooled row
             rows.append(metric_row(F, cfg, grp_label or f"all (n = {n})", label, unit, p, DEC[key]))
-    # Ct.Po, configurations A and B (FACTS_BMD_CTPO.json pore.A.* / pore.B.*): IPL's own exported pore map is the reference
-    for cfg in ("A", "B"):
+    # Ct.Po (FACTS_BMD_CTPO.json pore.B.*): IPL's own exported pore map is the reference
+    for cfg in ("B",):
         q = f"pore.{cfg}"
         n = F(q + ".n")
         assert n == N, (q, n)
         loa = F(q + ".loa")
         rows.append(OrderedDict([
-            ("Config.", cfg), ("Cohort", f"all (n = {n})"), ("Metric", "Ct.Po"), ("n", n),
+            ("Cohort", f"all (n = {n})"), ("Metric", "Ct.Po"), ("n", n),
             ("IPL mean ± SD", fmt_mean_sd(F(q + ".ctpo_ipl_mean"), F(q + ".ctpo_ipl_sd"), 4)),
             ("ipldt mean ± SD", fmt_mean_sd(F(q + ".ctpo_mean"), F(q + ".ctpo_sd"), 4)),
             ("Bias (ipldt − IPL)", fmt_e(F(q + ".bias"))),
@@ -691,11 +676,10 @@ def table3_metrics(facts):
         "BV/TV = |segmentation ∩ rendered trabecular contour| / |rendered trabecular contour|; IPL's evaluation script writes no "
         f"BV/TV, so IPL's value is that ratio taken on IPL's own segmentation and contour (for the {n_pr} patellae it equals the value "
         f"printed to three decimals on IPL's evaluation sheet after rounding on {n_ok} of {n_pr} scans, the other {WORDS.get(n_pr - n_ok, n_pr - n_ok)} lying within "
-        f"{math.ceil(F(pb + '.differing_max_distance_to_boundary') * 1e5):d} × 10⁻⁵ of a rounding boundary); in configuration A both "
-        "implementations take the ratio on the same files, so the two values are equal on every scan. "
+        f"{math.ceil(F(pb + '.differing_max_distance_to_boundary') * 1e5):d} × 10⁻⁵ of a rounding boundary). "
         "Ct.Po = |pore map ∩ rendered cortical contour| / |rendered cortical contour|; IPL's value is that ratio on IPL's own exported "
-        f"pore map and contour, which exist for all {F('pore.A.n')} scans, so the comparison does not depend on the evaluation sheet (which "
-        f"prints Ct.Po for {F('ctpo.printed.sheets_with_values')} of the {F('pore.A.n')}; the ratio reproduces its three decimals on "
+        f"pore map and contour, which exist for all {F('pore.B.n')} scans, so the comparison does not depend on the evaluation sheet (which "
+        f"prints Ct.Po for {F('ctpo.printed.sheets_with_values')} of the {F('pore.B.n')}; the ratio reproduces its three decimals on "
         f"{F('ctpo.printed.reproduced_3dp')} of those).",
     ]
     write_table(rows, list(rows[0].keys()), os.path.join(TABLES_DIR, "table3_metrics"),
@@ -780,20 +764,19 @@ def main():
 
     # ---- figure
     fig = plt.figure(figsize=(FIG_W_MM * MM, FIG_H_MM * MM))
-    gs = gridspec.GridSpec(4, 3, figure=fig, left=0.075, right=0.985, top=0.965, bottom=0.082, wspace=0.45, hspace=0.55,
+    gs = gridspec.GridSpec(4, 3, figure=fig, left=0.075, right=0.985, top=0.965, bottom=0.05, wspace=0.45, hspace=0.55,
                            height_ratios=[1.05, 1.05, 0.85, 0.85])
-    letters = "ABCDEFGHIJKL"          # capital letters, upper-left of each panel (journal style; as in Figure 2)
+    letters = "ABCDEFGHIJK"           # capital letters, upper-left of each panel (journal style; as in Figure 2)
     axes = {}
-    slots = [(0, 0), (0, 1), (0, 2), (1, 0), (1, 1), (1, 2), (2, 0), (2, 1), (2, 2), (3, 0), (3, 1), (3, 2)]
+    slots = [(0, 0), (0, 1), (0, 2), (1, 0), (1, 1), (1, 2), (2, 0), (2, 1), (2, 2), (3, 0), (3, 1)]   # (3, 2): the legend
     for i, (r, c) in enumerate(slots):
         axes[letters[i]] = fig.add_subplot(gs[r, c])
     for i, (key, label, unit) in enumerate(METRICS):
         draw_regression(axes[letters[i]], scans, key, label, unit, stats[key], letters[i])
         draw_bland_altman(axes[letters[6 + i]], scans, key, label, unit, stats[key], letters[6 + i])
-    info_a = draw_config_a_matrix(axes["F"], scans, "F")
-    info_l = draw_config_b_matrix(axes["L"], scans, "L")
+    info_f = draw_config_b_matrix(axes["F"], scans, "F")
 
-    # row-group captions (left margin) and a shared legend at the bottom
+    # the shared legend, in the twelfth slot (bottom right)
     handles = [Line2D([], [], ls="", marker=COHORT_MARKER[c], mfc=COHORT_COLOR[c], mec="white", mew=0.35, ms=5,
                       label=f"{COHORT_LABEL[c]} (n = {counts[c]})") for c in COHORTS]
     if any(stats[k]["identical"] < stats[k]["n"] for k, _, _ in METRICS):
@@ -802,9 +785,11 @@ def main():
                     Line2D([], [], ls="--", lw=0.7, color=INK, label="95% limits of agreement (G–K)")]
     else:      # every pair equal: no fit is drawn, and the bias and both limits lie on the zero line
         handles += [Line2D([], [], ls="--", lw=0.7, color=INK3, label="identity (A–E)"),
-                    Line2D([], [], ls="-", lw=0.8, color=INK, label="bias and 95% limits of agreement, all 0 (G–K)")]
-    fig.legend(handles=handles, loc="lower center", ncol=4, frameon=False, bbox_to_anchor=(0.5, 0.0), handletextpad=0.5,
-               columnspacing=1.4, borderaxespad=0.2)
+                    Line2D([], [], ls="-", lw=0.8, color=INK, label="bias and 95% limits of\nagreement, all 0 (G–K)")]
+    ax_leg = fig.add_subplot(gs[3, 2])
+    ax_leg.axis("off")
+    ax_leg.legend(handles=handles, loc="center left", ncol=1, frameon=False, bbox_to_anchor=(-0.12, 0.5), handletextpad=0.5,
+                  borderaxespad=0.0, labelspacing=0.9)
 
     for ext in ("png", "svg"):
         kw = {"metadata": {"Date": None}} if ext == "svg" else {}
@@ -829,27 +814,16 @@ def main():
                 check_printed(checks, f"{label} {k_mine}", sci(st[k_mine]), sci(F(f"{p}.{k_mine}")), f"{p}.{k_mine}")
             check_printed(checks, f"{label} max_rel_pct", f"{st['max_rel_pct']:.3f}", f"{F(p + '.max_rel_pct'):.3f}",
                           f"{p}.max_rel_pct")
-    check_printed(checks, "F voxels compared", fmt_int(info_a["total_vox"]), fmt_int(F("A.pooled.voxels_compared.four_maps")),
-                  "A.pooled.voxels_compared.four_maps")
-    check_printed(checks, "F differing voxels", fmt_int(info_a["total_mism"]), fmt_int(F("A.pooled.mismatches.four_maps")),
-                  "A.pooled.mismatches.four_maps")
-    check_printed(checks, "F identical comparisons", f"{info_a['n_cells'] - info_a['n_nonzero']} of {info_a['n_cells']}",
-                  f"{F('A.pooled.exact_comparisons.four_maps')} of {4 * F('cohort.n_total')}",
-                  "A.pooled.exact_comparisons.four_maps, 4 x cohort.n_total")
-    nz = [(MAPS_A[r][1], scans[c]["id"], int(info_a["M"][r, c])) for r, c in zip(*np.nonzero(info_a["M"]))]
-    facts_nz = [(dict(MAPS_A)[k], e["id"], int(e["mismatches"])) for k, fk in FACTS_MAP_KEY.items()
-                for e in (facts["facts"].get(f"A.oslh.map.{fk}.nonexact_scans", {}) or {}).get("value", [])]
-    check_printed(checks, "F non-zero cells (map, scan, voxels)", nz, facts_nz, "A.oslh.map.*.nonexact_scans")
     FK_B = {"SEG": "B.pooled.SEG", "TbTh": "B.pooled.map.TbTh_trabseg", "TbSp": "B.pooled.map.TbSp", "TbN": "B.pooled.map.TbN",
             "CtTh": "B.pooled.map.CtTh"}
-    check_printed(checks, "L voxels compared", fmt_int(info_l["total_vox"]), fmt_int(sum(F(FK_B[k] + ".voxels_compared") for k, _ in ROWS_B)),
+    check_printed(checks, "F voxels compared", fmt_int(info_f["total_vox"]), fmt_int(sum(F(FK_B[k] + ".voxels_compared") for k, _ in ROWS_B)),
                   "B.pooled.SEG.voxels_compared + B.pooled.map.*.voxels_compared")
-    check_printed(checks, "L differing voxels", fmt_int(info_l["total_mism"]), fmt_int(sum(F(FK_B[k] + ".mismatches") for k, _ in ROWS_B)),
+    check_printed(checks, "F differing voxels", fmt_int(info_f["total_mism"]), fmt_int(sum(F(FK_B[k] + ".mismatches") for k, _ in ROWS_B)),
                   "B.pooled.SEG.mismatches + B.pooled.map.*.mismatches")
-    check_printed(checks, "L identical comparisons", f"{info_l['n_cells'] - info_l['n_nonzero']} of {info_l['n_cells']}",
+    check_printed(checks, "F identical comparisons", f"{info_f['n_cells'] - info_f['n_nonzero']} of {info_f['n_cells']}",
                   f"{sum(F(FK_B[k] + '.exact_scans') for k, _ in ROWS_B)} of {len(ROWS_B) * F('cohort.n_total')}",
                   "B.pooled.SEG.exact_scans + B.pooled.map.*.exact_scans, 5 x cohort.n_total")
-    nz_l = [(ROWS_B[r][1], scans[c]["id"], int(info_l["M"][r, c])) for r, c in zip(*np.nonzero(info_l["M"]))]
+    nz_f = [(ROWS_B[r][1], scans[c]["id"], int(info_f["M"][r, c])) for r, c in zip(*np.nonzero(info_f["M"]))]
     check_printed(checks, "legend n patella", counts["patella"], F("cohort.patella.n"), "cohort.patella.n")
     check_printed(checks, "legend n UD radius", counts["UD radius"], F("cohort.site.UD_radius.n"), "cohort.site.UD_radius.n")
     check_printed(checks, "legend n UD tibia", counts["UD tibia"], F("cohort.site.UD_tibia.n"), "cohort.site.UD_tibia.n")
@@ -858,7 +832,7 @@ def main():
     bad = [c for c in checks if not c["ok"]]
     log(f"printed numbers checked against facts.json: {len(checks) - len(bad)}/{len(checks)} agree")
 
-    # per-cohort SEG summaries of panel L (drawn as medians; quoted in the legend draft only if the authors want them)
+    # per-cohort SEG summaries of panel F (drawn as medians; quoted in the legend draft only if the authors want them)
     per_cohort_l = OrderedDict()
     for c in COHORTS:
         v = np.array([s["seg_mism"] for s in scans if s["cohort"] == c])
@@ -875,10 +849,8 @@ def main():
                     for key, label, _ in METRICS},
         panels_G_K={label: OrderedDict((k, stats[key][k]) for k in ("bias", "sd_diff", "loa_low", "loa_high", "max_abs_diff",
                                                                      "max_rel_pct")) for key, label, _ in METRICS},
-        panel_F=dict(voxels_compared=info_a["total_vox"], differing=info_a["total_mism"], comparisons=info_a["n_cells"],
-                     nonidentical_comparisons=info_a["n_nonzero"], nonzero_cells=nz),
-        panel_L=dict(voxels_compared=info_l["total_vox"], differing=info_l["total_mism"], comparisons=info_l["n_cells"],
-                     nonidentical_comparisons=info_l["n_nonzero"], nonzero_cells=nz_l,
+        panel_F=dict(voxels_compared=info_f["total_vox"], differing=info_f["total_mism"], comparisons=info_f["n_cells"],
+                     nonidentical_comparisons=info_f["n_nonzero"], nonzero_cells=nz_f,
                      seg=dict(n=n, identical=int(sum(s["seg_mism"] == 0 for s in scans)), dice_min=min(s["seg_dice"] for s in scans),
                               differing=int(sum(s["seg_mism"] for s in scans)), voxels_compared=int(sum(s["seg_union"] for s in scans)),
                               per_cohort=per_cohort_l)),
@@ -892,22 +864,20 @@ def main():
         w = csv.writer(fh)
         cols = ["n", "mean_ipl", "sd_ipl", "mean_ours", "sd_ours", "bias", "sd_diff", "loa_low", "loa_high", "max_abs_diff", "max_rel_pct",
                 "identical", "slope", "intercept", "r2", "icc21"]
-        w.writerow(["configuration", "metric", "unit"] + [("equal_12sf" if c == "identical" else c) for c in cols])  # scalars: equal
+        w.writerow(["metric", "unit"] + [("equal_12sf" if c == "identical" else c) for c in cols])  # scalars: equal
         for key, label, unit in METRICS:
-            w.writerow(["B", label, unit] + [repr(stats[key][c]) if isinstance(stats[key][c], float) else stats[key][c] for c in cols])
+            w.writerow([label, unit] + [repr(stats[key][c]) if isinstance(stats[key][c], float) else stats[key][c] for c in cols])
         w.writerow([])
-        w.writerow(["configuration A, four maps: voxels compared", info_a["total_vox"], "differing", info_a["total_mism"],
-                    "scan-map comparisons", info_a["n_cells"], "non-identical comparisons", info_a["n_nonzero"]])
-        w.writerow(["configuration B, SEG and four maps: voxels compared", info_l["total_vox"], "differing", info_l["total_mism"],
-                    "scan-stage comparisons", info_l["n_cells"], "non-identical comparisons", info_l["n_nonzero"]])
+        w.writerow(["SEG and four maps: voxels compared", info_f["total_vox"], "differing", info_f["total_mism"],
+                    "scan-stage comparisons", info_f["n_cells"], "non-identical comparisons", info_f["n_nonzero"]])
     with open(OUT_STEM + "_pairs.csv", "w", newline="", encoding="utf-8") as fh:
         w = csv.writer(fh)
         w.writerow(["scan", "cohort", "site", "source"] + [f"{k}_{side}" for k, _, _ in METRICS for side in ("ipl", "ipldt")]
-                   + [f"A_{k}_differing_voxels" for k, _ in MAPS_A] + ["B_SEG_differing_voxels", "B_SEG_dice"]
+                   + ["B_SEG_differing_voxels", "B_SEG_dice"]
                    + [f"B_{k}_differing_voxels" for k, _ in ROWS_B if k != "SEG"])
         for s in scans:
             w.writerow([s["id"], s["cohort"], s["site"], s["source"]] + [repr(s["metrics"][k][i]) for k, _, _ in METRICS for i in (0, 1)]
-                       + [s["vox_a"][k] for k, _ in MAPS_A] + [s["seg_mism"], repr(s["seg_dice"])]
+                       + [s["seg_mism"], repr(s["seg_dice"])]
                        + [s["vox_b"][k] for k, _ in ROWS_B if k != "SEG"])
     log(f"wrote {os.path.relpath(OUT_STEM, REPO)}_stats.csv / _pairs.csv")
 
@@ -923,12 +893,10 @@ def main():
         st = stats[key]
         log(f"{label:6s} n {st['n']}  slope {st['slope']:.6f}  R2 {st['r2']:.7f}  ICC {st['icc21']:.7f}  bias {st['bias']:+.3e}  "
             f"LoA [{st['loa_low']:+.3e}, {st['loa_high']:+.3e}]  max|rel| {st['max_rel_pct']:.4f} %  equal {st['identical']}/{st['n']}")
-    log(f"config A: {info_a['total_vox']:,} voxels compared, {info_a['total_mism']} differ; "
-        f"{info_a['n_cells'] - info_a['n_nonzero']}/{info_a['n_cells']} scan-map comparisons identical; non-zero {nz}")
-    log(f"config B: {info_l['total_vox']:,} voxels compared (SEG and four maps), {info_l['total_mism']} differ; "
-        f"{info_l['n_cells'] - info_l['n_nonzero']}/{info_l['n_cells']} scan-stage comparisons identical; non-zero {nz_l}")
+    log(f"panel F: {info_f['total_vox']:,} voxels compared (SEG and four maps), {info_f['total_mism']} differ; "
+        f"{info_f['n_cells'] - info_f['n_nonzero']}/{info_f['n_cells']} scan-stage comparisons identical; non-zero {nz_f}")
     for c, d in per_cohort_l.items():
-        log(f"  L {c:10s} {d}")
+        log(f"  F {c:10s} {d}")
     if bad:
         log(f"{len(bad)} printed number(s) disagree with facts.json -- see {os.path.relpath(OUT_STEM, REPO)}_numbers.json")
 

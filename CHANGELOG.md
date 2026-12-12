@@ -9,6 +9,20 @@ this code before its version number was raised: the one that names a version
 (`validation/results/from_ipl_contour_ceil_dt/summary.md`) says 1.0.0, and every record of configuration B names the
 engine (`lh_engine`: `ipl`).
 
+### 2026-12-11: one comparison, from IPL's periosteal contour, in the documentation; output unchanged
+
+With every stage identical to IPL's, the paper reports one comparison instead of two configurations: ipldt is given
+each scan's grayscale image and IPL's periosteal contour and runs everything downstream (`B` in the validation
+records). The documentation follows it (`README.md`, `ipldt_ucsf/README.md`, `docs/implementation.md`,
+`docs/figures.md`, `validation/README.md`, `manuscript/README.md`), and so do two docstrings that called the check
+from IPL's own segmentation and contours 'configuration A of the paper' (`ipldt/porosity.py`,
+`validation/validate_against_ipl.py`). The harness still runs that check (`A` in the records), which is identical
+to IPL's products on all 137 scans as well; no code path and no record changes. The figure scripts and tables of
+the paper follow it too: `fig5_agreement` (the paper's Figure 4) shows one agreement matrix, the segmentation and
+the four maps from the contour; `fig6_porosity` (Figure 5) one row of pore-map markers, with its regression
+statistics to 6 decimals; `fig1_workflow` (Figure 1) the maps' agreement from the contour; and
+`table3_metrics` (the paper's Table 2) and `table2_modules` list the comparison from the contour only.
+
 ### 2026-12-10: IPL's own Laplace-Hamming arithmetic is the default; the default output changes
 
 This is the first change since the release that changes the default output. With it, the segmentation equals IPL's on

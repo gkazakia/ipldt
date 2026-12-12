@@ -10,15 +10,14 @@ Panels
      pore map as an outline, differing voxels in vermilion.  The counts under the panel are over the whole
      3-D volume, not the slice.
   B  a voxel-level zoom, drawn the same way: on the largest real cluster of differing voxels of the worst scan
-     of configuration B when a scan differs (so the reader sees what a difference looks like); when no scan
+     when a scan differs (so the reader sees what a difference looks like); when no scan
      differs (2026-12-10, IPL's own Laplace-Hamming arithmetic), on the densest window of IPL pore voxels of
      the ultradistal scan with the largest IPL pore map, so the reader sees the two maps coincide voxel for voxel.
   C  per-scan agreement over all 137 scans: differing pore voxels per scan on a symlog axis, scans grouped
-     by site and ordered by decreasing count within a site (configuration B, bars), with the
-     configuration-A count of every scan in the strip below.  Open circles mark identical maps.  When no
-     scan differs in configuration B either, B is drawn as a strip like A (no bars to draw).  The two
+     by site and ordered by decreasing count within a site (bars).  Open circles mark identical maps.  When no
+     scan differs, the scans are drawn as one strip of open circles (no bars to draw).  The two
      diaphyseal sites share the cohort color (as in Supplementary Figure S1 and Figure 4) but are bracketed separately.
-  D  Ct.Po, ipldt against IPL, configuration B: one marker per scan, identity line, OLS fit, slope, R^2,
+  D  Ct.Po, ipldt against IPL: one marker per scan, identity line, OLS fit, slope, R^2,
      ICC(2,1) and the number of scans whose two values are equal ('identical' is kept for voxel maps).
   E  Bland-Altman of the same pairs: difference against mean, bias and 95 % limits of agreement.
   F  Ct.Po by site: IPL's value for every scan with ipldt's overlaid, so the reader sees the range the
@@ -34,10 +33,12 @@ tibia'); the record ids stay in the sidecar (A.id, B.id) for provenance, next to
 1-based, as in the Laplace-Hamming figure (fig3_lh, Supplementary Figure S1): index z is "slice z + 1 of N"; the
 cache and the sidecar keep the 0-based index.
 
-CONFIGURATIONS.  A: IPL's cortical segmentation and IPL's rendered cortical contour are the input, so only
-the cascade itself is tested.  B: IPL's periosteal contour is the only input -- ipldt's compartment
-separation, contour rendering and Laplace-Hamming segmentation produce CORT_SEG and the cortical contour,
-and the cascade runs on those.  IPL's own exported PORE.AIM is the reference in both.  Ct.Po is
+THE COMPARISON (2026-12-11: one comparison, the records' configuration B).  IPL's periosteal contour is the only
+input -- ipldt's compartment separation, contour rendering and Laplace-Hamming segmentation produce CORT_SEG and
+the cortical contour, and the cascade runs on those.  The records' configuration A (IPL's cortical segmentation and
+rendered cortical contour in, so only the cascade is tested) is still cross-checked against porosity_AB_stats.py
+and kept in the sidecar, but no longer drawn: every stage is identical, so in B the cascade receives IPL's own
+input as well.  IPL's own exported PORE.AIM is the reference.  Ct.Po is
 |PORE and rendered CORT_MASK| / |rendered CORT_MASK| taken on each side's own products; IPL's Ct.Po is
 therefore always the value on IPL's own pore map and contour (the records' porosity.A.ct_po_ipl), which is
 the reference porosity_AB_stats.py uses for both configurations.
@@ -751,7 +752,7 @@ def draw(rows, stats, prop, N, A, sheets, check):
     leg_w = FIG_W - x0 - x_leg
     w3 = (FIG_W - 2 * x0 - 2 * 6.0) / 3                     # D, E, F
     xs3 = [x0 + k * (w3 + 6.0) for k in range(3)]
-    c_left = 20.5                                           # left margin of the panel-C axes (room for the 7-pt strip label)
+    c_left = 20.5 if b_any else x0                          # left margin of the panel-C axes (room for the bars' y label)
     c_w = FIG_W - c_left - 3.0
     NOTE_DY, DESC_FS, NOTE_FS = 3.0, 7.0, 7.0
 
@@ -780,9 +781,9 @@ def draw(rows, stats, prop, N, A, sheets, check):
     # (2026-12-05: one line each; the whole-volume and window counts and the Ct.Po values stay in the sidecar)
     a_exact = a["A"]["mismatch"] == 0 and a["B"]["mismatch"] == 0
     NT = {
-        "A": [("0 differing voxels in configurations A and B" if a_exact else
-               f"differing voxels: {fmt(a['A']['mismatch'])} in configuration A, {fmt(a['B']['mismatch'])} in B",
-               True, INK if a_exact else C_VERM)],
+        "A": [("0 differing voxels in the whole scan; Dice 1" if a["B"]["mismatch"] == 0 else
+               f"{fmt(a['B']['mismatch'])} differing voxels in the whole scan",
+               True, INK if a["B"]["mismatch"] == 0 else C_VERM)],
         "B": [("0 differing voxels in the whole scan; Dice 1" if b['B']['mismatch'] == 0 else
                f"{fmt(b['B']['mismatch'])} differing voxels in the whole scan; Dice {b['B']['dice']:.4f}", True, INK)],
     }
@@ -799,8 +800,7 @@ def draw(rows, stats, prop, N, A, sheets, check):
     strip_h = 4.0
     bar_h = 24.0 if b_any else strip_h                      # 2026-12-05: 33 -> 24 mm without the summary block
     y_bars = y_r2 + h2
-    y_strip = y_bars + bar_h + 1.4
-    y_brack = y_strip + strip_h + 1.2
+    y_brack = y_bars + bar_h + 1.2                          # (2026-12-11: no configuration-A strip below)
     y_r3 = y_brack + 9.0                                    # (the cohort legend row under C was removed 2026-12-05)
     ax3 = 38.0
     y_ax3 = y_r3 + h3
@@ -908,12 +908,9 @@ def draw(rows, stats, prop, N, A, sheets, check):
             axc.spines[sp].set_visible(False)
         axc.set_ylabel("differing voxels per scan", labelpad=2, fontsize=7)
         # 2026-12-05: the summary block was removed (its numbers stay in the sidecar, C.configuration_A / _B)
-        t = axc.text(0.004, 0.98, "configuration B", transform=axc.transAxes, fontsize=NOTE_FS, va="top",
-                     ha="left", color=INK2)
-        checks.append((t, c_left, FIG_W - 3.0, "configuration B"))
 
     else:
-        # no scan differs in configuration B: a strip of identical-map markers, drawn like configuration A's
+        # no scan differs: one strip of identical-map markers
         axc = ax_mm(fig, c_left, y_bars, c_w, strip_h)
         axc.set_xlim(*xlim)
         axc.set_ylim(0, 1)
@@ -922,26 +919,8 @@ def draw(rows, stats, prop, N, A, sheets, check):
         for sp in axc.spines.values():
             sp.set_visible(False)
         axc.plot(xpos, np.full(len(xpos), 0.5), "o", ls="none", ms=ms_zero, mfc="white", mec=INK2, mew=0.5)
-        t = ftext(fig, c_left - 1.2, y_bars + strip_h / 2 + 1.0, "configuration B", fontsize=NOTE_FS,
-                  ha="right", va="center", color=INK2)
-        checks.append((t, 0.5, c_left - 1.0, "configuration B"))
-    axs = ax_mm(fig, c_left, y_strip, c_w, strip_h)
-    axs.set_xlim(*xlim)
-    axs.set_ylim(0, 1)
-    axs.set_yticks([])
-    axs.xaxis.set_major_locator(NullLocator())
-    for sp in axs.spines.values():
-        sp.set_visible(False)
-    n_a_nonzero = 0
-    for i, s in enumerate(order):
-        if s["A"]["mismatch"] == 0:
-            axs.plot([xpos[i]], [0.5], "o", ms=ms_zero, mfc="white", mec=INK2, mew=0.5)
-        else:
-            n_a_nonzero += 1
-            axs.bar([xpos[i]], [1.0], width=0.8, color=C_VERM, lw=0)
-    t = ftext(fig, c_left - 1.2, y_strip + strip_h / 2 + 1.0, "configuration A", fontsize=NOTE_FS,
-              ha="right", va="center", color=INK2)
-    checks.append((t, 0.5, c_left - 1.0, "configuration A"))
+    # (2026-12-11: the configuration-A strip is no longer drawn; its count stays in the sidecar)
+    n_a_nonzero = sum(1 for s in order if s["A"]["mismatch"] != 0)
     for c, n_, xa, xb_ in groups:                     # the brackets and their labels, in figure millimeters
         xa_mm = c_left + c_w * (xa - 0.4 - xlim[0]) / (xlim[1] - xlim[0])
         xb_mm = c_left + c_w * (xb_ + 0.4 - xlim[0]) / (xlim[1] - xlim[0])
@@ -973,18 +952,13 @@ def draw(rows, stats, prop, N, A, sheets, check):
     axd.set_ylabel("ipldt Ct.Po", labelpad=2)
     for sp in ("top", "right"):
         axd.spines[sp].set_visible(False)
-    # configuration A is drawn only when it is not the identity, which its differing-voxel count decides
-    a_identity = A_["identical_ctpo"] == A_["n"]
-    if not a_identity:
-        axd.scatter(ref, np.array([s["A"]["ctpo"] for s in rows]), s=9, marker="x", c=INK3, linewidths=0.5,
-                    zorder=2)
-    # R^2 and ICC to 7 decimals, as the facts sheet quotes them (6 would round 0.9999988 up to 0.999999)
+    # (2026-12-11) slope, R^2 and ICC to 6 decimals, as Figure 4's panels print them (all three are exactly 1 now;
+    # the facts sheet keeps 7)
     # scalars are 'equal', never 'identical' (the paper keeps that word for voxel maps with 0 differing voxels)
     # R² as a Unicode glyph, not mathtext: a mathtext superscript prints at 0.7 x the note size (< 6 pt)
     # 2026-12-05: the statistics of Figure 4's regression panels (configuration A stays in the sidecar)
-    txt = (f"slope {B_['slope']:.6f}\nR² {B_['r2']:.7f}\nICC {B_['icc']:.7f}\n"
-           f"equal {B_['identical_ctpo']}/{B_['n']}"
-           + ("" if a_identity else f"\nconfiguration A (×): equal on {A_['identical_ctpo']}/{A_['n']}"))
+    txt = (f"slope {B_['slope']:.6f}\nR² {B_['r2']:.6f}\nICC {B_['icc']:.6f}\n"
+           f"equal {B_['identical_ctpo']}/{B_['n']}")
     axd.text(0.98, 0.03, txt, transform=axd.transAxes, ha="right", va="bottom", fontsize=NOTE_FS,
              color=INK, linespacing=1.15)
 

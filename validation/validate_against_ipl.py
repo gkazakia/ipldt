@@ -1,5 +1,5 @@
 """validate_against_ipl -- voxel-for-voxel validation of ipldt against Scanco IPL V5.42 on the
-21-patella HR-pQCT cohort (configuration A of the paper).
+21-patella HR-pQCT cohort (configuration A of the validation records: IPL's own segmentation and contours in).
 
 For every subject the five Script-32 maps are recomputed with ipldt from IPL's own inputs and
 compared with the maps IPL wrote, aligned by global voxel position:

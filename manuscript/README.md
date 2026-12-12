@@ -73,7 +73,7 @@ laboratory's data only when it is laid out under those names. Their image caches
 | D9 porosity (`supp/S9_porosity`) | IPL's products of two radius / tibia scans (the patella label census of the legend is kept in `S9_porosity_numbers.json`, `patella_labels`) | J |
 
 Since 2026-12-10, when ipldt adopted IPL's own arithmetic of the Laplace-Hamming filter, no voxel of the
-configuration-B segmentation differs from IPL's, so `figures/fig3_lh_verify_oslh.json` and
+segmentation differs from IPL's, so `figures/fig3_lh_verify_oslh.json` and
 `fig3_lh_verify_patella.json`, which listed the differing voxels, are no longer written.
 
 The file paths recorded in the sidecars are written relative to the repository or as `<IPLDT_LAB_ROOT>/...` for the

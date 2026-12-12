@@ -5,12 +5,18 @@ per-scan records they wrote. The records are enough to regenerate every number o
 (`python tools/regenerate_paper_numbers.py`); re-running the comparisons themselves needs the scans and IPL's
 products, which are not public (see "Running the harness on your own data" below).
 
-## The two configurations
+## The comparison
 
-- **A** gives ipldt IPL's own segmentation (SEG, TRAB_SEG, CORT_SEG), compartment masks and rendered contours, and
-  tests the distance-transform maps (Tb.Th, Tb.Sp, 1/Tb.N, Ct.Th) and the cortical pore map voxel for voxel.
-- **B** gives ipldt only IPL's periosteal contour and runs the whole chain (STEP 1 compartments, contour rendering,
-  Laplace-Hamming SEG, pores, distance transforms, metrics); every stage is compared with IPL's product.
+ipldt is given each scan's grayscale image and IPL's periosteal contour, with the scan's parameter set and the
+settings of its script version, and runs everything downstream of the contour (STEP 1 compartments, contour
+rendering, Laplace-Hamming SEG, pores, distance transforms, metrics); every stage is compared with IPL's product.
+This is the comparison the paper reports, `B` in the records. Because each stage's output is identical to IPL's,
+each next stage starts from exactly the input that the IPL stage received, so each stage is also tested on its own.
+
+The harness also runs an extra check, `A` in the records: the distance-transform maps (Tb.Th, Tb.Sp, 1/Tb.N, Ct.Th)
+and the cortical pore map computed from IPL's own segmentation (SEG, TRAB_SEG, CORT_SEG), compartment masks and
+rendered contours. It is identical to IPL's products on all 137 scans as well; the paper does not report it
+separately.
 
 Two volumes are compared on the union of their grids by global voxel position; a stage is exact on a scan when no voxel
 differs.
@@ -37,11 +43,11 @@ it:
 
 | Script | What it does |
 |---|---|
-| `validate_dataset.py` | the harness for both cohorts (`--dataset oslh` for the radius / tibia scans, `--dataset patella`): configurations A and B, the pore cascade in both, per-scan records, tables and summaries |
-| `validate_against_ipl.py` | patella configuration A (the five maps of the 21 patellae); writes `results/against_ipl_run/` by default |
-| `validate_from_ipl_contour.py` | patella configuration B, stage by stage; writes `results/from_ipl_contour_run/` by default |
-| `patella_bvtv_A.py` | patella configuration-A BV/TV, with IPL's printed sheet value beside it; writes `results/patella_bvtv_A_run/` by default |
-| `porosity_AB_stats.py` | pooled pore-map and Ct.Po statistics of both configurations -> `results/porosity_AB_summary_n137.json` |
+| `validate_dataset.py` | the harness for both cohorts (`--dataset oslh` for the radius / tibia scans, `--dataset patella`): the comparison (B) and the extra check (A), the pore cascade in both, per-scan records, tables and summaries |
+| `validate_against_ipl.py` | the patellae's extra check A (the five maps of the 21 patellae from IPL's own segmentation and contours); writes `results/against_ipl_run/` by default |
+| `validate_from_ipl_contour.py` | the patellae's comparison B (from IPL's periosteal contour), stage by stage; writes `results/from_ipl_contour_run/` by default |
+| `patella_bvtv_A.py` | the patellae's BV/TV of the extra check A, with IPL's printed sheet value beside it; writes `results/patella_bvtv_A_run/` by default |
+| `porosity_AB_stats.py` | pooled pore-map and Ct.Po statistics of B and A -> `results/porosity_AB_summary_n137.json` |
 | `oslh_inventory.py` | inventory of the radius / tibia export (file sets, calibration, study and participant from the scan headers). Its output carries identifiers and is internal only (git-ignored) |
 | `stage_automatic_set.py`, `stage_noedit_set.py` | how the two radius / tibia sets were assembled from the scanner's evaluation runs (see "The reference runs"); they read the non-public scanner fetch |
 | `datapaths.py` | where the non-public data live (`IPLDT_LAB_ROOT` and the per-location variables) |
@@ -51,11 +57,11 @@ it:
 
 | Path | Content |
 |---|---|
-| `records.json`, `sample_means.csv` | patella configuration A: 105 map comparisons (21 x 5) and the per-subject metrics |
-| `from_ipl_contour_ceil_dt/records/*.json`, `summary.md` | patella configuration B, every stage (the run the paper reports) |
-| `from_ipl_contour_ceil/records/*.json` | the SEG-only run of the same configuration (cross-check of the SEG stage) |
-| `patella_bvtv_A/records.json` | patella configuration-A BV/TV |
-| `porosity_AB_patella/records/*.json` | the 21 patellae in the radius / tibia harness (pores in configurations A and B) |
+| `records.json`, `sample_means.csv` | the patellae's extra check A: 105 map comparisons (21 x 5) and the per-subject metrics |
+| `from_ipl_contour_ceil_dt/records/*.json`, `summary.md` | the patellae's comparison B, every stage (the run the paper reports) |
+| `from_ipl_contour_ceil/records/*.json` | the SEG-only run of the same comparison (cross-check of the SEG stage) |
+| `patella_bvtv_A/records.json` | the patellae's BV/TV of the extra check A |
+| `porosity_AB_patella/records/*.json` | the 21 patellae in the radius / tibia harness (pores in B and A) |
 | `<OSLH_AUTO>/records/*.json` | the first radius / tibia set: 63 records, 62 counted (see "The reference runs") |
 | `<OSLH_NOEDIT>/records/*.json` | the second radius / tibia set: 54 diaphyseal records |
 | `porosity_AB_summary_n137.json`, `pooled_137_comparison.json` | pooled statistics, regenerated by `tools/regenerate_paper_numbers.py` |
