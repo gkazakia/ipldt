@@ -6,8 +6,9 @@ ipldt 1.0.1 computes the Laplace-Hamming filter in IPL's own floating-point arit
 default output (below); ipldt-UCSF stays 0.1.0. A package installed from GitHub before this change reports 1.0.0 and
 computes with `lh.engine fft`, and every report records the engine it used. The validation records were computed with
 this code before its version number was raised: the one that names a version
-(`validation/results/from_ipl_contour_ceil_dt/summary.md`) says 1.0.0, and every record of configuration B names the
-engine (`lh_engine`: `ipl`).
+(`validation/results/from_ipl_contour_ceil_dt/summary.md`) says 1.0.0, and the comparison in every record (`B`) names
+the engine (`lh_engine`: `ipl`). Released as v1.0.1, the first tagged release, and archived at Zenodo:
+https://doi.org/10.5281/zenodo.25109866 (this version), https://doi.org/10.5281/zenodo.25109865 (every version). `CITATION.cff` names both DOIs and the authors' ORCID iDs.
 
 ### 2026-12-11: one comparison, from IPL's periosteal contour, in the documentation; output unchanged
 

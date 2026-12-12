@@ -317,7 +317,8 @@ tools/          de-identification / verification of the records, and the one-com
 ## Citation
 
 If you use ipldt or ipldt-UCSF, please cite the paper (reference to be added on publication) and the software
-(`CITATION.cff`). ipldt builds on [ORMIR-XCT](https://github.com/ORMIRcommunity/ormir-xct) and follows the ORMIR
+(`CITATION.cff`). The software is archived at Zenodo: https://doi.org/10.5281/zenodo.25109866 is ipldt 1.0.1 / ipldt-UCSF 0.1.0,
+the version the paper validates, and https://doi.org/10.5281/zenodo.25109865 cites every version and resolves to the latest. ipldt builds on [ORMIR-XCT](https://github.com/ORMIRcommunity/ormir-xct) and follows the ORMIR
 community guidelines for open and reproducible research in musculoskeletal imaging.
 
 ## License

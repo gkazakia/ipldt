@@ -7,6 +7,14 @@ version: 1.0.1
 date-released: 2026-12-11
 license: MIT
 repository-code: "https://github.com/gkazakia/ipldt"
+doi: 10.5281/zenodo.25109866
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.25109866
+    description: "The Zenodo archive of ipldt 1.0.1 and ipldt-UCSF 0.1.0"
+  - type: doi
+    value: 10.5281/zenodo.25109865
+    description: "The Zenodo archive of ipldt and ipldt-UCSF, every version (resolves to the latest)"
 keywords:
   - HR-pQCT
   - XtremeCT II
@@ -20,24 +28,28 @@ authors:
   - given-names: Yihua
     family-names: Zhu
     affiliation: "Department of Radiology and Biomedical Imaging, University of California, San Francisco"
+    orcid: "https://orcid.org/0009-0006-8054-8261"
   - given-names: Minhao
     family-names: Zhou
     affiliation: "Department of Radiology and Biomedical Imaging, University of California, San Francisco"
+    orcid: "https://orcid.org/0000-0001-8084-3638"
   - given-names: Gabriella
     family-names: Ramil
     affiliation: "Department of Radiology and Biomedical Imaging, University of California, San Francisco"
+    orcid: "https://orcid.org/0000-0002-4123-962X"
   - given-names: Darshini
     family-names: Vijayakumar
     affiliation: "Department of Radiology and Biomedical Imaging, University of California, San Francisco"
+    orcid: "https://orcid.org/0009-0005-6985-237X"
   - given-names: Richard B.
     family-names: Souza
     affiliation: "Department of Radiology and Biomedical Imaging and Department of Physical Therapy and Rehabilitation Science, University of California, San Francisco"
+    orcid: "https://orcid.org/0000-0001-7556-4132"
   - given-names: Galateia J.
     family-names: Kazakia
     affiliation: "Department of Radiology and Biomedical Imaging, University of California, San Francisco"
-# Placeholders, added when they exist: the authors' ORCID iDs (`orcid:`); the DOI of the software archive
-# (Zenodo), as `doi:` and an `identifiers:` entry; the paper's journal, volume, and DOI in `preferred-citation`
-# below.
+    orcid: "https://orcid.org/0000-0002-7327-6425"
+# Placeholders, added when they exist: the paper's journal, volume, and DOI in `preferred-citation` below.
 preferred-citation:
   type: article
   title: "ipldt: an open-source Python package for high resolution bone morphometry evaluation"
@@ -48,18 +60,24 @@ preferred-citation:
     - given-names: Yihua
       family-names: Zhu
       affiliation: "Department of Radiology and Biomedical Imaging, University of California, San Francisco"
+      orcid: "https://orcid.org/0009-0006-8054-8261"
     - given-names: Minhao
       family-names: Zhou
       affiliation: "Department of Radiology and Biomedical Imaging, University of California, San Francisco"
+      orcid: "https://orcid.org/0000-0001-8084-3638"
     - given-names: Gabriella
       family-names: Ramil
       affiliation: "Department of Radiology and Biomedical Imaging, University of California, San Francisco"
+      orcid: "https://orcid.org/0000-0002-4123-962X"
     - given-names: Darshini
       family-names: Vijayakumar
       affiliation: "Department of Radiology and Biomedical Imaging, University of California, San Francisco"
+      orcid: "https://orcid.org/0009-0005-6985-237X"
     - given-names: Richard B.
       family-names: Souza
       affiliation: "Department of Radiology and Biomedical Imaging and Department of Physical Therapy and Rehabilitation Science, University of California, San Francisco"
+      orcid: "https://orcid.org/0000-0001-7556-4132"
     - given-names: Galateia J.
       family-names: Kazakia
       affiliation: "Department of Radiology and Biomedical Imaging, University of California, San Francisco"
+      orcid: "https://orcid.org/0000-0002-7327-6425"
