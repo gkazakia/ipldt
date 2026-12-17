@@ -156,13 +156,8 @@ with IPL uses that definition. ipldt-UCSF and `ipldt-pipeline` report Tb.Th on t
 contour, which measures a trabecula cut by the endocortical boundary at its full width; the scripts' definition is
 computed by `ipldt-dt-thickness` on TRAB_SEG, `ipldt-ipl-morphometry --trab-seg`, or
 `ipldt.ormir.ipl_morphometry(..., trab_seg=...)` (`dt_thickness` itself takes either object), and the two workflows
-report it with `--set morphometry.tbth_object=trab_seg`. On every validation scan, Tb.Th on the whole SEG was higher
-than on TRAB_SEG. On the 116 radius and tibia scans it was higher by 0.010 mm (5.2%) on average: by 1.4% at the
-ultradistal radius, 1.3% at the ultradistal tibia, 12.5% at the diaphyseal radius, and 5.4% at the diaphyseal tibia;
-the largest difference was 0.060 mm, and the largest relative difference 33.9%. On the 21 patellae it was higher by
-1.4% on average and by at most 2.7%. The radius and tibia values are `TbTh_wholeseg` in `manuscript/facts/facts.json`,
-and the patella values come from `TbTh` and `TbTh_old` in `validation/results/records.json`. The two definitions are
-not interchangeable, so state which one you report (`ipldt_ucsf/README.md`, "Tb.Th").
+report it with `--set morphometry.tbth_object=trab_seg`. The two are not interchangeable, so state which one you
+report (`ipldt_ucsf/README.md`, "Tb.Th").
 
 **Privacy note.** An AIM written by `ipldt.write_aim`, and so every AIM that `ipldt-ucsf` and `ipldt-pipeline` write
 with `--map-format aim`, carries the input AIM's header and processing log, which name the patient and the scan
