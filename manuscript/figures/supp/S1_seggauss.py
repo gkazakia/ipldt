@@ -453,14 +453,14 @@ def draw(R, scans):
     y0 = y1 + h1 + 7.0
     std = S["std"]
     s = V["std"]
-    lo_up = f"native {fmt(TN['500'])}\u2013{fmt(TN['3000'])}"
+    lo_up = f"native {fmt(TN['500'])}-{fmt(TN['3000'])}"
     panels = [
-        ("s1", "D", "\u03c3 = 1 voxel", "support 3, 500\u20133,000 mg HA/cm\u00b3 (as E)"),
-        ("std", "E", "IPL standard: \u03c3 = 2, support 3", f"500\u20133,000 mg HA/cm\u00b3 ({lo_up})"),
-        ("s3", "F", "\u03c3 = 3 voxels", "support 3, 500\u20133,000 mg HA/cm\u00b3 (as E)"),
-        ("lo300", "G", "Lower threshold 300 mg HA/cm\u00b3", f"\u03c3 = 2, support 3; native {fmt(TN['300'])}\u2013{fmt(TN['3000'])}"),
-        ("lo700", "H", "Lower threshold 700 mg HA/cm\u00b3", f"\u03c3 = 2, support 3; native {fmt(TN['700'])}\u2013{fmt(TN['3000'])}"),
-        ("up1000", "I", "Upper threshold 1,000 mg HA/cm\u00b3", f"\u03c3 = 2, support 3; native {fmt(TN['500'])}\u2013{fmt(TN['1000'])}"),
+        ("s1", "D", "\u03c3 = 1 voxel", "support 3, 500-3,000 mg HA/cm\u00b3 (as E)"),
+        ("std", "E", "IPL standard: \u03c3 = 2, support 3", f"500-3,000 mg HA/cm\u00b3 ({lo_up})"),
+        ("s3", "F", "\u03c3 = 3 voxels", "support 3, 500-3,000 mg HA/cm\u00b3 (as E)"),
+        ("lo300", "G", "Lower threshold 300 mg HA/cm\u00b3", f"\u03c3 = 2, support 3; native {fmt(TN['300'])}-{fmt(TN['3000'])}"),
+        ("lo700", "H", "Lower threshold 700 mg HA/cm\u00b3", f"\u03c3 = 2, support 3; native {fmt(TN['700'])}-{fmt(TN['3000'])}"),
+        ("up1000", "I", "Upper threshold 1,000 mg HA/cm\u00b3", f"\u03c3 = 2, support 3; native {fmt(TN['500'])}-{fmt(TN['1000'])}"),
     ]
     for k, (key, letter, title, line1) in enumerate(panels):
         r_, c_ = divmod(k, ncol)

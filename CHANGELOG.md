@@ -1,5 +1,49 @@
 # Changelog
 
+## ipldt 1.0.2 / ipldt-UCSF 0.1.0 (2026-12-17)
+
+ipldt 1.0.2 computes Tb.BMD and Ct.BMD as IPL does by default, which changes the default BMD output; ipldt-UCSF stays
+0.1.0.
+
+- **The arithmetic** (`bmd.method ipl`, the new default): IPL computes the density of a region from its mean native
+  value rounded down to an integer, converted to mgHA/cm3 with the calibration of the scan in single precision
+  (`ipldt.ormir.ipl_density`). The IPL density command (`/voxgobj_scanco_param`), run on the scanner on the 137
+  validation scans in six regions each, printed 822 mean densities; the rule gives all 822 to the four decimals
+  printed (the same rule in double precision gives 654).
+- **The region** (`bmd.masks raw`, the new default): the trabecular and cortical masks themselves, not their rendered
+  contours. The result sheets that IPL printed for 30 validation scans match the masks on all 30, and the rendered
+  contours on 25 (Tb.BMD) and 29 (Ct.BMD).
+- **Validation**: in the masks and in their rendered contours, ipldt equals IPL on all 137 scans, voxel count and
+  density (`validation/validate_bmd_against_ipl.py`, `validation/results/bmd_ipl_137/`).
+- **The earlier BMD**: every earlier release computed BMD with ORMIR-XCT `bmd_masked` on the HU image in the rendered
+  contours, which differs from the BMD that IPL reports by up to 0.27 mgHA/cm3 on these scans (by up to 0.21 in the
+  same masks). It stays available as `bmd.method ormir` with `bmd.masks rendered`.
+- **The standard deviation** reported with each BMD (`Tb_BMD_sd_mgHA_cm3`, `Ct_BMD_sd_mgHA_cm3`) is, with
+  `bmd.method ipl`, the population standard deviation of the voxel densities in the region, computed in double
+  precision, so its values change. It is not the standard deviation that the IPL density command prints, which no
+  rule tried reproduced: on the 137 validation scans the two differ by up to 0.19 mgHA/cm3.
+- **Calls and reports**: `ipldt.ormir.step5_bmd` defaults to `method="ipl"` and needs the native volume (`native=`,
+  the second value of `step1_load_aim`); `ipldt_ucsf.stages.bmd` needs the compartment masks (`trab=`, `cort=`) with
+  `bmd.masks raw` and raises `ValueError` without them. The `bmd` block of a report adds `Tb_BMD_voxels` and
+  `Ct_BMD_voxels`; `parameters.bmd` records `method` (`ipl` or `ormir`, before: `ormir_xct.bmd_masked`),
+  `description`, and `masks`.
+- **mu_water**: `calibration.mu_water` sets the HU scale only, which IPL's arithmetic does not read; it reaches BMD
+  only with `bmd.method ormir`. In ipldt-pipeline with the periosteal contour given and IPL's BMD, nothing reads it,
+  and an override is reported as not applied; ipldt-UCSF applies it to its `<base>_HU` volume.
+- **Older runs**: a complete parameter set (a run's `<base>_parameters.json`, a report's `parameter_set`, the output of
+  `ipldt-ucsf params`) or run folder written before `bmd.method` existed is read with `bmd.method ormir`, and with
+  `bmd.masks rendered` if it names no `bmd.masks`, so `--params` and `ipldt-ucsf redo` repeat that run; a partial
+  parameter file keeps the new defaults. The parameter model has 107 parameters (106 before).
+- **Paper material**: `manuscript/tables/table2_modules.*` adds the BMD row; Table S1
+  (`manuscript/tables/tableS1_parameters.*`) lists the parameters with their IPL options as in the paper
+  (`ipldt-ucsf params --describe` lists every parameter); `docs/derivation.md` describes how the BMD arithmetic was
+  fixed; the figures and `manuscript/facts/` carry the BMD numbers.
+- **Tests**: `tests/test_bmd_ipl.py` (11 tests, one of which runs both workflows on a phantom whose masks differ from
+  their rendered contours); the suite collects 527 tests.
+
+Nothing else changes: every volume (masks, segmentation, maps, pore map) and every morphometric and porosity value is
+the same as in 1.0.1.
+
 ## ipldt 1.0.1 / ipldt-UCSF 0.1.0 (2026-12-11)
 
 ipldt 1.0.1 computes the Laplace-Hamming filter in IPL's own floating-point arithmetic by default, which changes the

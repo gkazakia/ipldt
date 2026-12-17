@@ -764,7 +764,7 @@ def draw(rows, stats, prop, N, A, sheets, check):
         "B": ("The largest difference" if b["B"]["mismatch"] else "A voxel-level zoom", ""),
         "C": ("Differing pore voxels per scan" if b_any else "Identical pore maps per scan", ""),
         "D": ("Ct.Po, ipldt against IPL", ""),
-        "E": ("Bland–Altman of Ct.Po", ""),
+        "E": ("Bland-Altman of Ct.Po", ""),
         "F": ("Ct.Po by site", ""),
     }
     WID = dict(A=col_w, B=col_w, C=FIG_W - 2 * x0, D=w3, E=w3, F=w3)

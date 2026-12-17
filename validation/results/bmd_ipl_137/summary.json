@@ -1,0 +1,101 @@
+{
+ "ipldt_version": "1.0.2",
+ "package_files_md5": {
+  "ipldt/ormir.py": "27b994b2a0dcf4e4c75e0a74d1933be2",
+  "ipldt/params.py": "7162ef1cceed5b302aeae895066caa78",
+  "ipldt_ucsf/stages.py": "312c6c8efe3caad0f6983d35f833d9c3",
+  "ipldt/step1.py": "6206a611d1516c9dee4d6949b7b6ac69",
+  "ipldt/__init__.py": "03ed6f324356cbd1ac781500e10a51fb"
+ },
+ "package_files_md5_note": "md5 of each file with LF line endings (the form git stores)",
+ "scans": 137,
+ "failures": [],
+ "regions": {
+  "Tb_raw": {
+   "n": 137,
+   "voxels_equal": 137,
+   "bmd_equal": 137,
+   "both_equal": 137,
+   "max_abs_diff": 4.921875000007958e-05,
+   "ormir": {
+    "n": 137,
+    "mean": 0.03297770393538686,
+    "max_abs": 0.2051805114746097,
+    "equal_1dp": 58
+   }
+  },
+  "Ct_raw": {
+   "n": 137,
+   "voxels_equal": 137,
+   "bmd_equal": 137,
+   "both_equal": 137,
+   "max_abs_diff": 4.921875006402843e-05,
+   "ormir": {
+    "n": 137,
+    "mean": -0.09403258867473181,
+    "max_abs": 0.18990351562501928,
+    "equal_1dp": 36
+   }
+  },
+  "Tb_rendered": {
+   "n": 137,
+   "voxels_equal": 137,
+   "bmd_equal": 137,
+   "both_equal": 137,
+   "max_abs_diff": 4.921875000007958e-05,
+   "ormir": {
+    "n": 137,
+    "mean": 0.04010777119546055,
+    "max_abs": 0.18254088439941363,
+    "equal_1dp": 60
+   }
+  },
+  "Ct_rendered": {
+   "n": 137,
+   "voxels_equal": 137,
+   "bmd_equal": 137,
+   "both_equal": 137,
+   "max_abs_diff": 4.921875006402843e-05,
+   "ormir": {
+    "n": 137,
+    "mean": -0.09090904532105848,
+    "max_abs": 0.1926244140624931,
+    "equal_1dp": 35
+   }
+  }
+ },
+ "groups": {
+  "Diaphyseal/BMAT": {
+   "scans": 1,
+   "all_equal": 1
+  },
+  "Diaphyseal/CKD": {
+   "scans": 17,
+   "all_equal": 17
+  },
+  "Diaphyseal/REPRO": {
+   "scans": 40,
+   "all_equal": 40
+  },
+  "Distal/CKD": {
+   "scans": 18,
+   "all_equal": 18
+  },
+  "Distal/REPRO": {
+   "scans": 40,
+   "all_equal": 40
+  },
+  "patella": {
+   "scans": 21,
+   "all_equal": 21
+  }
+ },
+ "presets": {
+  "tibia": 78,
+  "radius": 59
+ },
+ "cortical_rules": {
+  "raw_cort": 137
+ },
+ "all_regions_equal": 137
+}

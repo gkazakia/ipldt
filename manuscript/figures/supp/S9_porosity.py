@@ -677,7 +677,7 @@ def draw(N, A, CT):
     # ------------------------------------------------------------------ every text, wrapped to its column
     D_ = {
         "A": ("Inputs", f"the compartment and CORT_SEG (slice {M['slice']['index'] + 1} of {nvox[2]})"),
-        "B": ("First pore estimate", "/cl_slicewise_extractow 0–5%, per slice"),
+        "B": ("First pore estimate", "/cl_slicewise_extractow 0-5%, per slice"),
         "C": ("Rank-1 non-bone component", "/cl_rank_extract rank 1 of the non-bone"),
         "D": ("Labeled intermediate", "cortseg_CDE on the window of A"),
         "E": ("The value encoding, and what /hysteresis_threshold does with it",
@@ -687,11 +687,11 @@ def draw(N, A, CT):
               "maximal run of weak voxels down one (x, y) column, and every run that holds a seed voxel is written "
               "at -value_in_range 127."),
         "F": ("The hysteresis result", "pores_F0, the rank-1 part (pores_M) removed, and pores_F"),
-        "G": ("The final estimate", "the second 0–5% pass, then /cl_nr_extract 20"),
+        "G": ("The final estimate", "the second 0-5% pass, then /cl_nr_extract 20"),
         "H": ("Against IPL's PORE.AIM", "IPL's export, ipldt's result as an outline"),
         "I": ("The reading of /hysteresis_threshold",
               "voxels differing from IPL's PORE.AIM when only the reading of this one command is varied; each "
-              f"pair of bars is the scan of A–H, {neutral_label(M['site'])} (upper, dark), and "
+              f"pair of bars is the scan of A-H, {neutral_label(M['site'])} (upper, dark), and "
               f"{neutral_label(S2nd['site'])} (lower, light), which pins the inclusive low bound"),
         "J": ("Ct.Po over the cohort",
               f"ipldt's |PORE ∩ CORT_MASK| / |CORT_MASK| against the value IPL's single-measurement evaluation "
@@ -705,7 +705,7 @@ def draw(N, A, CT):
     NT = {
         "A": wrap_notes([(f"compartment {fmt(M['contour_voxels'])} voxels,", False, C_INK2),
                          (f"CORT_SEG {fmt(M['cort_seg_voxels'])}, none of it outside", False, C_INK2),
-                         ("blue: the window of D and F–H", False, C_BLUE)], w1),
+                         ("blue: the window of D and F-H", False, C_BLUE)], w1),
         "B": wrap_notes([(f"this slice: {fmt(sw['components'])} components of", False, C_INK2),
                          (f"{fmt(sw['slice_set_voxels'])} set voxels; {sw['dropped']} above 5%",
                           False, C_INK2),
@@ -728,7 +728,7 @@ def draw(N, A, CT):
                           False, C_INK2),
                          (f"{fmt(ne['below_min'])} below 20 voxels dropped ({fmt(ne['voxels_dropped'])} voxels)",
                           False, C_ORANGE),
-                         (f"pores_H {fmt(ne['kept'])} — IPL's PORE.AIM", True, C_INK)], w3),
+                         (f"pores_H {fmt(ne['kept'])}: IPL's PORE.AIM", True, C_INK)], w3),
         "H": wrap_notes([(f"{fmt(cm['mismatch'])} of {fmt(cm['compared_voxels'])} voxels differ (whole volume)",
                           True, C_INK if cm["mismatch"] == 0 else C_VERM),
                          (f"{fmt(cm['ipl'])} voxels in each map, Dice {cm['dice']:.6f}", False, C_INK2),
@@ -916,7 +916,7 @@ def draw(N, A, CT):
         z0 = int(np.clip(c["z"] - nz_show // 2, 0, col.size - nz_show))
         yb = 0.9 + k * 3.7
         axc.text(-0.5, yb - 1.15, strip(f"column ({c['x']}, {c['y']}): {c['run']} weak voxels "
-                 f"(slices {c['z_run'][0] + 1}–{c['z_run'][1] + 1}), {c['seeds']} seeds"),
+                 f"(slices {c['z_run'][0] + 1}-{c['z_run'][1] + 1}), {c['seeds']} seeds"),
                  fontsize=SFS, ha="left", va="center", color=C_INK2)
         for i in range(nz_show):
             v = int(col[z0 + i])

@@ -58,7 +58,7 @@ def _add_common(p, redo=False):
                    help="Script 32 STEP 1 preset: tibia (Script 32) or radius (Script 33)"
                         + ("; a redo needs it only when the periosteal is edited (STEP 1 reruns), else the run report's "
                            "site is used" if redo else "; default tibia, or the preset of a complete --params set"))
-    p.add_argument("--no-bmd", action="store_true", help="skip the ORMIR-XCT bmd_masked step")
+    p.add_argument("--no-bmd", action="store_true", help="skip the BMD step")
     p.add_argument("--no-porosity", action="store_true",
                    help="skip the cortical pore cascade (no <base>_PORE, no Ct.Po); by default it runs inside the rendered cortical contour")
     p.add_argument("--backend", choices=("auto", "gpu", "cpu"), default="auto", help="dt_* on CuPy when available (auto), or force gpu / cpu; results are identical")

@@ -10,4 +10,5 @@ Distance-transform engine (STEP 3): Tb.Sp map,/dt_spacing,Tb.Sp map,137,"4,641,8
 Distance-transform engine (STEP 3): 1/Tb.N map,/dt_number,1/Tb.N map,137,"4,641,837,424",0,137/137,— (value map),B.pooled.map.TbN.*
 Distance-transform engine (STEP 3): Ct.Th map,"/dt_thickness (cortical compartment, cortical contour)",Ct.Th map,137,"4,672,408,888",0,137/137,— (value map),B.pooled.map.CtTh.*
 "Metrics (BV/TV, Tb.Th, Tb.Sp, Tb.N, Ct.Th, Ct.Po)",IPL evaluation statistics (mean of each map inside its contour; Tb.N = 1 / mean of the 1/Tb.N map; Ct.Po = pore-map voxels / rendered cortical contour voxels),the paper's Table 2 and Figures 4 and 5,137,—,—,—,—,metrics.B.pooled.*
+"BMD (Tb.BMD, Ct.BMD)","/voxgobj_scanco_param (mean_unit: the mean native value, rounded down, calibrated in single precision)","Tb.BMD and Ct.BMD in the trabecular and cortical masks and in their rendered contours, against the IPL density command run on the scanner",137,—,—,137/137 (voxel count and BMD to 4 decimals),— (value),bmd_ipl.*
 Outputs,"report JSON / CSV, masks and maps as NIfTI or AIM, 3D Slicer segmentation and labelmap, manual-correction re-entry",—,—,—,—,—,—,software.outputs

@@ -83,7 +83,7 @@ def published_dirs():
         sys.path.insert(0, HERE)
     from result_sets import OSLH_AUTO, OSLH_NOEDIT
     return [os.path.join(RESULTS_DIR, d) for d in ("from_ipl_contour_ceil_dt", "from_ipl_contour_ceil", "porosity_AB_patella",
-                                                   "patella_bvtv_A", OSLH_AUTO, OSLH_NOEDIT)]
+                                                   "patella_bvtv_A", "bmd_ipl_137", OSLH_AUTO, OSLH_NOEDIT)]
 
 
 def refuse_published(results, allow, flag="--allow-overwrite-shipped"):

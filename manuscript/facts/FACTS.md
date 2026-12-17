@@ -1,8 +1,8 @@
 # FACTS -- the numbers of the ipldt / ipldt-UCSF manuscript (n = 137)
 
-Built by `manuscript/facts/build_facts.py` on 2026-12-11 (n = 137, public build) from the validation records only. `facts.json` holds every value at full precision under the key printed in the `key` column; this file rounds. Cite keys, not prose.
+Built by `manuscript/facts/build_facts.py` on 2026-12-17 (n = 137, public build) from the validation records only. `facts.json` holds every value at full precision under the key printed in the `key` column; this file rounds. Cite keys, not prose.
 
-**Sources.** Patella configuration A: `validation/results/records.json` (105 = 21 subjects x 5 maps), `validation/results/sample_means.csv` and, for BV/TV, `validation/results/patella_bvtv_A/records.json` (`validation/patella_bvtv_A.py`: the ratio on IPL's SEG and IPL's rendered trabecular contour, with IPL's printed sheet value beside it). Patella configuration B, every stage (STEP 1, contours, SEG, dt maps, metrics, BV/TV): `validation/results/from_ipl_contour_ceil_dt/records/*.json`, the dt-inclusive run of 2026-12-10 under the shipped engine (IPL's own Laplace-Hamming arithmetic); its SEG stage is asserted identical to the SEG-only run `validation/results/from_ipl_contour_ceil/records/*.json`. Radius/tibia, A and B: `validation/results/oslh_auto_v5/records/*.json` (63 files, 62 counted) and `validation/results/oslh_noedit_v4/records/*.json` (54 files, 54 counted) matching `^[A-Za-z]+_[A-Za-z]+_\d+\.json$`; `Diaphyseal_CKD_991161` is not used; n = 116. Study names: `validation/results/cohort_studies.csv` and meta.study_label. Parameters: `ipldt/step1.py`, `ipldt/ormir.py`, `ipldt/core.py`.
+**Sources.** Patella configuration A: `validation/results/records.json` (105 = 21 subjects x 5 maps), `validation/results/sample_means.csv` and, for BV/TV, `validation/results/patella_bvtv_A/records.json` (`validation/patella_bvtv_A.py`: the ratio on IPL's SEG and IPL's rendered trabecular contour, with IPL's printed sheet value beside it). Patella configuration B, every stage (STEP 1, contours, SEG, dt maps, metrics, BV/TV): `validation/results/from_ipl_contour_ceil_dt/records/*.json`, the dt-inclusive run of 2026-12-10 under the shipped engine (IPL's own Laplace-Hamming arithmetic); its SEG stage is asserted identical to the SEG-only run `validation/results/from_ipl_contour_ceil/records/*.json`. Radius/tibia, A and B: `validation/results/oslh_auto_v5/records/*.json` (63 files, 62 counted) and `validation/results/oslh_noedit_v4/records/*.json` (54 files, 54 counted) matching `^[A-Za-z]+_[A-Za-z]+_\d+\.json$`; `Diaphyseal_CKD_991161` is not used; n = 116. Study names: `validation/results/cohort_studies.csv` and meta.study_label. BMD against the IPL density command: `validation/results/bmd_ipl_137/summary.json` and `table.csv` (`validation/validate_bmd_against_ipl.py`). Parameters: `ipldt/step1.py`, `ipldt/ormir.py`, `ipldt/core.py`.
 
 **Configurations.** A = IPL's own SEG and contour renderings in, ipldt's distance-transform engine and cortical pore cascade out (tests modules 6-7). B = IPL's periosteal contour in; ipldt's compartment separation, contour rendering, Laplace-Hamming segmentation, distance transforms and cortical pore cascade out (tests modules 3-7). The reference is IPL V5.42; the metric is voxels that differ by global position; 'exact' means 0 differing voxels. Cortical porosity is in `FACTS_BMD_CTPO.md` (`make_facts_bmd_ctpo.py`; the file name is historical).
 
@@ -67,7 +67,7 @@ Table 1 rows (`tables.cohort.table1`; every column read from the records):
 |   diaphyseal, cortical / trabecular renderings | 58/58 / 58/58 | 0 / 0 | 470,691,204 / 203,455,045 |  | B.site.diaphyseal.rendering.* |
 |   ultradistal, cortical / trabecular renderings | 58/58 / 58/58 | 0 / 0 | 252,019,943 / 1,279,729,281 |  | B.site.ultradistal.rendering.* |
 
-Radius/tibia STEP-1 masks are validated through their renderings (IPL's raw mask rasters were not exported); pooled over 137 scans the cortical compartment is exact on 137/137 and the trabecular on 137/137, with 0 differing voxels.
+Radius/tibia STEP-1 masks are validated through their renderings (the voxel-for-voxel mask comparison covers the patellae); pooled over 137 scans the cortical compartment is exact on 137/137 and the trabecular on 137/137, with 0 differing voxels.
 
 ### 2.2 Laplace-Hamming segmentation (SEG) -- configuration B
 
@@ -315,7 +315,7 @@ Radius/tibia medians per site group (s; the pooled medians above move with the s
 | ultradistal | 45,211,320 | 1 | 16.2 | 5.7 | 4.4 | 3.3 | 33.5 | 16.4 | B.site.ultradistal.time_s.* |
 
 - Peak resident memory of the radius/tibia validation worker: 9.93 GB; per validation run oslh_auto_v5 9.93 GB, oslh_noedit_v4 4.71 GB (`B.oslh.peak_rss_gb.*`; validation process, not the pipeline alone; each record carries its worker's running peak).
-- GPU == CPU: tests/test_gpu_cpu.py (26 tests, 24 of them GPU against CPU: maps, centers, and reports identical for dt_thickness / dt_spacing / dt_number, versions 1-3, with and without gobj, assign_epsilon sweep; ridge_gpu == ridge, draw_spheres_gpu == CPU; the other 2 check the back-end choice and the CPU's determinism), tests/test_gpu_stamp_schedule.py (51 tests of the launch schedule of the GPU sphere stamping, bounded since 2026-10-07: 32 check the plan on the host; 19 run on the GPU, of which 13 compare the stamped maps (4) and the maps, centers, and reports of dt_thickness / dt_spacing / dt_number on phantoms (9) with arrays frozen from the GPU output of 750c94a, 3 compare them with the CPU drawing or the CPU back end, and 3 check the schedule itself: no schedule changes the map, every launch stays within its budget, and a wrong plan is refused), tests/test_gpu_lock.py (7 tests of the per-device GPU lock, which decides only when a GPU section runs; the identity tests run with it on), and tests/test_ridge_precision.py (17 tests: 14 compare each back end's tie and near-tie decisions with exact arithmetic, 1 checks that the two back ends compute bit-identical surface distances, and 2 check the float64 surface distances and the ridge tolerance) (`software.gpu_cpu_identity.evidence`). Test suite: 516 tests collected, measured 2026-12-11, as staged (`software.tests.collected_total`). Back-end tests: 102 in five files (`software.tests.backends_total`): 26 GPU / CPU identity (`software.tests.gpu_cpu_identity`), 17 ridge precision (`software.tests.ridge_precision`), 51 GPU stamping schedule (`software.tests.gpu_stamp_schedule`), 7 GPU lock (`software.tests.gpu_lock`), and 1 opt-in GPU stress test (`software.tests.gpu_stress`).
+- GPU == CPU: tests/test_gpu_cpu.py (26 tests, 24 of them GPU against CPU: maps, centers, and reports identical for dt_thickness / dt_spacing / dt_number, versions 1-3, with and without gobj, assign_epsilon sweep; ridge_gpu == ridge, draw_spheres_gpu == CPU; the other 2 check the back-end choice and the CPU's determinism), tests/test_gpu_stamp_schedule.py (51 tests of the launch schedule of the GPU sphere stamping, bounded since 2026-10-07: 32 check the plan on the host; 19 run on the GPU, of which 13 compare the stamped maps (4) and the maps, centers, and reports of dt_thickness / dt_spacing / dt_number on phantoms (9) with arrays frozen from the GPU output of 750c94a, 3 compare them with the CPU drawing or the CPU back end, and 3 check the schedule itself: no schedule changes the map, every launch stays within its budget, and a wrong plan is refused), tests/test_gpu_lock.py (7 tests of the per-device GPU lock, which decides only when a GPU section runs; the identity tests run with it on), and tests/test_ridge_precision.py (17 tests: 14 compare each back end's tie and near-tie decisions with exact arithmetic, 1 checks that the two back ends compute bit-identical surface distances, and 2 check the float64 surface distances and the ridge tolerance) (`software.gpu_cpu_identity.evidence`). Test suite: 527 tests collected, measured 2026-12-16, ipldt 1.0.2 as staged: 499 passed, 28 skipped without the non-public data (`software.tests.collected_total`). Back-end tests: 102 in five files (`software.tests.backends_total`): 26 GPU / CPU identity (`software.tests.gpu_cpu_identity`), 17 ridge precision (`software.tests.ridge_precision`), 51 GPU stamping schedule (`software.tests.gpu_stamp_schedule`), 7 GPU lock (`software.tests.gpu_lock`), and 1 opt-in GPU stress test (`software.tests.gpu_stress`).
 
 ## 5. IPL parameter values the package uses
 
@@ -380,17 +380,17 @@ Radius/tibia medians per site group (s; the pooled medians above move with the s
 | params.dt.tbth_object.script32 | TRAB_SEG (label 126, components >= 70 voxels, cropped to the trabecular contour) with the trabecular contour as gobj | ipldt/ormir.py ipl_morphometry docstring; validation summaries 'Tb.Th (TRAB_SEG, Scripts 32/33/34)' |
 | params.dt.ctth_object | CORT_MASK raster (the cortical compartment) with the cortical contour as gobj | ipldt/ormir.py ipl_morphometry |
 | params.autocontour | ORMIR-XCT 1.1.0 ormir_xct.core.segmentation.autocontour.autocontour (AutocontourKnee.get_periosteal_mask; Buie 2007 dual threshold); called with the AIM's own mu_water, rescale slope and intercept | ipldt/ormir.py step2_autocontour; installed ormir_xct 1.1.0 |
-| params.bmd | ORMIR-XCT bmd_masked (HU -> mgHA/cm3 with the AIM calibration) inside the rendered trabecular and cortical contours | ipldt/ormir.py step5_bmd |
+| params.bmd | the arithmetic of IPL (bmd.method ipl): the mean native value inside the trabecular and cortical masks (bmd.masks raw, the regions of the BMD IPL reports), rounded down to an integer, calibrated in single precision; ORMIR-XCT bmd_masked with bmd.method ormir | ipldt/ormir.py ipl_density, step5_bmd; ipldt/params.py BMDParams |
 | params.calibration | density slope, intercept and mu_scaling read from the AIM processing log (ITK ScancoImageIO header as fallback); /seg_gauss thresholds 500 / 3000 mgHA -> native units per scan (e.g. 4524 / 17173 or 4507 / 17095 on the patellae) | ipldt/ormir.py step1_calibration; records step1.thresholds |
 
 ## 6. Software facts
 
 | key | value | source |
 |---|---|---|
-| software.ipldt.version | 1.0.1 | ipldt/__init__.py (__version__); pyproject.toml |
+| software.ipldt.version | 1.0.2 | ipldt/__init__.py (__version__); pyproject.toml |
 | software.ipldt_ucsf.version | 0.1.0 | ipldt_ucsf/__init__.py (__version__); README.md |
 | software.ormir_xct.version | 1.1.0 | installed package in the ormir env (ormir_xct.__version__) |
-| software.tests.collected_total | 516 | pytest --collect-only -q tests of the public tree (2026-12-11, as staged; includes the GPU fix's and the Laplace-Hamming engine's tests) |
+| software.tests.collected_total | 527 | pytest --collect-only -q tests of the public tree (2026-12-16, ipldt 1.0.2 as staged: 499 passed, 28 skipped without the non-public data; includes the GPU fix's, the Laplace-Hamming engine's and the BMD arithmetic's tests) |
 | software.tests.gpu_cpu_identity | 26 | pytest --collect-only tests/test_gpu_cpu.py (26 of the 43 collected together with test_ridge_precision.py's 17; 2026-09-18) |
 | software.tests.ridge_precision | 17 | pytest --collect-only tests/test_ridge_precision.py (2026-09-18) |
 | software.tests.gpu_stamp_schedule | 51 | pytest --collect-only tests/test_gpu_stamp_schedule.py of the public tree (2026-12-06) |
@@ -408,6 +408,31 @@ Radius/tibia medians per site group (s; the pooled medians above move with the s
 | software.seg_earlier_script.labeling_count | OrderedDict([('scans', 54), ('equal', 54)]) | the number of voxels entering the component labeling that IPL's processing log reports (max_nr) against the thresholded voxels in the /sup -supdim_numbers 4 4 1 block, on the 54 scans evaluated with the earlier version of the evaluation script (2026-12-10); docs/derivation.md |
 | software.seg_order.patella.periosteal_first.n | 21 | patella-B records (ormir.ipl_seg_assembly default order) |
 | software.outputs | report JSON/CSV; masks and maps as NIfTI or AIM; Slicer-ready labelmaps (.seg.nrrd); manual-correction re-entry (ipldt_ucsf.redo, Script-34 REDO semantics) | README.md; ipldt/ormir.py run_pipeline and ipldt_ucsf/stages.py write_volumes (NIfTI or AIM: --map-format of ipldt-pipeline and ipldt-ucsf, the pore map included; ipldt-UCSF adds the Slicer files and the redo) |
+
+### 6a. BMD against the IPL density command (ipldt 1.0.2)
+
+| key | value | source |
+|---|---|---|
+| bmd_ipl.scans | 137 | validation/results/bmd_ipl_137/summary.json (validation/validate_bmd_against_ipl.py) |
+| bmd_ipl.failures | 0 | validation/results/bmd_ipl_137/summary.json (validation/validate_bmd_against_ipl.py) |
+| bmd_ipl.Tb_raw.equal | 137 | validation/results/bmd_ipl_137/summary.json (validation/validate_bmd_against_ipl.py) |
+| bmd_ipl.Tb_raw.n | 137 | validation/results/bmd_ipl_137/summary.json (validation/validate_bmd_against_ipl.py) |
+| bmd_ipl.Ct_raw.equal | 137 | validation/results/bmd_ipl_137/summary.json (validation/validate_bmd_against_ipl.py) |
+| bmd_ipl.Ct_raw.n | 137 | validation/results/bmd_ipl_137/summary.json (validation/validate_bmd_against_ipl.py) |
+| bmd_ipl.Tb_rendered.equal | 137 | validation/results/bmd_ipl_137/summary.json (validation/validate_bmd_against_ipl.py) |
+| bmd_ipl.Tb_rendered.n | 137 | validation/results/bmd_ipl_137/summary.json (validation/validate_bmd_against_ipl.py) |
+| bmd_ipl.Ct_rendered.equal | 137 | validation/results/bmd_ipl_137/summary.json (validation/validate_bmd_against_ipl.py) |
+| bmd_ipl.Ct_rendered.n | 137 | validation/results/bmd_ipl_137/summary.json (validation/validate_bmd_against_ipl.py) |
+| bmd_ipl.all_regions_equal | 137 | validation/results/bmd_ipl_137/summary.json (validation/validate_bmd_against_ipl.py) |
+| bmd_ipl.Tb.ipl_mean | 139.8720 | validation/results/bmd_ipl_137/table.csv (validation/validate_bmd_against_ipl.py) |
+| bmd_ipl.Tb.ipl_sd | 93.1630 | validation/results/bmd_ipl_137/table.csv (validation/validate_bmd_against_ipl.py) |
+| bmd_ipl.Ct.ipl_mean | 898.1877 | validation/results/bmd_ipl_137/table.csv (validation/validate_bmd_against_ipl.py) |
+| bmd_ipl.Ct.ipl_sd | 149.3114 | validation/results/bmd_ipl_137/table.csv (validation/validate_bmd_against_ipl.py) |
+| bmd_ipl.ormir.masks_max_abs | 0.2052 | validation/results/bmd_ipl_137/table.csv (validation/validate_bmd_against_ipl.py) |
+| bmd_ipl.ormir.rendered_max_abs | 0.1926 | validation/results/bmd_ipl_137/table.csv (validation/validate_bmd_against_ipl.py) |
+| bmd_ipl.ormir.old_release_max_abs | 0.2659 | validation/results/bmd_ipl_137/table.csv (validation/validate_bmd_against_ipl.py) |
+| bmd_ipl.derivation.sheet_scans | 30 | validation/results/ipl_printed_values_137.csv (sheet_ok yes) |
+| bmd_ipl.derivation.test_scans | 4 | the IPL density command run on four scans before the 137 (docs/derivation.md) |
 
 ### 6b. Execution environment and packaging (measured 2026-09-18 in the validation environment, not from the records)
 

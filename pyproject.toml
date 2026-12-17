@@ -34,7 +34,8 @@ dependencies = [
 gpu = ["cupy-cuda12x[ctk]"]
 # Scanco AIM element size via ITK's Scanco IO module, NIfTI export via SimpleITK.
 io = ["itk", "itk-ioscanco", "SimpleITK"]
-# The surrounding pipeline (autocontour, BMD, file_reader) - https://github.com/ORMIRcommunity/ormir-xct
+# The surrounding pipeline (autocontour, file_reader, and BMD with bmd.method ormir) -
+# https://github.com/ORMIRcommunity/ormir-xct
 # (ormir-xct itself needs Python >= 3.11).
 ormir = ["ormir-xct"]
 test = ["pytest>=7"]

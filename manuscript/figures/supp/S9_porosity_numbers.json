@@ -362,9 +362,9 @@
   ],
   "table": "validation/results/ipl_printed_values_137.csv",
   "records": [
-   "validation/results/oslh_auto_v4",
+   "validation/results/oslh_auto_v5",
    "validation/results/porosity_AB_patella",
-   "validation/results/oslh_noedit_v3"
+   "validation/results/oslh_noedit_v4"
   ],
   "sites": {
    "patella": 21,
@@ -730,7 +730,7 @@
    100
   ],
   "text_overflows": 0,
-  "generated": "2026-09-26 10:07"
+  "generated": "2026-12-15 20:34"
  },
  "computed": {
   "main": {

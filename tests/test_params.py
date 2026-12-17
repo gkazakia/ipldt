@@ -60,7 +60,7 @@ def test_defaults_are_the_validated_constants(site, preset):
     m = P.morphometry
     assert (m.tbth_object, m.tbth_grid, m.ctth_object, m.bvtv_object, m.maps, m.grid_border, m.voxel_size_mm) == \
         ("seg", "seg", "cort_mask", "seg", ("TRAB_TH", "TRAB_SP", "TRAB_1N", "CORT_TH"), 0, None)
-    assert P.output.mask_value == ops.SET == 127 and P.bmd.masks == "rendered"
+    assert P.output.mask_value == ops.SET == 127 and P.bmd.masks == "raw"
     assert asdict(P.calibration) == dict(slope=None, intercept=None, mu_scaling=None, mu_water=None)
     assert P.non_default() == [] and P.unverified() == []
     # the script literals made parameters on 2026-09-26 carry the script's values in both presets
@@ -586,8 +586,10 @@ def test_run_parameters_of_old_reports():
                                                                                 "peel_iter": -1, "version": 3,
                                                                                 "suppress_boundary": 2}}}
     P, preset = run_parameters(old)
-    # (2026-12-11) a report from before the parameter model was computed with the scipy.fft path
-    assert P == Parameters.defaults("radius").override({"lh.engine": "fft"}) and preset == "radius"
+    # (2026-12-11) a report from before the parameter model was computed with the scipy.fft path, and (1.0.2) with
+    # ORMIR-XCT's BMD
+    assert P == Parameters.defaults("radius").override({"lh.engine": "fft", "bmd.method": "ormir", "bmd.masks": "rendered"})
+    assert preset == "radius"
     # a report written under the workflow's earlier name carries another schema string: it is still read as the
     # workflow's (told from ipldt-pipeline's by structure), so its site, STEP 1 preset and dt values are kept
     earlier = dict(old, schema="earlier-name/1",
@@ -899,10 +901,10 @@ def test_values_of_steps_that_do_not_run_are_not_applied(default_run, phantom_ai
     aim, disc = phantom_aim
     with pytest.warns(pm.ParameterWarning, match="autocontour.peri_s1_lower = 500 not applied"):
         rep = run(aim, str(tmp_path / "na"), periosteal=disc, compute_bmd=False, preview=False, log=engine.Logger(echo=False),
-                  parameters={"autocontour.peri_s1_lower": 500, "bmd.masks": "raw", "seg.cc_min_trab": 71})
+                  parameters={"autocontour.peri_s1_lower": 500, "bmd.masks": "rendered", "seg.cc_min_trab": 71})
     ps = rep["parameter_set"]
     assert ps["not_applied"] == ["autocontour.peri_s1_lower", "bmd.masks"] and ps["non_default"] == ["seg.cc_min_trab"]
-    assert ps["values"]["autocontour"]["peri_s1_lower"] == 350.0 and ps["values"]["bmd"]["masks"] == "rendered"
+    assert ps["values"]["autocontour"]["peri_s1_lower"] == 350.0 and ps["values"]["bmd"]["masks"] == "raw"
     assert ps["not_applied_values"]["autocontour.peri_s1_lower"] == {
         "requested": 500.0, "used": 350.0, "reason": "the ORMIR-XCT autocontour did not run (the periosteal contour was "
                                                      "given or taken from the run); the default is used"}
@@ -911,7 +913,7 @@ def test_values_of_steps_that_do_not_run_are_not_applied(default_run, phantom_ai
     md = open(rep["outputs"]["report_md"], encoding="utf-8").read()
     assert "- **not applied:** autocontour.peri_s1_lower = 500" in md
     saved = json.load(open(rep["outputs"]["parameters"], encoding="utf-8"))
-    assert saved["not_applied"]["bmd.masks"]["requested"] == "raw"
+    assert saved["not_applied"]["bmd.masks"]["requested"] == "rendered"
     only = run(aim, str(tmp_path / "na2"), periosteal=disc, compute_bmd=False, compute_porosity=False, preview=False,
                log=engine.Logger(echo=False), parameters={"autocontour.peri_s4_close_radius": 2, "porosity.min_pore_voxels": 5})
     assert only["parameter_set"]["non_default"] == [] and only["parameter_set"]["validated_default"] is True
@@ -1002,11 +1004,21 @@ def test_saved_and_printed_sets_are_neutral(tmp_path, capsys):
 def test_statement_names_what_was_validated():
     s = pm.statement([], "tibia", {"autocontour", "step1", "bmd", "porosity", "masks"})
     assert s.startswith("the validated IPL defaults (Script 32 tibia preset)")
-    assert "IPL-derived stages" in s and "the periosteal autocontour and BMD are ORMIR-XCT's, which were not validated against IPL" in s
+    # (1.0.2) BMD with IPL's arithmetic (bmd.method ipl, the default) is an IPL-derived stage
+    assert "IPL-derived stages" in s and "the pore cascade and BMD)" in s
+    assert s.endswith("the periosteal autocontour is ORMIR-XCT's, which was not validated against IPL")
     s = pm.statement([], "radius", {"step1", "masks"})
-    assert "Script 33 radius" in s and "the periosteal contour was given (no autocontour)" in s and "BMD" not in s
+    assert "Script 33 radius" in s and "the periosteal contour was given (no autocontour)" in s and "BMD is" not in s
     s = pm.statement(["lh.laplace_eps"], "tibia", {"step1", "bmd"})
-    assert s.startswith("differs from the validated IPL defaults") and "BMD is ORMIR-XCT's, which was not validated" in s
+    assert s.startswith("differs from the validated IPL defaults") and "ORMIR-XCT" not in s
+    vals = {**Parameters.defaults("tibia").flat(), "bmd.method": "ormir"}
+    s = pm.statement(["bmd.method"], "tibia", {"step1", "bmd"}, vals)
+    assert "results are not the validated" in s and s.endswith("BMD is ORMIR-XCT's, which was not validated against IPL")
+    s = pm.statement(["bmd.method"], "tibia", {"autocontour", "step1", "bmd"}, vals)
+    assert s.endswith("the periosteal autocontour and BMD are ORMIR-XCT's, which were not validated against IPL")
+    # without the values, bmd.method among the non-default parameters can only be 'ormir', its one other value
+    s = pm.statement(["bmd.method"], "tibia", {"step1", "bmd"})
+    assert s.endswith("BMD is ORMIR-XCT's, which was not validated against IPL")
     assert "not compared with IPL" in pm.resolve().block()["validated_scope"]
     # the deliberate departures from IPL's evaluation are named, and IPL's own value is not called a departure
     bq, ip = pm.resolve(workflow="ipldt_ucsf"), pm.resolve(workflow="ipldt")

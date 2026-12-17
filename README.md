@@ -15,7 +15,7 @@ and a report, with manual correction of the masks in 3D Slicer and re-entry from
 | Segmentation | `/fft_laplace_hamming` with IPL's own arithmetic (`ipldt.laplace_hamming`), normalization, and threshold, assembled into IPL's SEG (`ipldt.ormir`) |
 | Cortical pores | the pore-extraction cascade of Burghardt et al. (Bone 2010) with `/hysteresis_threshold` (`ipldt.porosity`) |
 | Distance transforms | `/dt_thickness`, `/dt_spacing`, `/dt_number`: IPL's sphere fitting (Hildebrand and Rüegsegger 1997), CPU (numba) or GPU (CuPy) with identical results (`ipldt.core`) |
-| Metrics | BV/TV, Tb.Th, Tb.Sp, Tb.N, and Ct.Th (`ipldt.ormir`, `ipldt_ucsf`); Ct.Po from the pore map (`ipldt.porosity`); Tb.BMD and Ct.BMD through ORMIR-XCT |
+| Metrics | BV/TV, Tb.Th, Tb.Sp, Tb.N, and Ct.Th (`ipldt.ormir`, `ipldt_ucsf`); Ct.Po from the pore map (`ipldt.porosity`); Tb.BMD and Ct.BMD in the arithmetic of IPL (`ipldt.ormir.ipl_density`; ORMIR-XCT `bmd_masked` with `bmd.method=ormir`) |
 
 Two command-line entry points run the whole chain on a scan. They differ in what else they offer, and in one detail
 of the segmentation: `ipldt-ucsf` masks the Laplace-Hamming segmentation with the rendered periosteal contour, as IPL's
@@ -51,10 +51,11 @@ IPL's on 4 of the 137 (`ipldt_ucsf/README.md`, "The pore map's grid").
 ipldt was built without IPL's source code or binaries; nothing in IPL was decompiled or disassembled. Its rules come
 from the published algorithms, IPL's command documentation and per-command help, the evaluation scripts the
 manufacturer supplies with the scanner (they fix which commands run, in which order, and with which parameters), the
-processing log IPL writes into each output file, and the intermediate products IPL can export. Each candidate rule
+processing log IPL writes into each output file, the intermediate products IPL can export, and the values IPL prints
+(its result sheets, the output of its density command). Each candidate rule
 was then checked against IPL treated as a black box, on synthetic phantoms designed so that competing rules give
 different answers and on real scans with a single option changed per run. The expected output was written down
-before every scanner run, and a rule was kept only when IPL's export matched it exactly. `docs/derivation.md`
+before every scanner run, and a rule was kept only when IPL's export, or the value IPL printed, matched it exactly. `docs/derivation.md`
 describes the procedure, with one worked example.
 
 ## Documentation
@@ -63,7 +64,7 @@ The folder `docs/` holds the implementation notes that the paper summarizes: `im
 reimplements its IPL commands, with every parameter value and convention, and the modules' agreement with IPL),
 `derivation.md` (how the rules were derived, with a worked example), `environment.md` (software environment and
 runtime), and `figures.md` (the parameter atlas, Figures D1-D9, one panel per parameter or rule).
-`manuscript/tables/tableS1_parameters.md` lists every parameter with the IPL option it corresponds to.
+`manuscript/tables/tableS1_parameters.md` lists the parameters with the IPL option each corresponds to (`ipldt-ucsf params --describe` lists all of them).
 
 ## Agreement with IPL
 
@@ -72,7 +73,10 @@ ultradistal radius, ultradistal tibia, diaphyseal radius, and diaphyseal tibia),
 differ. ipldt was given each scan's grayscale image and IPL's periosteal contour, with the scan's parameter set and
 the settings of its script version, and ran everything downstream of the contour; the product of every downstream
 stage was compared with IPL's. Each is identical to IPL's on all 137 scans, so each stage also started from exactly
-the input that the IPL stage received and was tested on its own. The results are reported in the paper, and
+the input that the IPL stage received and was tested on its own. Tb.BMD and Ct.BMD, in the trabecular and cortical
+masks (the regions of the BMD that IPL reports), were compared with the IPL density command, run on the scanner on the
+same scans (the IPL evaluation keeps BMD in the result database of the scanner):
+equal on all 137 scans, with the same voxel counts. The results are reported in the paper, and
 `validation/README.md` describes the comparison and an extra check that the validation records also hold.
 Every number of the main text, its tables, and its agreement figure is regenerated from the per-scan validation records
 in this repository (`manuscript/facts/FACTS.md` and `facts.json` list them with their sources), and Supplementary
@@ -170,7 +174,7 @@ compared with IPL is IPL's own: both workflows report Tb.Th on the whole SEG (`m
 paper compares IPL's definition, `trab_seg`, see "Tb.Th has two definitions" above), and `ipldt-pipeline` masks the
 segmentation with the periosteal raster (`seg.periosteal_mask=raw`; IPL's evaluation, `ipldt-ucsf`, and the paper
 use the rendered contour, `rendered`). The parameters are held by `ipldt.params.Parameters`, one checked block per
-stage, 106 in all, each named `STAGE.NAME`:
+stage, 107 in all, each named `STAGE.NAME`:
 
 | Stage | What it holds |
 |---|---|
@@ -183,7 +187,7 @@ stage, 106 in all, each named `STAGE.NAME`:
 | `dt` | `/dt_thickness`, `/dt_spacing`, `/dt_number` |
 | `morphometry` | the objects of Tb.Th, Ct.Th, and BV/TV, the maps computed, the grids, the voxel size of the statistics |
 | `porosity` | the pore cascade (slice fractions, component bounds, hysteresis, grid) and the Ct.Po definition |
-| `bmd` | the masks BMD is averaged in |
+| `bmd` | the BMD arithmetic (`method`: `ipl`, the default since 1.0.2, or `ormir`) and the region it is averaged in (`masks`: `raw`, the compartment masks, the default since 1.0.2, or `rendered`, their rendered contours) |
 | `output` | the value written into the masks |
 
 ```bash
@@ -223,7 +227,7 @@ report["parameter_set"]["non_default"]    # [] for the validated defaults; the c
   `autocontour` value when the periosteal contour is given) is not applied: it is warned about and listed as
   `not_applied`. A redo starts from the run's recorded parameters.
 - **What was validated**: the defaults of the IPL-derived stages (STEP 1, the contour rendering, the Laplace-Hamming
-  segmentation, the SEG assembly, the dt stage, the pore cascade) are the configuration compared with IPL in the
+  segmentation, the SEG assembly, the dt stage, the pore cascade, BMD) are the configuration compared with IPL in the
   paper, except for the two deliberate departures above, where the paper compared IPL's own value (Tb.Th on
   TRAB_SEG, `morphometry.tbth_object=trab_seg`; the rendered periosteal contour, `seg.periosteal_mask=rendered`).
   A report's statement names the departures in effect, and a run that sets either parameter to IPL's value is
@@ -231,17 +235,24 @@ report["parameter_set"]["non_default"]    # [] for the validated defaults; the c
   an earlier version of the evaluation script, and with them `morphometry.tbth_grid=tight`, that version's Tb.Th box
   (the trabecular segmentation's own bounding box), compared with IPL on the 54 validation scans evaluated with it. Any
   other **non-default value is not validated against IPL**: a run with one says so in its report, and values that no IPL export confirms (such as a `/seg_gauss` sigma other than 2) are also warned about as unverified.
-  The periosteal autocontour and BMD come from ORMIR-XCT at ORMIR-XCT's defaults, which were not compared with IPL.
-- With `lh.engine=fft` and no other override, every output volume and every measured value is identical to what it
-  was before the parameters could be changed (checked on eleven real scans through both workflows); the report lists
-  `lh.engine` as a non-default value. A parameter set or run folder written before `lh.engine` existed is read with
+  The periosteal autocontour comes from ORMIR-XCT at ORMIR-XCT's defaults, which were not compared with IPL. BMD uses the
+  arithmetic of IPL in the compartment masks (`bmd.method=ipl`, `bmd.masks=raw`, the defaults since 1.0.2), compared
+  with the IPL density command on the 137 validation scans; `bmd.method=ormir`, the ORMIR-XCT `bmd_masked` of every
+  earlier release, differs from IPL by up to 0.21 mgHA/cm3 in the same masks (`validation/results/bmd_ipl_137/summary.md`).
+  A complete parameter set (a run's `<base>_parameters.json`, a report's `parameter_set`, the output of
+  `ipldt-ucsf params`) or a run folder written before `bmd.method` existed is read with `bmd.method=ormir` and, if it
+  names no `bmd.masks`, with `bmd.masks=rendered`; a partial parameter file keeps the new defaults.
+- With `lh.engine=fft`, `bmd.method=ormir`, and `bmd.masks=rendered`, and no other override, every output volume and
+  every measured value is identical to what it was before the parameters could be changed (checked on eleven real
+  scans through both workflows before 1.0.2, whose two BMD settings run the BMD code of the earlier releases
+  unchanged); the report lists them as non-default values. A parameter set or run folder written before `lh.engine` existed is read with
   `lh.engine=fft`, so `--params` and `ipldt-ucsf redo` repeat that run. The default since 2026-12-10, `lh.engine=ipl`,
   IPL's own arithmetic of the Laplace-Hamming filter, moves a few voxels across the threshold on some scans
   relative to that output, and with them the segmentation, the maps, and the metrics; with it, the segmentation equals IPL's on all
   137 validation scans, each assembled in the order of the script version its IPL log records (`seg.order`,
   `seg.supdim`; the defaults are Script 32's). Fixed rules of IPL's commands that have no setting in IPL either, and
   IPL options of which only the observed setting is implemented, are not parameters; Supplementary Table S1 gives
-  the defaults and says which of its values can be changed.
+  the defaults, and `ipldt-ucsf params --describe` lists every parameter that can be changed.
 
 ## Tests
 
@@ -299,8 +310,9 @@ inputs (figure and table numbers in this README and there are the paper's; the f
   a check script that runs ipldt on them as in the paper, from IPL's periosteal contour, and compares the results
   with IPL's are to be deposited at Zenodo ([DOI to be added]), so that the workflow can be run and checked on a real scan; a second
   deposit, of IPL's products for all 21 patellae, is proposed (not yet made).
-- **BMD validation.** ipldt-UCSF computes BMD with ORMIR-XCT, but BMD is not part of the paper's validation, and its
-  validation material is not included.
+- **BMD validation.** The IPL density values of the four regions compared (Tb.BMD and Ct.BMD in the masks and in
+  their rendered contours), per scan, are in `validation/results/bmd_ipl_137/table.csv`; the scanner logs they were
+  parsed from are not published.
 
 ## Repository layout
 
@@ -317,8 +329,9 @@ tools/          de-identification / verification of the records, and the one-com
 ## Citation
 
 If you use ipldt or ipldt-UCSF, please cite the paper (reference to be added on publication) and the software
-(`CITATION.cff`). The software is archived at Zenodo: https://doi.org/10.5281/zenodo.25109866 is ipldt 1.0.1 / ipldt-UCSF 0.1.0,
-the version the paper validates, and https://doi.org/10.5281/zenodo.25109865 cites every version and resolves to the latest. ipldt builds on [ORMIR-XCT](https://github.com/ORMIRcommunity/ormir-xct) and follows the ORMIR
+(`CITATION.cff`). The software is archived at Zenodo: https://doi.org/10.5281/zenodo.25109865 cites every version and
+resolves to the latest; https://doi.org/10.5281/zenodo.25109866 is ipldt 1.0.1 / ipldt-UCSF 0.1.0. The paper validates
+ipldt 1.0.2 / ipldt-UCSF 0.1.0 (its version DOI is added when it is released). ipldt builds on [ORMIR-XCT](https://github.com/ORMIRcommunity/ormir-xct) and follows the ORMIR
 community guidelines for open and reproducible research in musculoskeletal imaging.
 
 ## License

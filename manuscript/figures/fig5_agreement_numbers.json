@@ -23,7 +23,7 @@
  "facts": {
   "facts_json": "manuscript/facts/facts.json",
   "bmd_ctpo_json": "manuscript/facts/FACTS_BMD_CTPO.json",
-  "built": "2026-12-11",
+  "built": "2026-12-17",
   "set": "137"
  },
  "crosscheck_worst_relative_deviation": 3.252391104165261e-16,

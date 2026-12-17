@@ -685,7 +685,7 @@ def draw(R):
     DESC = {"erosion": "object voxels at raw distance\n≥ 3N + 2 from background: kept",
             "dilation": "background voxels within raw\n< 3N + 2 of the object: added",
             "close": "dilation then erosion, on a\nbackground margin of N + 2 voxels",
-            "open": "erosion then dilation, on a\nmirrored margin of N + 2 (J–L)"}
+            "open": "erosion then dilation, on a\nmirrored margin of N + 2 (J-L)"}
     TITLES = {"erosion": "Erosion", "dilation": "Dilation", "close": "Closing", "open": "Opening"}
     P["stages"] = []
     for k, s in enumerate(R["stages"]):
@@ -882,7 +882,7 @@ def draw(R):
 
     # ---- L: the N-scan
     head(fig, xL, y4, wL, "L", "Opening distance N",
-         f"/open N of the same volume for N = {NSCAN_N[0]}–{NSCAN_N[-1]}, each\nconvention against IPL's export; N = {N_OPEN} is the standard", checks)
+         f"/open N of the same volume for N = {NSCAN_N[0]}-{NSCAN_N[-1]}, each\nconvention against IPL's export; N = {N_OPEN} is the standard", checks)
     axes_w = 42.5
     ax = ax_mm(fig, xL + 11.5, y4 + TITLE_H + 1.0, axes_w, axes4_h)
     series = [(CONVENTIONS[0][0], "edge-inclusive mirror,\ndepth N + 2 (IPL)", C_BLUE, "o"),

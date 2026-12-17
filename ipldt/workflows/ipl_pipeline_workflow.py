@@ -33,7 +33,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--subfolder", action="store_true", help="write into <output_dir>/<basename>/ as the upstream batch runner does")
     parser.add_argument("--map-format", choices=("nifti", "aim"), default="nifti", help="map / mask file format (default nifti; aim uses the input AIM header)")
     parser.add_argument("--map-units", choices=("voxels", "mm"), default="voxels", help="maps as IPL's integer diameters in voxels (default) or float mm (NIfTI only)")
-    parser.add_argument("--no-bmd", action="store_true", help="skip the ORMIR bmd_masked step")
+    parser.add_argument("--no-bmd", action="store_true", help="skip the BMD step")
     parser.add_argument("--no-porosity", action="store_true", help="skip the cortical pore cascade (no PORE map, no Ct.Po)")
     parser.add_argument("--no-masks", action="store_true", help="do not write the masks / contours / SEG, only the maps and the report")
     parser.add_argument("--periosteal", metavar="FILE", default=None,
@@ -70,7 +70,7 @@ def run(input_aim, output_dir, subfolder=False, map_format="nifti", map_units="v
     for k, v in (report.get("porosity") or {}).items():
         print(f"{k}: {v:.6f}" if isinstance(v, float) else f"{k}: {v}")
     for k, v in report.get("bmd", {}).items():
-        print(f"{k}: {v:.6f}")
+        print(f"{k}: {v:.6f}" if isinstance(v, float) else f"{k}: {v}")
     ps = report.get("parameter_set") or {}
     print(f"Parameters: {ps.get('statement', '-')}")
     print(f"Report written to {os.path.join(output_dir, report['sample'] + '_report.json')} (and .csv; the parameter set in "

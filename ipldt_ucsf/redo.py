@@ -22,7 +22,7 @@ ipldt_ucsf.slicer.read_mask) and R(m) = ipldt.ormir.render_on_own_box(m), IPL's 
   T + C     refused: the periosteal minus one compartment defines the other (Script 34)
   none      refused: nothing to redo
 
-Consequences: a redo with the run's own masks and no edits reproduces the run bit for bit (the internal path
+Consequences: a redo with the run's own masks and no edits reproduces the run exactly (the internal path
 _from_run_masks, tested); passing the run's own TRAB_MASK as an edit does NOT (T_R = R(TRAB_MASK) differs from
 the raw stage-29 raster by the rim voxels the renderer removes, which move into the cortex -- Script 34's
 behaviour too; edits.vs_run records the shift); only the periosteal edit re-runs the automatic separation,
@@ -191,8 +191,9 @@ def run_defaults(run_report):
 def run_parameters(run_report):
     """(Parameters, preset) a run report records: its parameter_set (reports since 2026-09-26, both workflows), read as
     its preset plus the values that differ from that preset's and workflow's defaults (ipldt.params.read_params), or,
-    for an older report, the defaults with the recorded site, Step1Params and DTParams and lh.engine 'fft' (what those
-    runs used; a parameter_set without lh.engine is read with 'fft' as well, ipldt.params.read_params).  So a
+    for an older report, the defaults with the recorded site, Step1Params and DTParams, lh.engine 'fft', bmd.method
+    'ormir' and bmd.masks 'rendered' (what those runs used; a parameter_set without lh.engine or bmd.method is read
+    the same way, ipldt.params.read_params).  So a
     set recorded by ipldt-pipeline whose seg.periosteal_mask is that workflow's own default comes back with None there,
     and the redo uses ipldt-UCSF's default (the rendered contour), as a redo of such a folder always did."""
     site, s1, dt, _ = run_defaults(run_report)
@@ -201,7 +202,8 @@ def run_parameters(run_report):
         pf = _pm.read_params(ps)
         return _pm.Parameters.defaults(pf.preset).override(pf.overrides), pf.preset
     preset = site if site in _pm.SITES else "tibia"
-    return _pm.Parameters.defaults(preset).replace(step1=s1, dt=dt).override({"lh.engine": "fft"}), preset
+    return (_pm.Parameters.defaults(preset).replace(step1=s1, dt=dt).override({"lh.engine": "fft", "bmd.method": "ormir",
+                                                                               "bmd.masks": "rendered"}), preset)
 
 
 def _apply_parameters(P, parameters, sources):
@@ -544,7 +546,7 @@ def _evaluate(loaded, run_masks, edit, edits, out_dir, site_name, step1_params, 
 
 def _from_run_masks(aim_path, run_dir, out_dir=None, compute_bmd=True, backend="auto", map_units=None, dt_params=None,
                     preview=True, log=None, compute_porosity=True, map_format=None, parameters=None):
-    """Internal: the run's own masks, no edits -- reproduces the run bit for bit (SEG, the four maps, the pore
+    """Internal: the run's own masks, no edits -- reproduces the run exactly (SEG, the four maps, the pore
     map, every metric), under whatever parameter set the run recorded; the `unchanged redo == run` invariant the
     tests assert.  Not reachable from run_from_masks, which refuses a call without edits."""
     log = log if log is not None else engine.Logger()

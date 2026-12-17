@@ -606,12 +606,23 @@ def table2_modules(facts):
     row("Metrics (BV/TV, Tb.Th, Tb.Sp, Tb.N, Ct.Th, Ct.Po)", "IPL evaluation statistics (mean of each map inside its contour; Tb.N = 1 / mean of the 1/Tb.N map; "
         "Ct.Po = pore-map voxels / rendered cortical contour voxels)",
         "the paper's Table 2 and Figures 4 and 5", F("metrics.B.pooled.BVTV.n"), "—", "—", "—", "—", "metrics.B.pooled.*")
+    # (2026-12-16) Tb.BMD and Ct.BMD against the IPL density command: facts.json bmd_ipl.* (build_facts.py, from
+    # validation/results/bmd_ipl_137, written by validation/validate_bmd_against_ipl.py)
+    bmd_regions = ("Tb_raw", "Ct_raw", "Tb_rendered", "Ct_rendered")
+    n_bmd = F("bmd_ipl.scans")
+    assert n_bmd == N and all(F(f"bmd_ipl.{r}.n") == N for r in bmd_regions), (n_bmd, N)
+    eq_bmd = min(F(f"bmd_ipl.{r}.equal") for r in bmd_regions)
+    row("BMD (Tb.BMD, Ct.BMD)", "/voxgobj_scanco_param (mean_unit: the mean native value, rounded down, calibrated in single precision)",
+        "Tb.BMD and Ct.BMD in the trabecular and cortical masks and in their rendered contours, against the IPL density "
+        "command run on the scanner",
+        n_bmd, "—", "—", f"{eq_bmd}/{n_bmd} (voxel count and BMD to 4 decimals)", "— (value)", "bmd_ipl.*")
     row("Outputs", "report JSON / CSV, masks and maps as NIfTI or AIM, 3D Slicer segmentation and labelmap, manual-correction re-entry",
         "—", "—", "—", "—", "—", "—", "software.outputs")
     notes = [
         "Voxels are compared by global position over the union of the two grids; a scan is identical when 0 voxels differ. "
-        "Dice is given for binary masks and segmentations only. Every comparison starts from IPL's periosteal contour; ipldt's compartment "
-        "separation, contour rendering, Laplace–Hamming segmentation, cortical pore cascade, and distance transforms produce the rest. Radius / tibia compartment masks are compared through their rendered contours "
+        "Dice is given for binary masks and segmentations only. Every comparison starts from the grayscale image and IPL's periosteal contour; "
+        "ipldt's compartment separation, contour rendering, Laplace–Hamming segmentation, cortical pore cascade, distance "
+        "transforms, and BMD calculation produce the rest. Radius / tibia compartment masks are compared through their rendered contours "
         f"(the same files verify STEP 1 and the contour rendering for those {N_OSLH} scans).",
     ]
     write_table(rows, list(rows[0].keys()), os.path.join(TABLES_DIR, "table2_modules"),
@@ -665,7 +676,8 @@ def table3_metrics(facts):
             ("Largest relative difference (%)", f"{F(q + '.max_abs_rel_pct'):.4f}"),
             ("Equal (12 s.f.)", f"{F(q + '.identical_ctpo')}/{n}"),
             ("facts key", f"FACTS_BMD_CTPO: {q}.*")]))
-    # compartmental BMD is not part of the paper's validation (ipldt-UCSF computes it with ORMIR-XCT bmd_masked)
+    # compartmental BMD is not a row of this table (the paper reports it in the text, Section 3.6); the BMD row of
+    # table2_modules reads bmd_ipl.* of facts.json (from validation/results/bmd_ipl_137)
     pb = "A.patella.BVTV.printed"
     n_pr, n_ok = F(pb + ".n_with_value"), F(pb + ".agree_after_rounding")
     notes = [
@@ -780,12 +792,12 @@ def main():
     handles = [Line2D([], [], ls="", marker=COHORT_MARKER[c], mfc=COHORT_COLOR[c], mec="white", mew=0.35, ms=5,
                       label=f"{COHORT_LABEL[c]} (n = {counts[c]})") for c in COHORTS]
     if any(stats[k]["identical"] < stats[k]["n"] for k, _, _ in METRICS):
-        handles += [Line2D([], [], ls="--", lw=0.7, color=INK3, label="identity (A–E)"),
-                    Line2D([], [], ls="-", lw=0.7, color=INK, label="OLS fit (A–D); bias (G–K)"),
-                    Line2D([], [], ls="--", lw=0.7, color=INK, label="95% limits of agreement (G–K)")]
+        handles += [Line2D([], [], ls="--", lw=0.7, color=INK3, label="identity (A-E)"),
+                    Line2D([], [], ls="-", lw=0.7, color=INK, label="OLS fit (A-D); bias (G-K)"),
+                    Line2D([], [], ls="--", lw=0.7, color=INK, label="95% limits of agreement (G-K)")]
     else:      # every pair equal: no fit is drawn, and the bias and both limits lie on the zero line
-        handles += [Line2D([], [], ls="--", lw=0.7, color=INK3, label="identity (A–E)"),
-                    Line2D([], [], ls="-", lw=0.8, color=INK, label="bias and 95% limits of\nagreement, all 0 (G–K)")]
+        handles += [Line2D([], [], ls="--", lw=0.7, color=INK3, label="identity (A-E)"),
+                    Line2D([], [], ls="-", lw=0.8, color=INK, label="bias and 95% limits of\nagreement, all 0 (G-K)")]
     ax_leg = fig.add_subplot(gs[3, 2])
     ax_leg.axis("off")
     ax_leg.legend(handles=handles, loc="center left", ncol=1, frameon=False, bbox_to_anchor=(-0.12, 0.5), handletextpad=0.5,

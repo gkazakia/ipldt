@@ -18,6 +18,8 @@
   "dt_voxels_compared_four_maps": 18351198176,
   "metrics_B_max_rel_pct_of_five": 0.0,
   "ctpo_B_max_abs_rel_pct": 0.0,
+  "bmd_equal_scans": 137,
+  "bmd_scans": 137,
   "stage_exact_scans": {
    "3": 21,
    "4": 137,
@@ -33,10 +35,10 @@
   "6": "identical",
   "7": "identical"
  },
- "step1": "masks identical on 21/21 patellae, the only scans with exported masks",
+ "step1": "masks identical on 21/21 patellae",
  "render": "identical on 137/137 scans",
  "seg": "identical on 137/137 scans (0 of 4.6 × 10⁹ voxels differ)",
  "seg_median": 0.0,
  "dt": "identical on 137/137 scans: all four maps (0 of 18.4 × 10⁹ voxels differ) and the pore map",
- "metrics": "BV/TV, Tb.Th, Tb.Sp, Tb.N, Ct.Th, and Ct.Po equal on 137/137 scans"
+ "metrics": "BV/TV, Tb.Th, Tb.Sp, Tb.N, Ct.Th, Ct.Po, Tb.BMD, and Ct.BMD equal on 137/137 scans"
 }

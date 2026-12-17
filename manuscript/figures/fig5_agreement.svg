@@ -3176,7 +3176,7 @@ L 386.040945 541.690903
 " style="fill: none; stroke-dasharray: 2.59,1.12; stroke-dashoffset: 0; stroke: #8c8c8c; stroke-width: 0.7"/>
     </g>
     <g id="text_138">
-     <text style="font-size: 7px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="389.540945" y="544.140903" transform="rotate(-0 389.540945 544.140903)">identity (A–E)</text>
+     <text style="font-size: 7px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="389.540945" y="544.140903" transform="rotate(-0 389.540945 544.140903)">identity (A-E)</text>
     </g>
     <g id="line2d_110">
      <path d="M 372.040945 559.588139 
@@ -3186,7 +3186,7 @@ L 386.040945 559.588139
     </g>
     <g id="text_139">
      <text style="font-size: 7px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif" transform="translate(389.540945 557.535034)">bias and 95% limits of</text>
-     <text style="font-size: 7px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif" transform="translate(389.540945 565.153686)">agreement, all 0 (G–K)</text>
+     <text style="font-size: 7px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif" transform="translate(389.540945 565.153686)">agreement, all 0 (G-K)</text>
     </g>
    </g>
   </g>

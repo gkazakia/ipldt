@@ -28,7 +28,7 @@
    "tag": "01_seggauss",
    "letter": "B",
    "title": "Dense bone",
-   "what": "Gaussian \u03c3 2, support 3;\n500\u20133,000 mg HA/cm\u00b3",
+   "what": "Gaussian \u03c3 2, support 3;\n500-3,000 mg HA/cm\u00b3",
    "mismatches": 0,
    "ours_only": 0,
    "ipl_only": 0,
@@ -476,7 +476,7 @@
     "exact_trab": 29
    }
   },
-  "step1_seconds_median": 10.818296909332275
+  "step1_seconds_median": 9.253473281860352
  },
  "facts_checked": [
   "B.oslh.rendering.cort.exact_scans",
@@ -540,8 +540,8 @@
   "greyscale": "<IPLDT_LAB_ROOT>/patellae/PFJ-0be66a_R/X2420448.AIM",
   "patella_records": "validation/results/from_ipl_contour_ceil_dt/records",
   "oslh_records": [
-   "validation/results/oslh_auto_v4/records",
-   "validation/results/oslh_noedit_v3/records"
+   "validation/results/oslh_auto_v5/records",
+   "validation/results/oslh_noedit_v4/records"
   ],
   "facts": "manuscript/facts/facts.json"
  }

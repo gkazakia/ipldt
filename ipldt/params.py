@@ -2,9 +2,11 @@
 batch, the single ipldt commands).
 
 EVERY TUNABLE VALUE OF EVERY STAGE IS A PARAMETER, AND THE DEFAULTS ARE THE VALIDATED IPL CONFIGURATION.  With no
-override but lh.engine fft the workflows compute exactly what they computed before this module existed, voxel for
-voxel (the default since 2026-12-10, lh.engine ipl, is IPL's own Laplace-Hamming arithmetic, which moves a few voxels
-across the threshold on some scans relative to that output): the Script 32
+override but lh.engine fft, bmd.method ormir and bmd.masks rendered, the workflows compute exactly what they computed
+before this module existed, voxel for voxel and value for value (lh.engine ipl, the default since 2026-12-10, is IPL's
+own Laplace-Hamming arithmetic, which moves a few voxels across the threshold on some scans relative to that output;
+bmd.method ipl and bmd.masks raw, the defaults since ipldt 1.0.2, compute BMD as IPL does, in the compartment
+masks): the Script 32
 (tibia) / Script 33 (radius) presets of STEP 1, the Laplace-Hamming variant of Script 32 STEP 2 with IPL's padding
 ('ceil', test run 21), the SEG assembly of Script 32 lines 407-472, the dt parameters of Script 32 and the render-grid
 rule of the pore cascade.  TWO DEFAULTS DEPART FROM IPL'S EVALUATION ON PURPOSE, and for each the value compared with
@@ -17,8 +19,9 @@ are READ from the module constants that the engine has always carried (ipldt.orm
 ipldt.porosity.SLICE_FRACTION, ...), so the existing names, Supplementary Table S1 and the validation harness keep
 working; the workflows read the parameter object, never the globals.  What was validated against IPL are the IPL-derived
 stages (STEP 1, the contour rendering, the Laplace-Hamming segmentation, the SEG assembly, the dt stage, the pore
-cascade); the periosteal autocontour and BMD are ORMIR-XCT's, and their defaults are ORMIR-XCT's, which were not
-compared with IPL.
+cascade, and BMD with IPL's arithmetic, bmd.method ipl); the periosteal autocontour is ORMIR-XCT's, and its defaults
+are ORMIR-XCT's, which were not compared with IPL.  bmd.method ormir, ORMIR-XCT's bmd_masked, was compared with IPL
+and is not IPL-verified: it differs from IPL by up to 0.21 mgHA/cm3 in the same region.
 
     from ipldt.params import Parameters
     P = Parameters.defaults("radius")                         # Script 33's preset, everything else default
@@ -37,7 +40,8 @@ THE STAGES (the prefix of every name: `--set STAGE.NAME=VALUE` on the command li
     dt           /dt_thickness, /dt_spacing, /dt_number (ipldt.ormir.DTParams)
     morphometry  the objects, grids and maps of the dt stage, BV/TV, the voxel size of the statistics
     porosity     the cortical pore cascade (Script 32 lines 480-670) and Ct.Po
-    bmd          ORMIR-XCT's bmd_masked (its masks; the calibration is the calibration stage's)
+    bmd          the compartmental BMD: IPL's arithmetic or ORMIR-XCT's bmd_masked, and its masks (the calibration
+                 is the calibration stage's)
     output       the value written into the set voxels of every mask file
 
 PRECEDENCE: the site preset (Parameters.defaults(site)) < a parameter file (--params FILE, JSON) < the command
@@ -77,13 +81,13 @@ STAGES = ("autocontour", "calibration", "step1", "render", "lh", "seg", "dt", "m
 SITES = {"tibia": TIBIA, "radius": RADIUS}
 WORKFLOWS = ("ipldt", "ipldt_ucsf")
 MAP_NAMES = ("TRAB_TH", "TRAB_SP", "TRAB_1N", "CORT_TH")
-IPL_STAGES_TEXT = ("STEP 1, the contour rendering, the Laplace-Hamming segmentation, the SEG assembly, the dt stage "
-                   "and the pore cascade")
+IPL_STAGES_TEXT = ("STEP 1, the contour rendering, the Laplace-Hamming segmentation, the SEG assembly, the dt stage, "
+                   "the pore cascade and BMD")
 VALIDATED_SCOPE = (f"the IPL-derived stages ({IPL_STAGES_TEXT}) were validated against IPL at these defaults, with "
                    "IPL's own value where a workflow's default departs from IPL's evaluation on purpose: Tb.Th on TRAB_SEG "
                    "(morphometry.tbth_object trab_seg; the workflows' default is the whole SEG) and the rendered periosteal "
                    "contour in the SEG assembly (seg.periosteal_mask rendered; ipldt-pipeline's default is the raw raster); "
-                   "the ORMIR-XCT periosteal autocontour and BMD use ORMIR-XCT's defaults, which were not compared with IPL")
+                   "the ORMIR-XCT periosteal autocontour uses ORMIR-XCT's defaults, which were not compared with IPL")
 # The defaults that depart from IPL's evaluation on purpose, and IPL's own value of each: the value the comparison with
 # IPL used.  A set that holds IPL's value is IPL's own choice there (listed in non_default when it is not the
 # workflow's default, but not a departure from the validated configuration); a set that holds the other value says so.
@@ -147,12 +151,13 @@ class AutocontourParams:
 class CalibrationParams:
     """The density calibration.  None = the AIM's own: STEP 1's /seg_gauss thresholds take slope / intercept /
     mu_scaling from the processing log ('Density: slope', 'Density: intercept', 'Mu_Scaling'), else from the ITK
-    ScancoImageIO header; the autocontour and BMD read the HU image of the ITK reader, converted to mgHA with the
+    ScancoImageIO header; BMD (bmd.method ipl, the default) converts the native mean with the same three values;
+    the autocontour (and BMD with bmd.method ormir) read the HU image of the ITK reader, converted to mgHA with the
     header's mu_water / slope / intercept.  A value given here replaces the AIM's everywhere it is used: slope,
     intercept and mu_scaling in STEP 1, the autocontour and BMD (a mu_scaling or mu_water that differs from the
     header's recomputes the HU image from the native data with the reader's rule, ipldt.ormir.calibrated_hu);
-    mu_water defines the HU scale only -- the HU image the autocontour and BMD read and ipldt-UCSF's <base>_HU.nii.gz
-    -- and cancels in HU -> mgHA except for the reader's integer truncation of HU."""
+    mu_water defines the HU scale only -- the HU image the autocontour and BMD with bmd.method ormir read and
+    ipldt-UCSF's <base>_HU.nii.gz -- and cancels in HU -> mgHA except for the reader's integer truncation of HU."""
     slope: float | None = None          # mgHA/ccm per (native / mu_scaling)
     intercept: float | None = None      # mgHA/ccm
     mu_scaling: float | None = None
@@ -252,8 +257,13 @@ class PoreParams:
 
 @dataclass(frozen=True)
 class BMDParams:
-    """ORMIR-XCT's bmd_masked (not IPL); its calibration is the calibration stage's."""
-    masks: str = "rendered"             # rendered = the rendered contours (G_trab, G_cort) | raw = the mask rasters
+    """The compartmental BMD.  method 'ipl' (the default since ipldt 1.0.2) is IPL's arithmetic (ipldt.ormir.ipl_density:
+    the mean native value rounded down, calibrated in single precision), compared with IPL's own density values on the
+    validation scans; 'ormir' is ORMIR-XCT's bmd_masked on the HU image, the method of every earlier release, which
+    differs from IPL by up to 0.21 mgHA/cm3 in the same region (not IPL-verified).  The calibration is the calibration
+    stage's."""
+    method: str = _engine.BMD_METHOD    # ipl = IPL's arithmetic | ormir = ORMIR-XCT bmd_masked
+    masks: str = "raw"                  # raw = the compartment masks (IPL's rule; the default since ipldt 1.0.2) | rendered = the rendered contours
 
 
 @dataclass(frozen=True)
@@ -302,9 +312,9 @@ SCHEMA_SPECS = {
                         "Density: intercept"),
         "mu_scaling": _S("float?", "native units per 1/cm; None = the AIM's; STEP 1, the autocontour and BMD (the HU image "
                          "is recomputed from the native data)", "Mu_Scaling", lo=0, lo_open=True),
-        "mu_water": _S("float?", "mu of water (1/cm), the HU scale; None = the AIM's; the HU image the autocontour and BMD "
-                       "read (recomputed) and ipldt-UCSF's <base>_HU; cancels in HU -> mgHA but for the integer HU",
-                       "Mu_Water", lo=0, lo_open=True),
+        "mu_water": _S("float?", "mu of water (1/cm), the HU scale; None = the AIM's; the HU image the autocontour reads "
+                       "(recomputed), BMD with bmd.method ormir, and ipldt-UCSF's <base>_HU; cancels in HU -> mgHA but "
+                       "for the integer HU", "Mu_Water", lo=0, lo_open=True),
     },
     "step1": {
         "sigma": _S("float", "/seg_gauss standard deviation (voxels)", "/seg_gauss -sigma", lo=0, lo_open=True, verified=(2.0,)),
@@ -427,7 +437,11 @@ SCHEMA_SPECS = {
                     "|PORE| / (|PORE| + |CORT_SEG|)", "", choices=("contour", "pore_plus_bone")),
     },
     "bmd": {
-        "masks": _S("choice", "the masks BMD is averaged in: rendered contours | raw mask rasters", "", choices=("rendered", "raw")),
+        "method": _S("choice", "ipl = IPL's arithmetic (the mean native value rounded down, calibrated in single "
+                     "precision) | ormir = ORMIR-XCT bmd_masked on the HU image", "/voxgobj_scanco_param",
+                     choices=_engine.BMD_METHODS, verified=("ipl",)),
+        "masks": _S("choice", "the masks BMD is averaged in: raw = the compartment masks (the regions of IPL's own Tb.BMD "
+                    "and Ct.BMD) | rendered = the rendered contours", "", choices=("rendered", "raw")),
     },
     "output": {
         "mask_value": _S("int", "value of the set voxels of the written masks", "-value_in_range", lo=1, hi=255),
@@ -446,7 +460,7 @@ STEP_USERS = {"autocontour": ("autocontour",), "step1": ("step1",), "porosity": 
               "calibration.slope": ("step1", "autocontour", "bmd"),
               "calibration.intercept": ("step1", "autocontour", "bmd"),
               "calibration.mu_scaling": ("step1", "autocontour", "bmd", "hu_volume"),
-              "calibration.mu_water": ("autocontour", "bmd", "hu_volume"),
+              "calibration.mu_water": ("autocontour", "bmd", "hu_volume"),     # bmd: only with bmd.method ormir (in_context)
               "output.mask_value": ("masks",)}
 STEP_ABSENT = {"autocontour": "the ORMIR-XCT autocontour did not run (the periosteal contour was given or taken from the run)",
                "step1": "STEP 1 did not run (a compartment redo takes the compartments from the run and the edit)",
@@ -696,13 +710,18 @@ def read_params(data, path=None):
     carries neither the preset over an explicit site nor a workflow's own defaults into the other workflow);
     anything else is a mapping of the values to change.  A complete set without lh.engine was written before that
     parameter existed (2026-12-10), by a run computed with the scipy.fft arithmetic: it is read with lh.engine 'fft', so
-    that it still repeats its run (and a set with lh.dtype float64 still loads)."""
+    that it still repeats its run (and a set with lh.dtype float64 still loads).  Likewise a complete set without
+    bmd.method was written before ipldt 1.0.2, by a run whose BMD was ORMIR-XCT's bmd_masked: it is read with
+    bmd.method 'ormir' (and, if it names no bmd.masks, with bmd.masks 'rendered', the default then)."""
     meta = complete_set_block(data)
     if meta is None:
         return ParamsFile(overrides=_checked(data), path=path)
     flat = _checked(meta["values"])
     if "lh.engine" not in flat:      # written before 2026-12-10: computed with the scipy.fft path (lh.engine fft)
         flat["lh.engine"] = "fft"
+    if "bmd.method" not in flat:     # written before ipldt 1.0.2: BMD computed with ORMIR-XCT bmd_masked
+        flat["bmd.method"] = "ormir"
+        flat.setdefault("bmd.masks", "rendered")      # in the rendered contours, the default before 1.0.2
     preset = meta.get("preset") if meta.get("preset") in SITES else (meta.get("site") if meta.get("site") in SITES else None)
     if preset is None:
         s = site_of(Parameters.defaults("tibia").override(flat).step1)
@@ -1035,9 +1054,12 @@ class Resolved:
         P = self.params
         na, reset = [], {}
         for name in P.diff(base):
-            users = users_of(name)
+            users, extra = users_of(name), []
+            if users and name == "calibration.mu_water" and P.bmd.method != "ormir":
+                users = tuple(u for u in users if u != "bmd")       # IPL's BMD arithmetic reads no HU image
+                extra = ["BMD with bmd.method ipl does not read it"]
             if users and not (set(users) & steps):
-                why = "; ".join(STEP_ABSENT[u] for u in users)
+                why = "; ".join([STEP_ABSENT[u] for u in users] + extra)
                 na.append((name, _plain(P.get(name)), _plain(base.get(name)), f"{why}; {baseline_label} is used"))
                 reset[name] = base.get(name)
         if reset:
@@ -1075,9 +1097,11 @@ def statement(non_default, preset="tibia", steps=None, values=None):
     """The one line every report carries about its configuration: whether every value of the IPL-derived stages is
     the one validated against IPL (and which differ when not), which of the workflows' deliberate departures from
     IPL's evaluation are in effect (DEPARTURE; a value set to IPL's own choice, IPL_CHOICE, is named as that and is
-    not a departure), and what the non-IPL stages were (the periosteal contour: ORMIR-XCT's autocontour or given; BMD:
-    ORMIR-XCT's) -- neither was validated against IPL.  values: the effective set, {dotted: value} (Parameters.flat());
-    None = the preset's defaults for every name not in non_default."""
+    not a departure), and what the non-IPL stages were (the periosteal contour: ORMIR-XCT's autocontour or given; BMD,
+    when bmd.method is ormir: ORMIR-XCT's) -- neither was validated against IPL.  values: the effective set,
+    {dotted: value} (Parameters.flat());
+    None = the preset's defaults for every name not in non_default (bmd.method in non_default is then 'ormir', its
+    only other value)."""
     script = "Script 33 radius" if preset == "radius" else "Script 32 tibia"
     known = values is not None
     vals = dict(values) if known else Parameters.defaults(preset if preset in SITES else "tibia").flat()
@@ -1109,7 +1133,8 @@ def statement(non_default, preset="tibia", steps=None, values=None):
         head += ("; " if other else ", except that ") + " and ".join(dep)
     if steps is None:
         steps = ("autocontour", "step1", "bmd")
-    ac, bmd = "autocontour" in steps, "bmd" in steps
+    ac = "autocontour" in steps
+    bmd = "bmd" in steps and (vals.get("bmd.method") == "ormir" if known else "bmd.method" in non_default)
     if ac:
         tail = (f"the periosteal autocontour {'and BMD are' if bmd else 'is'} ORMIR-XCT's, "
                 f"which {'were' if bmd else 'was'} not validated against IPL")

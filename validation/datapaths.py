@@ -25,8 +25,8 @@ One environment variable sets every default at once:
                           <IPLDT_LAB_ROOT>/ormir_run_PFJ-0be66a/                        an ipldt-UCSF run of the Figure 1
                                                                                         scan (IPLDT_FIG1_PRX_MASK)
 
-and the individual variables named where they are used (IPLDT_DATA_ROOT, OSLH_ROOT, IPLDT_RUN15,
-IPLDT_RUN19_MIRROR, IPLDT_FIG1_PRX_MASK, ...) override single locations.  Unset, lab_path() returns a path under the relative folder 'IPLDT_LAB_ROOT_is_not_set', which
+and the individual variables named where they are used (IPLDT_DATA_ROOT, OSLH_ROOT, OSLH_AUTO_ROOT, OSLH_NOEDIT_ROOT,
+IPLDT_RUN15, IPLDT_RUN19_MIRROR, IPLDT_FIG1_PRX_MASK, ...) override single locations.  Unset, lab_path() returns a path under the relative folder 'IPLDT_LAB_ROOT_is_not_set', which
 never exists, so a missing-data error names the variable to set.
 """
 import os

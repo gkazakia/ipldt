@@ -7,7 +7,7 @@ is added on publication).
 - `facts/`: `build_facts.py` computes every number of the main text and Table 1 from the validation records into
   `facts.json` (full precision, one key per number, with its source) and `FACTS.md` (rounded, readable);
   `make_facts_bmd_ctpo.py` does the same for the cortical-porosity module (`FACTS_BMD_CTPO.json` / `.md`; the file
-  name is historical: the BMD validation is not part of the paper or of this repository).
+  name is historical: the BMD numbers, `bmd_ipl.*`, are in `facts.json`, built from `validation/results/bmd_ipl_137/`).
 - `figures/`: one script per figure (`fig1_workflow.py` ... `fig6_porosity.py`, `supp/S1_seggauss.py` ...
   `supp/S9_porosity.py`), the 300-dpi PNG and the SVG of each, and sidecars (`*_numbers.json`, `*.csv`) with every
   number the figure draws or prints and its check against `facts.json`. The files keep their own numbering: in the
@@ -31,7 +31,7 @@ is added on publication).
 | Output | Script | Inputs |
 |---|---|---|
 | `validation/results/porosity_AB_summary_n137.json` | `validation/porosity_AB_stats.py --set 137` | the three record sets with a porosity block |
-| `facts/facts.json`, `facts/FACTS.md` (all main-text numbers, Table 1) | `facts/build_facts.py` | `records.json`, `sample_means.csv`, `from_ipl_contour_ceil_dt/`, `from_ipl_contour_ceil/`, `patella_bvtv_A/`, the two radius / tibia sets, `cohort_studies.csv`, `pooled_137_comparison.json` |
+| `facts/facts.json`, `facts/FACTS.md` (all main-text numbers, Table 1) | `facts/build_facts.py` | `records.json`, `sample_means.csv`, `from_ipl_contour_ceil_dt/`, `from_ipl_contour_ceil/`, `patella_bvtv_A/`, the two radius / tibia sets, `cohort_studies.csv`, `pooled_137_comparison.json`, `bmd_ipl_137/` (`summary.json`, `table.csv`), `ipl_printed_values_137.csv` (`sheet_ok`, for `bmd_ipl.derivation.sheet_scans`) |
 | `validation/results/pooled_137_comparison.json` | `figures/pooled_statistics.py` | the records, through `fig5_agreement.py`'s loader (the independent cross-check of `build_facts.py`) |
 | Table 1 | `tables/build_table1.py` | `facts.json` |
 | `facts/FACTS_BMD_CTPO.json`, `.md` (pore map, Ct.Po; the pore-map rows of `table2_modules` and the Ct.Po rows of Table 2 (`table3_metrics`)) | `facts/make_facts_bmd_ctpo.py` | the porosity records, `porosity_AB_summary_n137.json`, `ipl_printed_values_137.csv`, `facts.json` |

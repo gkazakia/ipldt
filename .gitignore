@@ -43,6 +43,7 @@ validation/results/oslh/
 validation/results/*/logs/
 validation/results/from_ipl_contour_run/
 validation/results/against_ipl_run/
+validation/results/bmd_ipl_run/
 validation/results/patella_bvtv_A_run/
 validation/results/figures/
 validation/results/joint_hist_*.npz

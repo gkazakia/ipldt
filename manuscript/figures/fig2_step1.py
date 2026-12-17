@@ -83,7 +83,7 @@ TAGS32 = STAGES + ("30_cortgobj", "31_trabgobj")
 # the eight stages shown, in pipeline order: (tag, letter, title, what the stage does -- two short lines)
 PANELS = [
     ("00_all", "A", "Periosteal contour (input)", "rendered from the periosteal\ncontour file"),
-    ("01_seggauss", "B", "Dense bone", "Gaussian σ 2, support 3;\n500–3,000 mg HA/cm³"),
+    ("01_seggauss", "B", "Dense bone", "Gaussian σ 2, support 3;\n500-3,000 mg HA/cm³"),
     ("02_trab0", "C", "Trabecular candidate", "periosteal region minus\ndense bone"),
     ("15_open15", "D", "Morphological cleaning", "fill, largest component, erode 3,\ndilate 3, close 15, open 15"),
     ("16_corners", "E", "Corner recovery", "opening residue; components of\n≥ 200,000 voxels are kept"),

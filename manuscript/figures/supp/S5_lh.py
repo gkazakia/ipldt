@@ -565,7 +565,7 @@ def draw(A):
     mm_text(fig, 13.0 + S2 + 3.0, TY - 0.6, "SEG after the filters\n(and the compartments)", va="bottom", fontsize=6.8, linespacing=1.15)
     n_removed_win = int(removed.sum())
     handles = [Patch(fc="#8C8C8C", ec="none", label="≥ 70 voxels (kept)"),
-               Patch(fc=C_ORANGE, ec="none", label="35–69 voxels"),
+               Patch(fc=C_ORANGE, ec="none", label="35-69 voxels"),
                Patch(fc=C_VERM, ec="none", label="< 35 voxels"),
                Line2D([], [], color=C_GREEN, lw=0.8, label="cortical compartment"),
                Patch(fc=C_CORT, ec="none", label="cortical SEG (127)"),
@@ -605,13 +605,13 @@ def draw(A):
     axh.text(0.98, 0.95,
              f"{fmt_int(C['n_components'])} components; largest {fmt_int(C['largest'])} voxels\n"
              f"< 35: {fmt_int(C['n_lt_35'])} components, {fmt_int(C['voxels_lt_35'])} voxels\n"
-             f"35–69: {C['n_35_69']} components, {fmt_int(C['voxels_35_69'])} voxels\n"
+             f"35-69: {C['n_35_69']} components, {fmt_int(C['voxels_35_69'])} voxels\n"
              f"≥ 70: {C['n_ge_70']} components",
              transform=axh.transAxes, fontsize=6.6, ha="right", va="top", color=INK, linespacing=1.2)
     mm_text(fig, HX, TY + HH + 8.2,
             f"this scan: SEG {fmt_int(C['seg'])} voxels (cortical {fmt_int(C['cort_seg'])}, trabecular\n"
             f"{fmt_int(C['trab_seg'])}; {C['cort_seg'] + C['trab_seg'] - C['seg']} in both carry 127); IPL's SEG: {fmt_int(C['seg_ipl'])}, {C['seg_differs_from_ipl']} differ.\n"
-            f"Window: {n_small_win} components < 35 and {n_mid_win} of 35–69 voxels (ringed); {n_removed_win} removed.",
+            f"Window: {n_small_win} components < 35 and {n_mid_win} of 35-69 voxels (ringed); {n_removed_win} removed.",
             fontsize=6.6, color=INK2, linespacing=1.2)
     NUM["window"]["voxels_removed_in_window"] = n_removed_win
 

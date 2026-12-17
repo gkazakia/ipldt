@@ -6,7 +6,7 @@ stage functions themselves.  Every numeric step is an ipldt.ormir public functio
     compartments  step3_trab_cort_seg       (ipldt.step1: Script 32 / 33 STEP 1)          36 IPL commands
     segment       render_on_own_box, laplace_hamming_threshold, ipl_seg_assembly         /fft_laplace_hamming ... /add_aims
     morphometry   bbox_cut, volume, ipl_morphometry, ipldt.io.align_to                    /dt_thickness /dt_spacing /dt_number
-    bmd           step5_bmd                 (ORMIR-XCT bmd_masked)
+    bmd           step5_bmd                 (IPL's arithmetic; ORMIR-XCT bmd_masked with bmd.method ormir)
     porosity      step5c_porosity           (ipldt.porosity on IPL's render grid + ct_po)   Script 32 STEP 2 pore cascade
     write_volumes write_volume (NIfTI via ipldt.io.write_nifti, or AIM via ipldt.io.write_aim with the input
                   AIM's header) + the Slicer files (ipldt_ucsf.slicer)
@@ -14,9 +14,10 @@ stage functions themselves.  Every numeric step is an ipldt.ormir public functio
 Every stage takes the run's parameter set (ipldt.params.Parameters, `parameters=`; None = the validated IPL defaults)
 and reads its values from it, never from the engine's module constants: the autocontour, STEP 1 (with the renderer's
 minimum chain length and the calibration overrides), the Laplace-Hamming / SEG blocks (ipldt.ormir.lh_segment), the dt
-stage (ipldt.ormir.dt_stage), BMD, the pore cascade and the written mask value.  With the defaults every stage makes
-exactly the calls it made before the parameter model; with lh.engine 'fft' they also compute what they computed then
-(the default since 2026-12-10, 'ipl', is IPL's own Laplace-Hamming arithmetic).
+stage (ipldt.ormir.dt_stage), BMD, the pore cascade and the written mask value.  With the defaults every stage but
+BMD makes exactly the calls it made before the parameter model (BMD calls IPL's arithmetic, ipldt.ormir.ipl_density,
+since ipldt 1.0.2); with lh.engine 'fft', bmd.method 'ormir' and bmd.masks 'rendered' they also compute what they
+computed then (the default since 2026-12-10, lh.engine 'ipl', is IPL's own Laplace-Hamming arithmetic).
 
 `segment` is step4_render_and_segment with one addition: a gobj that is passed in is not rendered again (the
 redo passes the rendering of an edited compartment as its own gobj).  The SEG assembly is masked with the
@@ -107,7 +108,7 @@ class Loaded:
     base: str
     grid: Grid
     native: dict          # ipldt.io.read_aim: data (z, y, x) int16, dim / pos, el_size_mm, header, proclog
-    img_hu: object        # SimpleITK float32 (ORMIR file_reader cast to float, what the autocontour / BMD use)
+    img_hu: object        # SimpleITK float32 (ORMIR file_reader cast to float: the autocontour, BMD with bmd.method ormir)
     hu_int16: object      # SimpleITK int16: file_reader's image before the cast (written as <base>_HU.nii.gz)
     calib: dict           # mu_scaling, mu_water, rescale_slope, rescale_intercept (ITK ScancoImageIO)
 
@@ -388,13 +389,19 @@ def morphometry(loaded, seg, G_trab, cort, G_cort, dt_params=None, backend="auto
 
 
 def bmd(loaded, G_trab, G_cort, log=None, parameters=None, trab=None, cort=None):
-    """(5b) ORMIR-XCT bmd_masked inside the rendered contours; a failure is logged and returns {} (BMD is a
-    courtesy: it never fails the morphometry, as in ipldt.ormir.run_pipeline).  parameters: 'bmd.masks' ('raw' uses
-    the trab / cort rasters) and the calibration overrides."""
+    """(5b) Tb.BMD and Ct.BMD (ipldt.ormir.step5_bmd); a failure is logged and returns {} (BMD is a courtesy: it never
+    fails the morphometry, as in ipldt.ormir.run_pipeline).  parameters: 'bmd.method' ('ipl', the default: IPL's
+    arithmetic on the native volume with the processing-log calibration; 'ormir': ORMIR-XCT bmd_masked on the HU image),
+    'bmd.masks' ('raw', the default since ipldt 1.0.2: the compartment masks trab / cort, the regions of IPL's own
+    Tb.BMD and Ct.BMD; 'rendered': the rendered contours G_trab / G_cort) and the calibration overrides.  A call
+    error raises ValueError instead: bmd.masks 'raw' without trab / cort, or an unknown bmd.masks."""
     log = _log(log)
     P = _params(parameters)
-    log("STEP 5b - BMD (ORMIR bmd_masked) ...")
-    hu, calib = engine.calibrated_hu(loaded.img_hu, loaded.native, loaded.calib, P.calibration)
+    log(f"STEP 5b - BMD ({engine.BMD_METHOD_TEXT.get(P.bmd.method, P.bmd.method)}) ...")
+    if P.bmd.method == "ormir":
+        hu, calib = engine.calibrated_hu(loaded.img_hu, loaded.native, loaded.calib, P.calibration)
+    else:
+        hu, calib = loaded.img_hu, loaded.calib
     if P.bmd.masks == "raw":
         if trab is None or cort is None:
             raise ValueError("bmd.masks 'raw' needs the trabecular and cortical rasters")
@@ -402,7 +409,10 @@ def bmd(loaded, G_trab, G_cort, log=None, parameters=None, trab=None, cort=None)
     elif P.bmd.masks != "rendered":
         raise ValueError(f"bmd.masks must be 'rendered' or 'raw', not {P.bmd.masks!r}")
     try:
-        return engine.step5_bmd(hu, np.asarray(G_trab, bool), np.asarray(G_cort, bool), calib, log)
+        density = (engine.step1_calibration(loaded.native, loaded.calib, P.calibration)[0] if P.bmd.method == "ipl"
+                   else None)
+        return engine.step5_bmd(hu, np.asarray(G_trab, bool), np.asarray(G_cort, bool), calib, log, method=P.bmd.method,
+                                native=loaded.native, density=density)
     except Exception as exc:
         log(f"  BMD skipped: {type(exc).__name__}: {exc}")
         return {}

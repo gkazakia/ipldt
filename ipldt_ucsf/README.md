@@ -1,15 +1,15 @@
 # ipldt-UCSF
 
 The Bone Quality Research Lab's HR-pQCT bone microstructure workflow, built on the `ipldt` engine: a Scanco
-XtremeCT II `.AIM` in, IPL's metrics out (BV/TV, Tb.Th, Tb.Sp, Tb.N, Ct.Th, Ct.Po, and Tb.BMD / Ct.BMD through ORMIR-XCT),
+XtremeCT II `.AIM` in, IPL's metrics out (BV/TV, Tb.Th, Tb.Sp, Tb.N, Ct.Th, Ct.Po, Tb.BMD, and Ct.BMD),
 fully automated, with a manual-correction loop through 3D Slicer that re-enters the workflow the way the
 manufacturer's re-evaluation script (Script 34) re-enters the standard evaluation (Script 32). Package `ipldt_ucsf`,
 command `ipldt-ucsf`, version 0.1.0, MIT license.
 
 Every numerical stage is ipldt's reimplementation of IPL V5.42 (the compartment separation of Script 32 / 33 STEP 1,
 IPL's contour rendering, the Laplace-Hamming segmentation and its SEG assembly, the cortical pore cascade, the
-distance-transform morphometry).
-The periosteal autocontour, the AIM-to-HU reader and `bmd_masked` come from
+distance-transform morphometry, and the density arithmetic of BMD).
+The periosteal autocontour, the AIM-to-HU reader and `bmd_masked` (`bmd.method=ormir`) come from
 [ORMIR-XCT](https://github.com/ORMIRcommunity/ormir-xct). ipldt-UCSF composes the step functions of `ipldt.ormir` and
 adds the 3D Slicer interchange, the re-entry from corrected masks, reports with provenance, a preview figure and the
 command line. Its one numerical difference from `ipldt-pipeline`: the Laplace-Hamming segmentation is masked with the
@@ -157,20 +157,25 @@ is reported as not applied (a warning, and `parameter_set.not_applied` in the re
 Every tunable value of every stage is one parameter of `ipldt.params.Parameters`, named `STAGE.NAME`, and **the
 defaults of the IPL-derived stages are the configuration validated against IPL**: the Script 32 (tibia) / Script 33
 (radius) presets of the compartment separation, the contour rendering, the Laplace-Hamming variant with IPL's
-padding and arithmetic, the SEG assembly, the distance-transform parameters and IPL's render-grid rule of the pore cascade. One
+padding and arithmetic, the SEG assembly, the distance-transform parameters, IPL's render-grid rule of the pore cascade,
+and the arithmetic and region of BMD. One
 default departs from IPL's evaluation on purpose: the workflow reports Tb.Th on the whole segmentation
 (`morphometry.tbth_object=seg`, see "Tb.Th"), whereas the Tb.Th compared with IPL is IPL's own definition on TRAB_SEG
 (`trab_seg`); `ipldt-pipeline` also departs in `seg.periosteal_mask` (`raw`, where this workflow's `rendered` is
 IPL's rule). A run that sets IPL's value is reported as using IPL's own choice, not as a departure from the
-validated configuration. The periosteal autocontour and BMD are ORMIR-XCT's; their defaults
-are ORMIR-XCT's, which were not compared with IPL. With `lh.engine=fft` and no other override, a run gives the
-volumes and measured values of a run of the code before the parameters could be changed (checked on eleven real scans
-through both workflows, every volume voxel for voxel and every measured value), and its report lists `lh.engine` as a
-non-default value; the default since 2026-12-10, `lh.engine=ipl`, IPL's own arithmetic of the Laplace-Hamming filter,
+validated configuration. The periosteal autocontour is ORMIR-XCT's, and its defaults are ORMIR-XCT's, which were not
+compared with IPL; BMD uses the arithmetic of IPL in the compartment masks (`bmd.method=ipl`, `bmd.masks=raw`, the defaults since
+ipldt 1.0.2), compared with the IPL density command on the 137 validation scans (`bmd.method=ormir`, ORMIR-XCT's
+`bmd_masked`, differs from it by up to 0.21 mgHA/cm3 in the same region). A run folder or complete parameter set written
+before `bmd.method` existed is read with `bmd.method=ormir` and, if it names no `bmd.masks`, with `bmd.masks=rendered`;
+a partial parameter file keeps the new defaults. With `lh.engine=fft`, `bmd.method=ormir`, and `bmd.masks=rendered`, and no other override, a run
+gives the volumes and measured values of a run of the code before the parameters could be changed (checked on eleven
+real scans through both workflows, every volume voxel for voxel and every measured value, before ipldt 1.0.2, whose
+two BMD settings run the BMD code of the earlier releases unchanged), and its report lists them as non-default values; the default since 2026-12-10, `lh.engine=ipl`, IPL's own arithmetic of the Laplace-Hamming filter,
 moves a few voxels across the threshold on some scans relative to that run. A run folder or parameter set written
 before `lh.engine` existed is read with `lh.engine=fft`, so a redo or `--params` repeats that run.
 
-| Stage | Parameters (106 in all; `ipldt-ucsf params --describe` lists each with its IPL option) |
+| Stage | Parameters (107 in all; `ipldt-ucsf params --describe` lists each with its IPL option) |
 |---|---|
 | `autocontour` | ORMIR-XCT's `AutocontourKnee` periosteal parameters (`peri_s1_sigma` ... `peri_s4_close_radius`) and `component` (1 = the largest bone) |
 | `calibration` | `slope`, `intercept`, `mu_scaling`, `mu_water`: None = the AIM's own (processing log, else the header); `slope`, `intercept` and `mu_scaling` recalibrate the compartment separation, the autocontour and BMD (a `mu_scaling` that differs from the header's recomputes the HU image from the native data); `mu_water` is the HU scale; the report records the calibration used (`input_aim.calibration_effective`) |
@@ -181,7 +186,7 @@ before `lh.engine` existed is read with `lh.engine=fft`, so a redo or `--params`
 | `dt` | `ridge_epsilon`, `assign_epsilon`, `peel_iter`, `version`, `suppress_boundary` |
 | `morphometry` | `tbth_object` (`seg` = the whole segmentation / `trab_seg` = the scripts' definition), `tbth_grid`, `ctth_object`, `bvtv_object`, `maps`, `grid_border`, `voxel_size_mm` |
 | `porosity` | `slice_lo` / `slice_up` (0 / 5 %, alias `porosity.slice_fraction`), `min_pore_voxels` / `max_pore_voxels`, `low_thresh` / `high_thresh` / `mode` / `grow_axes`, `marrow_rank_first` / `_last` / `marrow_connect_boundary`, `gobj_peel`, `render_grid_margin` / `render_grid_clip_low`, `grid` (`ipl` / `aim`), `ct_po` (`contour` / `pore_plus_bone`) |
-| `bmd` | `masks` (`rendered` / `raw`) |
+| `bmd` | `method` (`ipl` = the arithmetic of IPL, the default since ipldt 1.0.2 / `ormir` = ORMIR-XCT `bmd_masked`, every earlier release), `masks` (`raw` = the compartment masks, the regions of the BMD that IPL reports, the default since ipldt 1.0.2 / `rendered` = their rendered contours) |
 | `output` | `mask_value` (127) |
 
 **Precedence**: the `--site` preset < a parameter file (`--params FILE`, JSON) < `--set STAGE.NAME=VALUE`
@@ -219,8 +224,9 @@ run(aim, out, parameters="out/eps05/SCAN_parameters.json")                      
 `parameter_set` -- the complete effective set (`values`), the names that differ from the validated defaults of the
 preset (`non_default`, with each value and its default), `validated_default` (true / false), a one-line `statement`
 (whether every value of the IPL-derived stages is the one validated against IPL, which deliberate departures from
-IPL's evaluation are in effect -- by default the Tb.Th object -- and that the periosteal autocontour and BMD are
-ORMIR-XCT's, not validated against IPL, or that the periosteal contour was given),
+IPL's evaluation are in effect -- by default the Tb.Th object -- and that the periosteal autocontour is
+ORMIR-XCT's, not validated against IPL, or that the periosteal contour was given, and, with `bmd.method=ormir`, that
+BMD is ORMIR-XCT's),
 `validated_scope`, the values no IPL export confirms (`unverified`, such as a `/seg_gauss` sigma other than 2, also
 warned about at run time) and the `sources` of the values (the site preset, for a redo the run's recorded set, the
 `--params` file, the `--set` names). The Markdown report opens with the statement ("**parameters:
@@ -259,7 +265,7 @@ tests/test_ipldt_ucsf_slicer.py tests/test_porosity_grid.py tests/test_params.py
 slow tests need non-public data and skip without it). `tests/test_porosity_grid.py` covers the pore cascade's grid:
 the rule on synthetic boxes and random rendered contours, and two phantoms on which the working grid changes the pore
 map while `pore_cascade_ipl_grid` gives the same map whatever grid the inputs are held on. `tests/test_params.py`
-(104 tests) covers the parameter model: the defaults equal the engine's values for both presets and a default run
-makes exactly the previous calls; every stage's override reaches its stage and changes its output on a phantom;
+(104 tests) covers the parameter model: the defaults equal the engine's values for both presets, and the default
+literals of STEP 1 and the default Laplace-Hamming call sequence are the previous ones; every stage's override reaches its stage and changes its output on a phantom;
 `--set` / `--params` parsing, precedence and error messages; the report's parameter block and statement; values of
 steps that do not run; and a redo that keeps a non-default run's parameters and reproduces that run exactly.

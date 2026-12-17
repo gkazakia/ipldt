@@ -787,7 +787,7 @@ def draw(S, A, rows, F, I, PH):
     n_exact = sum(r["mismatch"] == 0 for r in rows)
     ax.legend(loc="upper left", fontsize=6.5, frameon=False, handletextpad=0.3, borderaxespad=0.3)
     tC = ftext(fig, xC, ax_y1 + hC + 6.0,
-               f"dropped {dr.min():.0f}–{dr.max():.0f}, added {ad.min():.0f}–{ad.max():.0f} per 10⁶\n"
+               f"dropped {dr.min():.0f}-{dr.max():.0f}, added {ad.min():.0f}-{ad.max():.0f} per 10⁶\n"
                f"(medians {np.median(dr):.0f} and {np.median(ad):.0f}). ipldt vs IPL:\n"
                f"{mism} differing voxels in all {len(rows)} volumes.",
                fontsize=6.5, color=C_INK2, ha="left", linespacing=1.2)

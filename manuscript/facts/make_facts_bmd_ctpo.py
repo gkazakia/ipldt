@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Write manuscript/facts/FACTS_BMD_CTPO.{md,json}: every cortical-porosity number the paper quotes, with the file
 it was computed from, in the same key/value/source shape as facts.json (n = 137).  (The file name is kept for the
-scripts that read it; the BMD validation is not part of the paper and not part of this public build.)
+scripts that read it; the BMD numbers are in facts.json (bmd_ipl.*), built from validation/results/bmd_ipl_137.)
 
 Inputs (nothing is re-run; every number is read or recomputed from these files):
   validation/results/porosity_AB_summary_n137.json

@@ -4,7 +4,7 @@
 parameter set, the file table, timings).  summary_row() is the one-line dict `batch` collects into
 batch_summary.csv.  Every value is JSON-native (numpy scalars converted) so the returned dict equals the file.
 
-The metrics sit in `morphometry` (ipldt.ormir.ipl_morphometry), `bmd` (ORMIR-XCT bmd_masked) and `porosity`
+The metrics sit in `morphometry` (ipldt.ormir.ipl_morphometry), `bmd` (ipldt.ormir.step5_bmd) and `porosity`
 (Ct_Po, Ct_Po_pore_voxels, Ct_Po_compartment_voxels: the keys of ipldt.ormir.run_pipeline's porosity block; {}
 when the pore cascade was not run), and the headline values of all three in `summary`.
 
@@ -195,7 +195,8 @@ def build_report(*, kind, loaded, masks, segmentation, morph, bmd, site, step1_p
                                                  else "raw periosteal raster")},
             "dt": {**dt_params.kwargs(), "backend": morph.backend, "backend_requested": morph.backend_requested,
                    "voxel_size_mm": vs},
-            "bmd": {"method": "ormir_xct.bmd_masked", "units": "mgHA/cm3", "computed": bool(bmd)},
+            "bmd": {"method": P.bmd.method, "description": engine.BMD_METHOD_TEXT.get(P.bmd.method, P.bmd.method),
+                    "masks": P.bmd.masks, "units": "mgHA/cm3", "computed": bool(bmd)},
             "porosity": porosity_parameters(porosity, P.porosity),
             "map_units": map_units,
             "map_format": map_format},
@@ -314,7 +315,8 @@ def render_markdown(report):
     L.append(f"- dt: ridge_epsilon {dt['ridge_epsilon']}, assign_epsilon {dt['assign_epsilon']}, peel_iter {dt['peel_iter']}, "
              f"version {dt['version']}, suppress_boundary {dt['suppress_boundary']}, voxel size {dt['voxel_size_mm']:.7f} mm, "
              f"backend {dt['backend']}")
-    L.append(f"- BMD: {P['bmd']['method']} ({P['bmd']['units']}), computed {P['bmd']['computed']}")
+    L.append(f"- BMD: {P['bmd'].get('description') or P['bmd']['method']} ({P['bmd']['units']}), computed "
+             f"{P['bmd']['computed']}")
     pp = P.get("porosity")
     if pp:
         h = pp["hysteresis"]

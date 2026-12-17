@@ -254,7 +254,7 @@ def make_figure(rows, seg, G, z, y0, x0, n, el, out_png, out_svg):
                                    colour_scale_max=vmax)
         captions = [row["object_caption"], None, f"{crop['centres']} centers",
                     f"{crop['kept']} kept, {crop['removed']} removed",
-                    f"diameters {crop['d_min']}\u2013{crop['d_max']} voxels", None,
+                    f"diameters {crop['d_min']}-{crop['d_max']} voxels", None,
                     f"differing voxels: {n_diff}"]
         if not single:                                     # row label and row letter (the two-row version)
             fig.text((left - 3.6) / W_MM, 1.0 - (py + P / 2) / H_MM, row["label"], rotation=90,

@@ -23,8 +23,8 @@ Inputs (read only):
     (DATA_DIR; the same folder the guide figures use);
   * the ORMIR-XCT periosteal mask of the same scan written by the ipldt-UCSF run (PRX_NIFTI; SimpleITK), with
     IPL's periosteal raster as the fallback when SimpleITK is unavailable;
-  * manuscript/facts/facts.json and manuscript/facts/FACTS_BMD_CTPO.json (Ct.Po, pore map) for every number
-    printed on the figure and for the border colour of stages 3-7.
+  * manuscript/facts/facts.json (with the BMD comparison, bmd_ipl.*) and manuscript/facts/FACTS_BMD_CTPO.json
+    (Ct.Po, pore map) for every number printed on the figure and for the border colour of stages 3-7.
 The compartment contours are rendered here with the package's own renderer (ipldt.contour.render_slice) on the
 shown slice.  Nothing under ipldt/ is modified.  Deterministic; no GPU needed.
 """
@@ -117,11 +117,14 @@ def load_facts():
     def pfact(key):
         return P[key]["value"]
 
+    # Tb.BMD and Ct.BMD against the IPL density command (facts bmd_ipl.*, validation/validate_bmd_against_ipl.py)
+    bmd_equal = min(fact(f"bmd_ipl.{r}.equal") for r in ("Tb_raw", "Ct_raw", "Tb_rendered", "Ct_rendered"))
+
     n = fact("cohort.n_total")
     rend_exact = fact("B.patella.contour.cort.exact_scans") + fact("B.oslh.rendering.cort.exact_scans")
     rend_exact_t = fact("B.patella.contour.trab.exact_scans") + fact("B.oslh.rendering.trab.exact_scans")
-    # IPL exported the compartment masks themselves for the patellae only (radius and tibia: the contours), so
-    # stage 3 reports the patella masks and stage 4 the rendered contours of every scan (no count pools the two:
+    # the voxel-for-voxel mask comparison of this validation covers the patellae (radius and tibia: the rendered
+    # contours), so stage 3 reports the patella masks and stage 4 the rendered contours of every scan (no count pools the two:
     # the sidecar's step1_exact, patella masks + radius / tibia contours = 137, was dropped on 2026-12-06)
     n_pat = fact("cohort.patella.n")
     mask_exact = min(fact("B.patella.step1.cort.exact_scans"), fact("B.patella.step1.trab.exact_scans"))
@@ -152,7 +155,7 @@ def load_facts():
         5: fact("B.pooled.SEG.exact_scans"),
         6: min(list(dt_exact.values()) + [pfact("pore.B.identical")]),     # the four maps and the pore map
         7: min([fact(f"metrics.B.pooled.{m}.exact") for m in MET5]
-               + [pfact("pore.B.identical"), pfact("pore.B.identical_ctpo_12sf")]),
+               + [pfact("pore.B.identical"), pfact("pore.B.identical_ctpo_12sf"), bmd_equal]),
     }
     stage_class = {k: ("identical" if v == (n_pat if k == 3 else n) else "differs") for k, v in exact_scans.items()}
     print("  stage class from the facts:", ", ".join(f"{k}: {v} ({exact_scans[k]}/{n_pat if k == 3 else n} scans exact)" for k, v in stage_class.items()))
@@ -161,9 +164,10 @@ def load_facts():
         facts_values=dict(patella_mask_exact=mask_exact, render_exact=rend_exact, seg_mismatch_ppm=seg_ppm, seg_dice_min=seg_dice_min,
                           dt_exact=dt_exact, dt_mismatches_four_maps=dt_mism, dt_voxels_compared_four_maps=dt_vox,
                           metrics_B_max_rel_pct_of_five=met_maxrel_B,
-                          ctpo_B_max_abs_rel_pct=ctpo_maxrel_B, stage_exact_scans=exact_scans),
+                          ctpo_B_max_abs_rel_pct=ctpo_maxrel_B, bmd_equal_scans=bmd_equal, bmd_scans=fact("bmd_ipl.scans"),
+                          stage_exact_scans=exact_scans),
         stage_class=stage_class,
-        step1=f"masks identical on {mask_exact}/{n_pat} patellae, the only scans with exported masks",
+        step1=f"masks identical on {mask_exact}/{n_pat} patellae",
         render=f"identical on {rend_exact}/{n} scans",
         seg=(f"identical on {n}/{n} scans (0 of {seg_vox / 1e9:.1f} \u00d7 10\u2079 voxels differ)" if exact_scans[5] == n else
              f"{seg_ppm:.1f} voxels per million differ; Dice \u2265 {seg_dice_min:.3f}"),
@@ -172,9 +176,9 @@ def load_facts():
             if min(dt_exact.values()) == n and pfact("pore.B.identical") == n else
             f"identical on {dt_exact['TbSp']}/{n} scans (Tb.Sp, 1/Tb.N, Ct.Th); Tb.Th {dt_exact['TbTh_trabseg']}/{n}, "
             f"{dt_mism} voxel of {dt_vox / 1e9:.1f} \u00d7 10\u2079"),
-        metrics=(f"BV/TV, Tb.Th, Tb.Sp, Tb.N, Ct.Th, and Ct.Po equal on {n}/{n} scans" if exact_scans[7] == n else
+        metrics=(f"BV/TV, Tb.Th, Tb.Sp, Tb.N, Ct.Th, Ct.Po, Tb.BMD, and Ct.BMD equal on {n}/{n} scans" if exact_scans[7] == n else
                  f"BV/TV, Tb.Th, Tb.Sp, Tb.N, Ct.Th within {met_maxrel_B:.3f}%; "
-                 f"Ct.Po within {ctpo_bound_B:.2f}%"),
+                 f"Ct.Po within {ctpo_bound_B:.2f}%; Tb.BMD and Ct.BMD equal on {bmd_equal}/{n} scans"),
     )
     for k, v in S.items():
         print(f"  fact -> {k}: {v}")
@@ -272,7 +276,7 @@ def stage_specs(S):
              ipl="/togobj_from_aim -curvature_smooth 1; /gobj_to_aim",
              status=S["render"], caption="cortical (black), trabecular (green)"),
         dict(num=5, title="Segmentation", cat=S["stage_class"][5], thumb="seg",
-             body="Laplace\u2013Hamming FFT filter in IPL's own arithmetic, normalization, 475\u2030 threshold, component filters; labels 127 (cortical), 126 (trabecular).",
+             body="Laplace-Hamming FFT filter in the IPL arithmetic, normalization, 475\u2030 threshold, component filters; labels 127 (cortical), 126 (trabecular).",
              ipl="/fft_laplace_hamming, /norm_max, /threshold, /cl_nr_extract",
              status=S["seg"], caption="cortical (dark), trabecular (gray)"),
         dict(num=6, title="Distance-transform and pore maps", cat=S["stage_class"][6], thumb="tbth",
@@ -280,9 +284,8 @@ def stage_specs(S):
              ipl="/dt_thickness, /dt_spacing, /dt_number; pore cascade",
              status=S["dt"], caption="Tb.Th (mm)"),
         dict(num=7, title="Morphometry and BMD", cat=S["stage_class"][7], thumb="report",
-             body="BV/TV from the segmentation; Tb.Th, Tb.Sp, Tb.N, Ct.Th from the maps; Ct.Po from the pore map; inside the compartment contours.",
-             pill="Tb.BMD, Ct.BMD: ORMIR-XCT",
-             ipl="map statistics",
+             body="BV/TV from the segmentation; Tb.Th, Tb.Sp, Tb.N, Ct.Th from the maps; Ct.Po from the pore map (in the compartment contours); Tb.BMD, Ct.BMD from the grayscale image in the compartment masks.",
+             ipl="map statistics; /voxgobj_scanco_param",
              status=S["metrics"], caption=None),
         dict(num=8, title="Outputs", cat="io", thumb="labelmap",
              body="Report (JSON / CSV); masks and maps as NIfTI or AIM; 3D Slicer segmentation and labelmap; re-entry after manual correction of a contour.",
@@ -459,8 +462,8 @@ def draw_thumbnail(page, spec, D, x, y, w, h, caption_y):
         for s in ax.spines.values():
             s.set_edgecolor(frame_col)
             s.set_linewidth(0.5)
-        rows = [("BV/TV", "\u2013"), ("Tb.Th", "mm"), ("Tb.Sp", "mm"), ("Tb.N", "1/mm"), ("Ct.Th", "mm"),
-                ("Ct.Po", "\u2013"), ("Tb.BMD, Ct.BMD", "mg HA/cm\u00b3")]
+        rows = [("BV/TV", "ratio"), ("Tb.Th", "mm"), ("Tb.Sp", "mm"), ("Tb.N", "1/mm"), ("Ct.Th", "mm"),
+                ("Ct.Po", "ratio"), ("Tb.BMD, Ct.BMD", "mg HA/cm\u00b3")]
         n = len(rows)
         inset = 0.9 / h                             # 0.9 mm clear of the frame at top and bottom (axes fraction)
         for i, (nm, unit) in enumerate(rows):

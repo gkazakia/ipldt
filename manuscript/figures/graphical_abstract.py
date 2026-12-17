@@ -41,15 +41,13 @@ N_ST, GAP_A, GAP_T = 5, 10.0, 6.0           # stages per lane, arrow gap, smalle
 T_W = (M_W - (N_ST - 1) * GAP_A) / N_ST
 T_H = T_W * (CROP[0].stop - CROP[0].start) / (CROP[1].stop - CROP[1].start)
 STAGES = (("masks", "masks"), ("contours", "contours"), ("seg", "SEG"), ("pores", "pores"), ("tbth", "Tb.Th"))
-LANES = ((ORANGE, "Scanco IPL", " \u2014 on the scanner,", "closed source"),
-         (BLUE, "ipldt", " \u2014 open-source Python,", "CPU or GPU, any computer"))
-# (2026-12-10) IPL's own Laplace-Hamming arithmetic: configuration B is identical too (facts B.pooled.SEG.*, B.pooled.map.*,
-# FACTS_BMD_CTPO pore.B.*); the numbers below are checked against the facts by check_tiles()
-TILES = (("0", ("of 18.3 billion", "voxels differ"), "Tb.Th, Tb.Sp, 1/Tb.N, Ct.Th maps from the IPL segmentation", None),
-         # configuration B: SEG 4,641,837,424 + four maps 18,351,198,176 (the patella Tb.Th map on the union grid,
-         # 2,206,984 voxels more than in A) + pore map 4,775,892,520 = 27,768,928,120, 27.8 billion
-         ("0", ("of 27.8 billion", "voxels differ"), "segmentation, maps, and pore map from the IPL periosteal contour", None),
-         ("137/137", ("scans",), "BV/TV, Tb.Th, Tb.Sp, Tb.N, Ct.Th, Ct.Po equal", None))
+LANES = ((ORANGE, "Scanco IPL", ": on the scanner,", "closed source"),
+         (BLUE, "ipldt", ": open-source Python,", "CPU or GPU, any computer"))
+# (2026-12-11) one comparison, from the IPL periosteal contour (Results 3.7): segmentation 4,641,837,424 + four maps
+# 18,351,198,176 + pore map 4,775,892,520 = 27,768,928,120 voxels, 27.8 billion, none differing (facts B.pooled.SEG.*,
+# B.pooled.map.*, FACTS_BMD_CTPO pore.B.*); the numbers below are checked against the facts by check_tiles()
+TILES = (("0", ("of 27.8 billion", "voxels differ"), "segmentation, maps, and pore map from the IPL periosteal contour", None),
+         ("137/137", ("scans",), "BV/TV, Tb.Th, Tb.Sp, Tb.N, Ct.Th, Ct.Po, Tb.BMD, and Ct.BMD equal", None))
 PORES = ((20, .45, .035), (55, .65, .025), (95, .35, .045), (140, .6, .03), (175, .4, .025), (215, .7, .04),
          (250, .3, .03), (290, .55, .035), (330, .65, .025), (355, .35, .03))   # angle, radial position, size
 
@@ -279,17 +277,16 @@ def check_tiles():
     F.update(json.load(open(os.path.join(fdir, "FACTS_BMD_CTPO.json"), encoding="utf-8"))["facts"])
     v = lambda k: F[k]["value"] if isinstance(F[k], dict) and "value" in F[k] else F[k]   # noqa: E731
     maps = ("TbTh_trabseg", "TbSp", "TbN", "CtTh")
-    a = sum(v(f"A.pooled.map.{m}.voxels_compared") for m in maps)
     b = v("B.pooled.SEG.voxels_compared") + sum(v(f"B.pooled.map.{m}.voxels_compared") for m in maps) + v("pore.B.compared_voxels")
-    assert sum(v(f"A.pooled.map.{m}.mismatches") for m in maps) == 0
     assert v("B.pooled.SEG.mismatches") + sum(v(f"B.pooled.map.{m}.mismatches") for m in maps) + v("pore.B.mismatch_total") == 0
-    assert (f"of {a / 1e9:.1f} billion", f"of {b / 1e9:.1f} billion") == (TILES[0][1][0], TILES[1][1][0]), (a, b)
+    assert f"of {b / 1e9:.1f} billion" == TILES[0][1][0], b
     n = v("cohort.n_total")
-    assert TILES[2][0] == f"{n}/{n}"
+    assert TILES[1][0] == f"{n}/{n}"
     for k in ("BVTV", "TbTh_trabseg", "TbSp", "TbN", "CtTh"):
         assert v(f"metrics.B.pooled.{k}.exact") == n, k     # equal to 12 significant digits (build_facts stats_pair)
     assert v("pore.B.identical_ctpo_12sf") == n
-    print(f"tiles checked against the facts: A {a:,} voxels, B {b:,} voxels, 0 differ; every metric equal on {n}/{n}")
+    assert v("bmd_ipl.all_regions_equal") == n          # Tb.BMD and Ct.BMD equal the IPL density command (4 decimal places)
+    print(f"tiles checked against the facts: {b:,} voxels, 0 differ; every metric equal on {n}/{n}")
 
 
 def main():

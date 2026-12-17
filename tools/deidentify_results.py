@@ -81,7 +81,8 @@ SELF = "tools/deidentify_results.py"
 PATELLA_VD_SET = "porosity_AB_patella"                         # validate_dataset schema, 21 patellae
 PATELLA_B_SETS = ["from_ipl_contour_ceil_dt", "from_ipl_contour_ceil"]
 COPY_FILES = ["records.json", "sample_means.csv", "from_ipl_contour_ceil_dt/summary.md",
-              "porosity_AB_summary_n137.json", "pooled_137_comparison.json"]
+              "porosity_AB_summary_n137.json", "pooled_137_comparison.json",
+              "bmd_ipl_137/summary.md", "bmd_ipl_137/summary.json", "bmd_ipl_137/table.csv"]
 BVTV_A = "patella_bvtv_A/records.json"
 PRINTED_IN = "ipl_printed_values_137.csv"
 PRINTED_COLS = ["id", "cohort", "site", "excluded", "sheet_ok", "sheet_type", "Ct_Po"]

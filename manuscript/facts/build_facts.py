@@ -398,7 +398,7 @@ def cohort_section():
     put("cohort.scanner", "XtremeCT II (Scanco Medical AG)", "scan headers: Orig-ISQ-Dim 2304 x 2304; study protocol")
     longer = sorted(z for z in pz.values() if z != 168)
     put("cohort.patella.acquisition", "68 kVp, 1470 uA, 60.7 um isotropic, ~2 min per knee, ~5 uSv per knee; UCSF IRB, written informed consent",
-        "study protocol (paper, Section 2.2)",
+        "study protocol (paper, Section 2.1)",
         note=f"the protocol is one 1-cm stack (168 slices) per knee; {len(longer)} scan(s) in the records have other stack lengths ({', '.join(map(str, longer))} slices; cohort.patella.slices.counts)")
     # ---- Table 1: one row per site, every column read from the records
     rows = []
@@ -869,16 +869,16 @@ def parameters_section():
     put("params.dt.ctth_object", "CORT_MASK raster (the cortical compartment) with the cortical contour as gobj", "ipldt/ormir.py ipl_morphometry")
     put("params.autocontour", "ORMIR-XCT 1.1.0 ormir_xct.core.segmentation.autocontour.autocontour (AutocontourKnee.get_periosteal_mask; Buie 2007 dual threshold); called with the AIM's own mu_water, rescale slope and intercept",
         "ipldt/ormir.py step2_autocontour; installed ormir_xct 1.1.0")
-    put("params.bmd", "ORMIR-XCT bmd_masked (HU -> mgHA/cm3 with the AIM calibration) inside the rendered trabecular and cortical contours", "ipldt/ormir.py step5_bmd")
+    put("params.bmd", "the arithmetic of IPL (bmd.method ipl): the mean native value inside the trabecular and cortical masks (bmd.masks raw, the regions of the BMD IPL reports), rounded down to an integer, calibrated in single precision; ORMIR-XCT bmd_masked with bmd.method ormir", "ipldt/ormir.py ipl_density, step5_bmd; ipldt/params.py BMDParams")
     put("params.calibration", "density slope, intercept and mu_scaling read from the AIM processing log (ITK ScancoImageIO header as fallback); /seg_gauss thresholds 500 / 3000 mgHA -> native units per scan (e.g. 4524 / 17173 or 4507 / 17095 on the patellae)",
         "ipldt/ormir.py step1_calibration; records step1.thresholds")
 
 
 def software_section():
-    put("software.ipldt.version", "1.0.1", "ipldt/__init__.py (__version__); pyproject.toml")
+    put("software.ipldt.version", "1.0.2", "ipldt/__init__.py (__version__); pyproject.toml")
     put("software.ipldt_ucsf.version", "0.1.0", "ipldt_ucsf/__init__.py (__version__); README.md")
     put("software.ormir_xct.version", "1.1.0", "installed package in the ormir env (ormir_xct.__version__)")
-    put("software.tests.collected_total", 516, "pytest --collect-only -q tests of the public tree (2026-12-11, as staged; includes the GPU fix's and the Laplace-Hamming engine's tests)")
+    put("software.tests.collected_total", 527, "pytest --collect-only -q tests of the public tree (2026-12-16, ipldt 1.0.2 as staged: 499 passed, 28 skipped without the non-public data; includes the GPU fix's, the Laplace-Hamming engine's and the BMD arithmetic's tests)")
     put("software.tests.gpu_cpu_identity", 26, "pytest --collect-only tests/test_gpu_cpu.py (26 of the 43 collected together with test_ridge_precision.py's 17; 2026-09-18)",
         note="tests/test_gpu_cpu.py: 'GPU (CuPy) and CPU backends must be bit-identical: maps, centres and reports, for all three functions, all three diameter versions, with and without a gobj, and across assign_epsilon'; the GPU tests skip without CUDA")
     put("software.tests.ridge_precision", 17, "pytest --collect-only tests/test_ridge_precision.py (2026-09-18)", note="float64 ridge test against a 60-digit decimal reference, CPU and GPU bit identity")
@@ -908,6 +908,17 @@ def software_section():
         "derivation (docs/figures.md, Figure D9I); the patellae, the 54 scans of the earlier script version, and both "
         "pore-cascade tibiae entered the derivation (docs/derivation.md)",
         note="every configuration-A and configuration-B product of these scans is identical to IPL's, as on all 137")
+    # (2026-12-16) the arithmetic of BMD was fixed from the result sheets of 30 scans and the density-command test of 4
+    # (docs/derivation.md).  Of the current-script radius / tibia scans, 9 are among them (5 sheet scans: 3 diaphyseal and
+    # 2 ultradistal of the chronic kidney disease study, besides the pore-cascade tibia, also a sheet scan; 3 test scans:
+    # 2 diaphyseal of that study and 1 ultradistal of the reproducibility study), so 8 of the scans counted above.
+    # Counted on 2026-12-16: the sheet scans are those with sheet_ok 'yes' in validation/results/ipl_printed_values_137.csv
+    # (bmd_ipl.derivation.sheet_scans); the four scans of the density-command test are not marked in a published file,
+    # hence the constant
+    put("cohort.independent_of_derivation_bmd.n", n_cur - 1 - 8,
+        "cohort.independent_of_derivation.n less the 8 of those scans that are among the 30 scans with printed result "
+        "sheets or the 4 scans of the density-command test, from which the arithmetic of BMD was fixed (docs/derivation.md)",
+        note="every product of these scans is identical to IPL's and every measure, BMD included, equal")
     # (2026-12-11) the derivation checks the paper states (Section 2.4), from the derivation's own outputs
     put("software.lh_engine.float_exports", OrderedDict(volumes=42, values=54517867, differing=0),
         "IPL's float /fft_laplace_hamming exports (synthetic phantoms, blocks of one patella scan, that scan's whole volume) "
@@ -922,6 +933,49 @@ def software_section():
     put("software.seg_order.patella.periosteal_first.n", len(pat_B_dt), "patella-B records (ormir.ipl_seg_assembly default order)")
     put("software.outputs", "report JSON/CSV; masks and maps as NIfTI or AIM; Slicer-ready labelmaps (.seg.nrrd); manual-correction re-entry (ipldt_ucsf.redo, Script-34 REDO semantics)",
         "README.md; ipldt/ormir.py run_pipeline and ipldt_ucsf/stages.py write_volumes (NIfTI or AIM: --map-format of ipldt-pipeline and ipldt-ucsf, the pore map included; ipldt-UCSF adds the Slicer files and the redo)")
+
+
+SRC_BMD_IPL = "validation/results/bmd_ipl_137"
+SRC_BMD_SHEETS = "validation/results/ipl_printed_values_137.csv"   # sheet_ok: bmd_ipl.derivation.sheet_scans
+
+
+def bmd_ipl_section():
+    """(2026-12-16) Tb.BMD and Ct.BMD of ipldt 1.0.2 against the IPL density command run on the scanner
+    (validation/validate_bmd_against_ipl.py): summary.json and table.csv of validation/results/bmd_ipl_137."""
+    sp = os.path.join(REPO, SRC_BMD_IPL, "summary.json")
+    tp = os.path.join(REPO, SRC_BMD_IPL, "table.csv")
+    if not (os.path.exists(sp) and os.path.exists(tp)):
+        raise SystemExit(f"missing {SRC_BMD_IPL}/summary.json or table.csv (validation/validate_bmd_against_ipl.py)")
+    Sm = json.load(open(sp, encoding="utf-8"))
+    rows = list(csv.DictReader(open(tp, encoding="utf-8")))
+    src = SRC_BMD_IPL + "/summary.json (validation/validate_bmd_against_ipl.py)"
+    srt = SRC_BMD_IPL + "/table.csv (validation/validate_bmd_against_ipl.py)"
+    put("bmd_ipl.scans", Sm["scans"], src)
+    put("bmd_ipl.failures", len(Sm.get("failures", [])), src)
+    for r in ("Tb_raw", "Ct_raw", "Tb_rendered", "Ct_rendered"):
+        g = Sm["regions"][r]
+        put(f"bmd_ipl.{r}.equal", g["both_equal"], src, note="voxel count equal and BMD equal to the four decimals IPL prints")
+        put(f"bmd_ipl.{r}.n", g["n"], src)
+    put("bmd_ipl.all_regions_equal", Sm["all_regions_equal"], src)
+    for comp in ("Tb", "Ct"):
+        v = np.array([float(x[f"{comp}_raw_ipl_bmd"]) for x in rows])
+        put(f"bmd_ipl.{comp}.ipl_mean", float(v.mean()), srt, unit="mg HA/cm3", note="the IPL density command in the IPL mask (4 decimals)")
+        put(f"bmd_ipl.{comp}.ipl_sd", float(v.std(ddof=1)), srt, unit="mg HA/cm3")
+    def dmax(ormir_region, ipl_region):
+        return max(abs(float(x[f"{c}_{ormir_region}_ormir_bmd"]) - float(x[f"{c}_{ipl_region}_ipl_bmd"]))
+                   for x in rows for c in ("Tb", "Ct"))
+    put("bmd_ipl.ormir.masks_max_abs", dmax("raw", "raw"), srt, unit="mg HA/cm3",
+        note="ORMIR-XCT bmd_masked (bmd.method ormir) against the IPL density command, both in the IPL masks (bmd.masks raw)")
+    put("bmd_ipl.ormir.rendered_max_abs", dmax("rendered", "rendered"), srt, unit="mg HA/cm3",
+        note="the same in the rendered contours")
+    put("bmd_ipl.ormir.old_release_max_abs", dmax("rendered", "raw"), srt, unit="mg HA/cm3",
+        note="the BMD of releases before 1.0.2 (ORMIR-XCT in the rendered contours) against the BMD IPL reports (the masks)")
+    # (2026-12-17) the scans the arithmetic of BMD and its region were fixed from (docs/derivation.md)
+    pv = SRC_BMD_SHEETS
+    put("bmd_ipl.derivation.sheet_scans", sum(r["sheet_ok"] == "yes" for r in csv.DictReader(open(rel(pv), encoding="utf-8"))),
+        pv + " (sheet_ok yes)", note="the scans whose result sheet IPL printed, with Tb.BMD and Ct.BMD readable")
+    put("bmd_ipl.derivation.test_scans", 4, "the IPL density command run on four scans before the 137 (docs/derivation.md)",
+        note="a constant: the four test scans are not marked in a published file")
 
 
 # ================================================================================================ environment (measured, not from the records)
@@ -999,7 +1053,8 @@ def write_facts_md(gap_list):
       "under the shipped engine (IPL's own Laplace-Hamming arithmetic); its SEG stage is asserted identical to the SEG-only run `validation/results/from_ipl_contour_ceil/records/*.json`. "
       "Radius/tibia, A and B: " + " and ".join(f"`{d}/*.json` ({OSLH_EXPECT[n]} files, {Counter(oslh_src[k] for k in oslh)[n]} counted)" for n, d in SRC_OSLH_DIRS.items())
       + f" matching `^[A-Za-z]+_[A-Za-z]+_\\d+\\.json$`; `{', '.join(sorted(OSLH_DROP))}` is not used; n = {N_OSLH}. Study names: `{SRC_STUDY_TABLE}` and meta.study_label. "
-      "Parameters: `ipldt/step1.py`, `ipldt/ormir.py`, `ipldt/core.py`.")
+      "BMD against the IPL density command: `validation/results/bmd_ipl_137/summary.json` and `table.csv` "
+      "(`validation/validate_bmd_against_ipl.py`). Parameters: `ipldt/step1.py`, `ipldt/ormir.py`, `ipldt/core.py`.")
     A("")
     A("**Configurations.** A = IPL's own SEG and contour renderings in, ipldt's distance-transform engine and cortical pore cascade out (tests modules 6-7). "
       "B = IPL's periosteal contour in; ipldt's compartment separation, contour rendering, Laplace-Hamming segmentation, distance transforms and cortical pore cascade out (tests modules 3-7). "
@@ -1086,7 +1141,7 @@ def write_facts_md(gap_list):
     ex_c = F["B.patella.step1.cort.exact_scans"]["value"] + F["B.oslh.rendering.cort.exact_scans"]["value"]
     ex_t = F["B.patella.step1.trab.exact_scans"]["value"] + F["B.oslh.rendering.trab.exact_scans"]["value"]
     mm_ = sum(F[k]["value"] for k in ("B.patella.step1.cort.mismatches", "B.patella.step1.trab.mismatches", "B.oslh.rendering.cort.mismatches", "B.oslh.rendering.trab.mismatches"))
-    A(f"Radius/tibia STEP-1 masks are validated through their renderings (IPL's raw mask rasters were not exported); pooled over {N} scans the cortical compartment is exact on "
+    A(f"Radius/tibia STEP-1 masks are validated through their renderings (the voxel-for-voxel mask comparison covers the patellae); pooled over {N} scans the cortical compartment is exact on "
       f"{ex_c}/{N} and the trabecular on {ex_t}/{N}, with {mm_:,d} differing voxels.")
     A("")
     A("### 2.2 Laplace-Hamming segmentation (SEG) -- configuration B")
@@ -1255,6 +1310,11 @@ def write_facts_md(gap_list):
     rows = [[k, str(v["value"]), v["source"]] for k, v in F.items() if k.startswith("software.") and not k.startswith(("software.environment.", "software.packaging."))]
     A(md_table(["key", "value", "source"], rows))
     A("")
+    A("### 6a. BMD against the IPL density command (ipldt 1.0.2)")
+    A("")
+    A(md_table(["key", "value", "source"], [[k, f"{v['value']:.4f}" if isinstance(v["value"], float) else str(v["value"]), v["source"]]
+                                            for k, v in F.items() if k.startswith("bmd_ipl.")]))
+    A("")
     A("### 6b. Execution environment and packaging (measured 2026-09-18 in the validation environment, not from the records)")
     A("")
     A("Measured in the `ormir` conda env on the validation workstation (the only environment the pipeline runs in); the records store `dt_backend = gpu` but no library versions.")
@@ -1363,6 +1423,7 @@ def main():
     metrics_section()
     parameters_section()
     software_section()
+    bmd_ipl_section()
     environment_section()
     xcheck = crosscheck_pooled()
     gap_list = []
@@ -1371,7 +1432,7 @@ def main():
                        set=ARGS.vset, builder="manuscript/facts/build_facts.py", repo=".",
                        sources=OrderedDict(patella_A_records=SRC_PAT_A_RECORDS, patella_A_means=SRC_PAT_A_MEANS, patella_A_bvtv=SRC_PAT_A_BVTV, patella_B=SRC_PAT_B_DT,
                                            patella_B_seg_stage=SRC_PAT_B_SEG, patella_B_dt=SRC_PAT_B_DT, patella_B_seg_crosscheck=SRC_PAT_B_SEG_XCHECK,
-                                           patella_B_summary=SRC_PAT_B_SUMMARY, study_table=SRC_STUDY_TABLE,
+                                           patella_B_summary=SRC_PAT_B_SUMMARY, study_table=SRC_STUDY_TABLE, bmd_ipl=SRC_BMD_IPL, bmd_ipl_sheets=SRC_BMD_SHEETS,
                                            oslh=list(SRC_OSLH_DIRS.values()), oslh_dirs=OrderedDict(SRC_OSLH_DIRS), oslh_glob=OSLH_GLOB.pattern,
                                            oslh_dropped=sorted(OSLH_DROP), launch_scripts=None),
                        configurations=OrderedDict(A="IPL's SEG and contour renderings in; ipldt dt engine (modules 6-7)",

@@ -91,8 +91,9 @@ measurements worse, none by more than +2 (Diaphyseal/REPRO/229741 0 -> 1, PFJ-d8
 to IPL's on 21 of 21 patellae, and on 137 of 137 validation scans (CHANGELOG).
 
 SHIPPED-DIRECTORY GUARD (--allow-overwrite-shipped). The published result directories under validation/results/ (the
-records the paper's numbers are built from: from_ipl_contour_ceil_dt/, from_ipl_contour_ceil/, porosity_AB_patella/ and
-the two radius / tibia sets of result_sets.py) are never overwritten by accident: a run whose --results is one of them,
+records the paper's numbers are built from: from_ipl_contour_ceil_dt/, from_ipl_contour_ceil/, porosity_AB_patella/,
+patella_bvtv_A/, bmd_ipl_137/ and the two radius / tibia sets of result_sets.py) are never overwritten by accident: a
+run whose --results is one of them,
 or lies under one, is REFUSED before anything is written (exit status 2) unless --allow-overwrite-shipped is given.
 The default --results is results/from_ipl_contour_run/.
 
@@ -135,7 +136,7 @@ RESULTS_DIR = os.path.join(vai.RESULTS_DIR, "from_ipl_contour_run")          # a
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from result_sets import OSLH_AUTO, OSLH_NOEDIT  # noqa: E402
 SHIPPED_RESULTS_DIRS = tuple(os.path.join(vai.RESULTS_DIR, d) for d in ("from_ipl_contour_ceil_dt", "from_ipl_contour_ceil",
-                                                                     "porosity_AB_patella", "patella_bvtv_A", OSLH_AUTO, OSLH_NOEDIT))
+                                                                     "porosity_AB_patella", "patella_bvtv_A", "bmd_ipl_137", OSLH_AUTO, OSLH_NOEDIT))
 SITE_PARAMS = {"tibia": TIBIA, "radius": RADIUS}
 
 

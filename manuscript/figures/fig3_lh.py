@@ -410,7 +410,7 @@ def draw(sl, rows, summary, per_site):
     axh.text(nyq - 0.12, 14, f"Nyquist\n{nyq:.2f} lp/mm", color=INK2, fontsize=7, ha="right", va="center")
     fig.text(11 / FIG_W_MM, 1.0 - 70.0 / FIG_H_MM,
              "then: scale to \u00b1200,000 \u2192 int16 (\u00b132,767);\n"
-             "threshold 475\u20131,000\u2030 (15,564 \u2264 s \u2264 32,767);\n"
+             "threshold 475-1,000\u2030 (15,564 \u2264 s \u2264 32,767);\n"
              "periosteal mask; components \u2265 35 (cortical)\n"
              "or \u2265 70 (trabecular) voxels, each kept within\n"
              "its compartment contour \u2192 SEG 127 / 126",

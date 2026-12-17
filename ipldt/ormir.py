@@ -62,9 +62,11 @@ PARAMETERS (2026-09-26).  Every tunable value of every step is one parameter of 
 Step1Params, the renderer's minimum chain, the Laplace-Hamming options, the SEG assembly, DTParams, the dt objects /
 grids / maps, the pore cascade, BMD, the calibration, the autocontour, the mask value), and the defaults are the
 validated IPL configuration: run_pipeline(..., parameters=...) takes a mapping of overrides, a JSON file or a complete
-Parameters on top of the `site` preset, and with none of them but lh.engine 'fft' every output is identical to what
-it was before the parameter model existed (the default since 2026-12-10, lh.engine 'ipl', is IPL's own
-Laplace-Hamming arithmetic, which moves a few voxels across the threshold on some scans).
+Parameters on top of the `site` preset, and with none of them but lh.engine 'fft', bmd.method 'ormir' and bmd.masks
+'rendered' every output is identical to what it was before the parameter model existed (the default since
+2026-12-10, lh.engine 'ipl', is IPL's own Laplace-Hamming arithmetic, which moves a few voxels across the threshold
+on some scans; the defaults since ipldt 1.0.2, bmd.method 'ipl' and bmd.masks 'raw', compute BMD as IPL does, in
+the compartment masks).
 The module constants below (LAPLACE_EPS, CC_MIN_VOXELS_*, ...) are the SOURCE of the defaults
 and the defaults of the low-level functions; the workflows pass the parameter object's values explicitly and never
 read the constants.  The report records the complete effective set and the names that differ from the validated
@@ -537,8 +539,8 @@ def _calibration_override(override):
 def calibration_with(calib, override=None):
     """The ITK calibration dict of step1_load_aim (mu_scaling, mu_water, rescale_slope, rescale_intercept) with a
     CalibrationParams' non-None values in place (slope -> rescale_slope, intercept -> rescale_intercept): the
-    calibration the autocontour and BMD use (with the HU image of calibrated_hu).  The same dict when nothing is
-    overridden."""
+    calibration the autocontour and BMD with bmd.method ormir use (with the HU image of calibrated_hu).  The same dict
+    when nothing is overridden."""
     ov = {k: v for k, v in _calibration_override(override).items() if v is not None}
     if not ov:
         return calib
@@ -558,11 +560,12 @@ def hu_from_native(native_data, mu_scaling, mu_water):
 
 
 def calibrated_hu(img_hu, native, calib, override=None):
-    """(HU image, calibration dict) for the autocontour and BMD under the calibration overrides (a CalibrationParams):
-    the dict is calibration_with(calib, override); the image is the ITK reader's img_hu unchanged unless the effective
+    """(HU image, calibration dict) for the autocontour and BMD with bmd.method ormir under the calibration overrides
+    (a CalibrationParams): the dict is calibration_with(calib, override); the image is the ITK reader's img_hu
+    unchanged unless the effective
     mu_scaling or mu_water differs from the header's, in which case the HU are recomputed from the native data with
     the reader's own rule (hu_from_native) and the effective pair -- so that a mu_scaling override recalibrates the
-    autocontour and BMD as it does STEP 1, and HU -> mgHA (x mu_water / 1000) stays consistent with the HU scale.
+    autocontour and that BMD as it does STEP 1, and HU -> mgHA (x mu_water / 1000) stays consistent with the HU scale.
     With no override: (img_hu, calib), the same objects."""
     eff = calibration_with(calib, override)
     if eff is calib or (float(eff["mu_scaling"]) == float(calib["mu_scaling"])
@@ -639,6 +642,8 @@ LH_DTYPES = ("float32", "float64")
 LH_ENGINE = "ipl"                   # the arithmetic of lh_filter_core: IPL's own (ipldt.laplace_hamming); "fft" = scipy.fft
 LH_ENGINES = ("ipl", "fft")
 SEG_SUPDIM = (1, 1, 1)              # /sup -supdim_numbers (x, y, z) before the SEG assembly: 1 1 1 = none (Script 32)
+BMD_METHOD = "ipl"                  # step5_bmd: IPL's arithmetic (ipl_density); "ormir" = ORMIR-XCT bmd_masked
+BMD_METHODS = ("ipl", "ormir")
 
 
 def _npow2(n):
@@ -958,19 +963,86 @@ def step4_render_and_segment(native, prx_mask, cort_out, trab_out, lh_voxel_size
                 lh_el_size_mm=list(lh_el), lh_pad_offset=P.lh.pad_offset, lh_engine=P.lh.engine)
 
 
-def step5_bmd(img_hu, G_trab, G_cort, calib, log=None):
-    """ORMIR bmd_masked (HU -> mgHA/ccm) inside the rendered trabecular and cortical contours (the workflows pass the
-    raw mask rasters instead with ipldt.params bmd.masks 'raw', and the calibration with its overrides merged in,
-    calibration_with)."""
-    from ormir_xct.core.microarchitecture.bmd_masked import bmd_masked
+BMD_METHOD_TEXT = {"ipl": "IPL's arithmetic: the mean native value rounded down, calibrated in single precision",
+                   "ormir": "ORMIR-XCT bmd_masked on the HU image"}
+
+
+def ipl_density(native_data, mask, calibration):
+    """IPL's mean density of a region (/voxgobj_scanco_param, mean_unit), derived from IPL's outputs alone: the mean of
+    the native values in the region, ROUNDED DOWN to an integer, converted to mgHA/cm3 in single precision,
+    fl32(slope) x (fl32(floor(mean)) / fl32(mu_scaling)) + fl32(intercept), with the calibration of the AIM's processing
+    log ('Density: slope', 'Density: intercept', 'Mu_Scaling'; step1_calibration).  IPL's density command, run on the 137
+    validation scans in six regions each (the raw compartment masks, the rendered compartment contours, the periosteal
+    contour unpeeled and peeled once), printed 822 values; this rule gives every one of them to the four decimals IPL
+    prints.  The same rule in double precision gives 654 of them, and without the rounding down none.  Every one of the
+    822 means was positive, so rounding down and truncation toward zero were not told apart.
+    The SD is NOT IPL's (no rule tried reproduced the SD IPL prints): it is the population standard deviation of the
+    voxel densities, slope x SD(native) / mu_scaling, in double precision.
+    native_data  the native int16 volume (z, y, x); mask  bool, the same shape; calibration  dict(slope, intercept,
+    mu_scaling).  Returns dict(voxels, mean_native (the exact mean, double), floor_mean, value (IPL's float32 result
+    as a Python float), sd); everything but voxels is None for an empty region.  The sums are exact (int64 per slice,
+    Python integers over the slices)."""
+    data = np.asarray(native_data)
+    m = np.asarray(mask, dtype=bool)
+    if data.shape != m.shape:
+        raise ValueError(f"the mask's shape {m.shape} is not the image's {data.shape}")
+    n = s1 = s2 = 0
+    for z in range(data.shape[0]):
+        v = data[z][m[z]]
+        if v.size:
+            v = v.astype(np.int64)
+            n += int(v.size)
+            s1 += int(v.sum())
+            s2 += int(np.dot(v, v))
+    if n == 0:
+        return dict(voxels=0, mean_native=None, floor_mean=None, value=None, sd=None)
+    fm = s1 // n                                     # the exact mean rounded down
+    f32 = np.float32
+    value = f32(calibration["slope"]) * (f32(fm) / f32(calibration["mu_scaling"])) + f32(calibration["intercept"])
+    sd_native = float(n * s2 - s1 * s1) ** 0.5 / n
+    return dict(voxels=n, mean_native=s1 / n, floor_mean=int(fm), value=float(value),
+                sd=float(calibration["slope"]) * sd_native / float(calibration["mu_scaling"]))
+
+
+def step5_bmd(img_hu, G_trab, G_cort, calib, log=None, method=BMD_METHOD, native=None, density=None):
+    """(5b) Tb.BMD and Ct.BMD (mgHA/cm3) inside G_trab and G_cort: the workflows pass the compartment masks (ipldt.params
+    bmd.masks 'raw', the default since ipldt 1.0.2: the regions of IPL's own Tb.BMD and Ct.BMD, which the result sheets
+    IPL printed match) or the rendered trabecular and cortical contours (bmd.masks 'rendered', the default before).
+    method 'ipl'    (BMD_METHOD, the default since ipldt 1.0.2) IPL's arithmetic, ipl_density, on the native volume
+                    (`native`: step1_load_aim's native dict, or its data array when `density` is given) with `density`
+                    (dict slope / intercept / mu_scaling; None = step1_calibration(native, calib), the processing
+                    log's); img_hu is not read.  Adds {Tb,Ct}_BMD_voxels, the region's voxel count.
+    method 'ormir'  ORMIR-XCT bmd_masked on the HU image img_hu with calib (step1_load_aim's ITK calibration dict, with
+                    the overrides merged in, calibration_with), as every release before 1.0.2 computed it.
+    The SD is the population SD of the voxel densities with either method (IPL's own SD is not reproduced)."""
+    if method not in BMD_METHODS:
+        raise ValueError(f"method must be one of {BMD_METHODS} (got {method!r})")
     log = _log_or_none(log)
     out = {}
+    if method == "ipl":
+        if native is None:
+            raise ValueError("method 'ipl' needs the native volume (step1_load_aim's second value)")
+        data = native["data"] if isinstance(native, dict) else native
+        if density is None:
+            density = step1_calibration(native, calib)[0]
+        for name, G in (("Tb", G_trab), ("Ct", G_cort)):
+            r = ipl_density(data, G, density)
+            out[f"{name}_BMD_mgHA_cm3"] = r["value"]
+            out[f"{name}_BMD_sd_mgHA_cm3"] = r["sd"]
+            out[f"{name}_BMD_voxels"] = r["voxels"]
+            if r["voxels"]:
+                log(f"  {name}.BMD = {r['value']:.4f} mgHA/cm3 (IPL's arithmetic: {r['voxels']:,d} voxels, mean native "
+                    f"{r['mean_native']:.4f} -> {r['floor_mean']}; SD {r['sd']:.2f})")
+            else:
+                log(f"  {name}.BMD: the region is empty")
+        return out
+    from ormir_xct.core.microarchitecture.bmd_masked import bmd_masked
     for name, G in (("Tb", G_trab), ("Ct", G_cort)):
         m, s = bmd_masked(img_hu, array_to_sitk(G.astype(np.uint8), img_hu), "hu", calib["mu_scaling"], calib["mu_water"],
                           calib["rescale_slope"], calib["rescale_intercept"])
         out[f"{name}_BMD_mgHA_cm3"] = float(m)
         out[f"{name}_BMD_sd_mgHA_cm3"] = float(s)
-        log(f"  {name}.BMD = {m:.2f} +- {s:.2f} mgHA/cm3 (ORMIR bmd_masked, rendered {name} contour)")
+        log(f"  {name}.BMD = {m:.2f} +- {s:.2f} mgHA/cm3 (ORMIR bmd_masked, {name} region)")
     return out
 
 
@@ -1204,7 +1276,9 @@ def run_pipeline(aim_path, out_dir, map_format="nifti", backend="auto", voxel_si
     params          DTParams (IPL Script 32 defaults) (= the 'dt' block); a complete ipldt.params.Parameters is
                     accepted here too
     map_units       'voxels' (int16, IPL's integer diameters) or 'mm' (float32, NIfTI only)
-    compute_bmd     also ORMIR bmd_masked inside the rendered contours (Tb.BMD, Ct.BMD)
+    compute_bmd     also Tb.BMD and Ct.BMD, in the compartment masks (parameters 'bmd.masks' raw, the default) or the
+                    rendered contours ('bmd.masks' rendered): IPL's arithmetic (ipl_density) by default, ORMIR-XCT
+                    bmd_masked with 'bmd.method' ormir
     compute_porosity  also IPL's cortical pore cascade inside the rendered cortical contour (Ct.Po, PORE map)
     lh_voxel_size_mm  the element size(s) the Laplace-Hamming filter uses; None (default) = the AIM header's
                     (x, y, z) element sizes, IPL's own rule; a scalar (isotropic) or a triple overrides
@@ -1317,15 +1391,14 @@ def run_pipeline(aim_path, out_dir, map_format="nifti", backend="auto", voxel_si
 
     bmd = {}
     if compute_bmd:
-        log("STEP 5b - BMD (ORMIR bmd_masked) ...")
+        log(f"STEP 5b - BMD ({BMD_METHOD_TEXT.get(P.bmd.method, P.bmd.method)}) ...")
         t = time.time()
         if P.bmd.masks not in ("rendered", "raw"):
             raise ValueError(f"bmd.masks must be 'rendered' or 'raw', not {P.bmd.masks!r}")
         try:
-            if P.bmd.masks == "rendered":
-                bmd = step5_bmd(hu_eff, s4["G_trab"], s4["G_cort"], calib_eff, log)
-            else:
-                bmd = step5_bmd(hu_eff, sitk_to_bool(trab_out), cort_raw, calib_eff, log)
+            density = step1_calibration(native, calib, P.calibration)[0] if P.bmd.method == "ipl" else None
+            G_t, G_c = (s4["G_trab"], s4["G_cort"]) if P.bmd.masks == "rendered" else (sitk_to_bool(trab_out), cort_raw)
+            bmd = step5_bmd(hu_eff, G_t, G_c, calib_eff, log, method=P.bmd.method, native=native, density=density)
         except Exception as exc:   # BMD is a courtesy: never fail the morphometry for it
             log(f"  BMD skipped: {type(exc).__name__}: {exc}")
         timing["5b_bmd"] = time.time() - t
@@ -1513,6 +1586,6 @@ __all__ = ["DTParams", "IPL_SCRIPT32", "SITE_PARAMS", "Logger", "bbox_cut", "vol
            "LH_PAD_OFFSET", "LH_PAD_OFFSETS", "LH_DTYPE", "LH_DTYPES", "LH_ENGINE", "LH_ENGINES", "SEG_SUPDIM",
            "LH_BORDERS", "lh_pad_plan", "lh_filter_core",
            "laplace_hamming_threshold", "ipl_seg_assembly", "lh_el_size", "lh_segment", "step4_render_and_segment",
-           "step5_bmd", "step5c_porosity", "pore_kwargs", "dt_stage", "calibration_with", "periosteal_on_grid",
+           "step5_bmd", "ipl_density", "BMD_METHOD", "BMD_METHODS", "BMD_METHOD_TEXT", "step5c_porosity", "pore_kwargs", "dt_stage", "calibration_with", "periosteal_on_grid",
            "cl_nr_extract",
            "write_report", "write_volume", "run_pipeline", "discover_ipl_subject", "run_on_ipl_masks"]

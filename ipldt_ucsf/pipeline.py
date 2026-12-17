@@ -120,7 +120,8 @@ def run(aim_path, out_dir, site=None, periosteal=None, compute_bmd=True, backend
                   None (default) = 'tibia', or the preset a complete parameter set given as `parameters` records
     periosteal    None = ORMIR-XCT autocontour; a file path (binary mask, ipldt-UCSF labelmap, .seg.nrrd, .AIM);
                   a bool (z, y, x) array or SimpleITK image on the AIM grid
-    compute_bmd   ORMIR-XCT bmd_masked inside the rendered contours (never fails the morphometry)
+    compute_bmd   Tb.BMD and Ct.BMD in the compartment masks (parameters 'bmd.masks' raw, the default) or the rendered
+                  contours ('bmd.masks' rendered), IPL's arithmetic by default ('bmd.method'; never fails the morphometry)
     backend       'auto' (CuPy when available) / 'gpu' / 'cpu' -- identical results
     map_units     'voxels' (int16 diameters, IPL's AIM values) or 'mm' (float32; NIfTI only)
     dt_params     ipldt.ormir.DTParams (Script 32's by default)
