@@ -10,6 +10,9 @@ repository-code: "https://github.com/gkazakia/ipldt"
 doi: 10.5281/zenodo.25109865
 identifiers:
   - type: doi
+    value: 10.5281/zenodo.25342988
+    description: "The Zenodo archive of ipldt 1.0.2 and ipldt-UCSF 0.1.0 (this version)"
+  - type: doi
     value: 10.5281/zenodo.25109866
     description: "The Zenodo archive of ipldt 1.0.1 and ipldt-UCSF 0.1.0 (the previous version)"
   - type: doi

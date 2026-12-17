@@ -44,6 +44,15 @@ ipldt 1.0.2 computes Tb.BMD and Ct.BMD as IPL does by default, which changes the
 Nothing else changes: every volume (masks, segmentation, maps, pore map) and every morphometric and porosity value is
 the same as in 1.0.1.
 
+### 2026-12-17, after release: the 1.0.2 DOI, the two Tb.Th definitions, and Table S1 as in the paper; output unchanged
+
+ipldt 1.0.2 / ipldt-UCSF 0.1.0 is archived at Zenodo: https://doi.org/10.5281/zenodo.25342988 (`README.md`,
+`CITATION.cff`). `README.md` gives the size of the difference between the two Tb.Th definitions on the validation
+scans and says that ipldt complements ORMIR-XCT, from which both workflows take their periosteal autocontour. Table S1
+(`manuscript/tables/tableS1_parameters.*`) follows the paper's supplement: it leaves out the row on the object of
+Tb.Th and the `ipldt-pipeline` default of `seg.periosteal_mask` (`raw`, the periosteal raster), which `README.md`
+describes.
+
 ## ipldt 1.0.1 / ipldt-UCSF 0.1.0 (2026-12-11)
 
 ipldt 1.0.1 computes the Laplace-Hamming filter in IPL's own floating-point arithmetic by default, which changes the

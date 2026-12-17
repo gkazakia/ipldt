@@ -156,8 +156,13 @@ with IPL uses that definition. ipldt-UCSF and `ipldt-pipeline` report Tb.Th on t
 contour, which measures a trabecula cut by the endocortical boundary at its full width; the scripts' definition is
 computed by `ipldt-dt-thickness` on TRAB_SEG, `ipldt-ipl-morphometry --trab-seg`, or
 `ipldt.ormir.ipl_morphometry(..., trab_seg=...)` (`dt_thickness` itself takes either object), and the two workflows
-report it with `--set morphometry.tbth_object=trab_seg`. The two are not interchangeable, so state which one you
-report (`ipldt_ucsf/README.md`, "Tb.Th").
+report it with `--set morphometry.tbth_object=trab_seg`. On every validation scan, Tb.Th on the whole SEG was higher
+than on TRAB_SEG. On the 116 radius and tibia scans it was higher by 0.010 mm (5.2%) on average: by 1.4% at the
+ultradistal radius, 1.3% at the ultradistal tibia, 12.5% at the diaphyseal radius, and 5.4% at the diaphyseal tibia;
+the largest difference was 0.060 mm, and the largest relative difference 33.9%. On the 21 patellae it was higher by
+1.4% on average and by at most 2.7%. The radius and tibia values are `TbTh_wholeseg` in `manuscript/facts/facts.json`,
+and the patella values come from `TbTh` and `TbTh_old` in `validation/results/records.json`. The two definitions are
+not interchangeable, so state which one you report (`ipldt_ucsf/README.md`, "Tb.Th").
 
 **Privacy note.** An AIM written by `ipldt.write_aim`, and so every AIM that `ipldt-ucsf` and `ipldt-pipeline` write
 with `--map-format aim`, carries the input AIM's header and processing log, which name the patient and the scan
@@ -251,8 +256,9 @@ report["parameter_set"]["non_default"]    # [] for the validated defaults; the c
   relative to that output, and with them the segmentation, the maps, and the metrics; with it, the segmentation equals IPL's on all
   137 validation scans, each assembled in the order of the script version its IPL log records (`seg.order`,
   `seg.supdim`; the defaults are Script 32's). Fixed rules of IPL's commands that have no setting in IPL either, and
-  IPL options of which only the observed setting is implemented, are not parameters; Supplementary Table S1 gives
-  the defaults, and `ipldt-ucsf params --describe` lists every parameter that can be changed.
+  IPL options of which only the observed setting is implemented, are not parameters; Supplementary Table S1 gives the
+  defaults apart from the two departures above, and `ipldt-ucsf params --describe` lists every parameter that can be
+  changed.
 
 ## Tests
 
@@ -330,9 +336,10 @@ tools/          de-identification / verification of the records, and the one-com
 
 If you use ipldt or ipldt-UCSF, please cite the paper (reference to be added on publication) and the software
 (`CITATION.cff`). The software is archived at Zenodo: https://doi.org/10.5281/zenodo.25109865 cites every version and
-resolves to the latest; https://doi.org/10.5281/zenodo.25109866 is ipldt 1.0.1 / ipldt-UCSF 0.1.0. The paper validates
-ipldt 1.0.2 / ipldt-UCSF 0.1.0 (its version DOI is added when it is released). ipldt builds on [ORMIR-XCT](https://github.com/ORMIRcommunity/ormir-xct) and follows the ORMIR
-community guidelines for open and reproducible research in musculoskeletal imaging.
+resolves to the latest; https://doi.org/10.5281/zenodo.25342988 is ipldt 1.0.2 / ipldt-UCSF 0.1.0, the version that
+the paper validates, and https://doi.org/10.5281/zenodo.25109866 is ipldt 1.0.1 / ipldt-UCSF 0.1.0. ipldt complements
+[ORMIR-XCT](https://github.com/ORMIRcommunity/ormir-xct), from which both workflows take their periosteal autocontour,
+and follows the ORMIR community guidelines for open and reproducible research in musculoskeletal imaging.
 
 ## License
 

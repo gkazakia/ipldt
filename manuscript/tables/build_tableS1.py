@@ -295,8 +295,7 @@ def code_rows():
         f"{num(lh_thr)} .. {num(engine.INT16_MAX)} (475 \u2030 of {num(engine.INT16_MAX)})",
         "the binarisation of the scaled image", "D5E")
     row(M, "/gobj_maskaimpeel_ow with the periosteal contour, -peel_iter 0", "ipl_seg_assembly (periosteal argument)",
-        "the rendered periosteal contour (seg.periosteal_mask rendered; in the ipldt-pipeline command, the default is "
-        "the periosteal raster, raw)",
+        "the rendered periosteal contour (seg.periosteal_mask rendered)",
         "restricts the thresholded volume to the bone before the component filters", "D5F")
     row(M, "/cl_nr_extract -min_number (cortical segmentation)", "CC_MIN_VOXELS_CORT", num(D.seg.cc_min_cort),
         "6-connected components smaller than this are dropped before the cortical contour is applied", "D5F")
@@ -339,11 +338,6 @@ def code_rows():
     row(M, "n/a", "_RIDGE_TOL, _FEPS", f"{core._RIDGE_TOL:g}, {core._FEPS:g}",
         "floating-point guards of the ridge test and of the exact half-integer roundings; they never decide a "
         "non-tie", "n/a")
-    row(M, "/dt_thickness -input (Tb.Th)", "obj (trab_seg)",
-        "the trabecular part of the segmentation inside the trabecular contour (the evaluation-script "
-        "definition, reported in this paper; TRAB_TH_old in the code); the whole segmentation is the alternative "
-        "object (TRAB_TH), computed by the same call and carried by the workflow report",
-        "the binary object in which the Tb.Th spheres are fitted", "D7K, D7L; Fig. 3A")
     row(M, "/dt_thickness -input (Ct.Th)", "cort_mask, cort_gobj",
         "the cortical compartment mask with the cortical contour",
         "the object of Ct.Th is the compartment, not the cortical bone", "D7M")
@@ -715,7 +709,7 @@ TABLE_S1 = [
     ('Laplace-Hamming segmentation',
      '/gobj_maskaimpeel_ow with the periosteal contour, -peel_iter 0',
      'ipl_seg_assembly (periosteal argument)',
-     'the rendered periosteal contour (seg.periosteal_mask rendered; in the ipldt-pipeline command, the default is the periosteal raster, raw)',
+     'the rendered periosteal contour (seg.periosteal_mask rendered)',
      'restricts the thresholded volume to the bone before the component filters',
      'D5F'),
     ('Laplace-Hamming segmentation',
@@ -796,12 +790,6 @@ TABLE_S1 = [
      '1e-09, 1e-09',
      'floating-point guards of the ridge test and of the exact half-integer roundings; they never decide a non-tie',
      'n/a'),
-    ('Distance transforms',
-     '/dt_thickness -input (Tb.Th)',
-     'seg (TRAB_TH); trab_seg (TRAB_TH_old)',
-     'reported by the workflow: the whole segmentation inside the trabecular contour (TRAB_TH), the segmentation Tb.Sp and Tb.N are also computed from; for the comparison with IPL: the trabecular part of the segmentation inside the trabecular contour (TRAB_SEG; TRAB_TH_old), the object of the IPL evaluation script; ipldt computes both, and dt_thickness takes either object',
-     'the binary object in which the Tb.Th spheres are fitted; the two maps differ only where a trabecula meets the endocortical boundary, which TRAB_SEG truncates and the whole segmentation keeps at its full width',
-     'main-text Figure 3A; D7K, D7L'),
     ('Distance transforms',
      '/dt_thickness -input (Ct.Th)',
      'cort_mask, cort_gobj',
@@ -1037,8 +1025,8 @@ TABLE_S1 = [
      're-entry of the workflow after a manual correction in 3D Slicer: the stages downstream of the modified contour are recomputed',
      'main-text Figure 1, stage 8'),
 ]
-# a derived row whose package name is printed differently
-NAME_ALIAS = {("Distance transforms", "obj (trab_seg)"): "seg (TRAB_TH); trab_seg (TRAB_TH_old)"}
+# derived rows whose package name is printed differently (none at present)
+NAME_ALIAS = {}
 
 
 def numbers(s):
